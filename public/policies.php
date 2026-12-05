@@ -83,10 +83,14 @@ require_once __DIR__ . '/../includes/helpers.php';
           <div class="policy-section" id="late-arrival">
             <h2 class="policy-section-title">⏰ Late Arrival Policy</h2>
             <div class="policy-highlight" style="border-color:var(--color-primary)">
-              <strong>Clients are expected to arrive within 20 minutes of their scheduled appointment time.</strong> Arrivals after 20 minutes may result in your appointment being cancelled and your deposit being forfeited.
+              <strong>Please arrive within 20 minutes of your appointment time.</strong> If you arrive more than 20 minutes late without letting us know before your appointment time, one of two things will happen:
+              <ol style="margin:8px 0 0;padding-left:22px">
+                <li>Your appointment is <strong>cancelled</strong> and your deposit is <strong>not refunded</strong>, or</li>
+                <li>If we can still fit you in, you'll need to <strong>pay your deposit again</strong> before we start. This is on top of your appointment price.</li>
+              </ol>
             </div>
             <p>We operate on a tight schedule to ensure every client receives the full time and care they deserve. Late arrivals affect not only your appointment but those of other clients.</p>
-            <p><strong>If you are running late, please WhatsApp us immediately on <a href="<?= waUrl() ?>"><?= waNumberDisplay() ?></a></strong> so we can do our best to accommodate you. Communication is key — we are always willing to work with you where possible.</p>
+            <p><strong>If you are running late, please WhatsApp us on <a href="<?= waUrl() ?>"><?= waNumberDisplay() ?></a> before your appointment time</strong> so we can do our best to accommodate you. Communication is key — we are always willing to work with you where possible.</p>
             <p>Persistent late arrivals (more than twice) may result in being required to pay a full upfront payment for future bookings.</p>
           </div>
 

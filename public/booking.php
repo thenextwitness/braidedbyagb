@@ -632,8 +632,9 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
               I have read and agree to the <a href="/policies" target="_blank">BraidedbyAGB policies</a>.
               I understand that: my <strong>deposit is non-refundable</strong>,
               cancellations must be made at least <strong>48 hours</strong> before my appointment,
-              and I must arrive within <strong>20 minutes</strong> of my appointment time or my
-              appointment may be cancelled and deposit forfeited.
+              and if I arrive more than <strong>20 minutes</strong> late without letting you know before my
+              appointment time, my appointment will be <strong>cancelled (deposit not refunded)</strong> or I'll
+              <strong>pay my deposit again</strong> to go ahead.
             </label>
           </div>
 

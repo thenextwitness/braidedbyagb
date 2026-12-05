@@ -301,7 +301,7 @@ $isGroup = count($groupBookings) > 1;
     <!-- Policy reminder -->
     <div style="background:var(--color-bg-light);border:1px solid var(--color-border);border-radius:var(--border-radius-lg);padding:var(--space-5);margin-bottom:var(--space-6);font-size:var(--text-sm);color:var(--color-text-muted)">
       <strong style="color:var(--color-deep-purple)">Important reminders:</strong><br>
-      ⏰ Please arrive within <strong>20 minutes</strong> of your appointment time.<br>
+      ⏰ Please arrive within <strong>20 minutes</strong> of your appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead.<br>
       ❌ Cancellations must be made at least <strong>48 hours</strong> in advance.<br>
       💬 Running late? WhatsApp us immediately on <a href="<?= waUrl() ?>" style="color:var(--color-primary)"><?= waNumberDisplay() ?></a>.
     </div>
