@@ -204,7 +204,7 @@ if (has('^(hi|hello|hey|hiya|good (morning|afternoon|evening)|howdy|sup|yo)\b', 
 
 // LATE ARRIVAL
 } elseif (has('\b(late|running late|on my way|delayed)\b', $q)) {
-    $reply = "Late arrival policy:\n\nPlease arrive within {$late} minutes of your appointment time. After {$late} minutes your appointment may be cancelled and deposit forfeited.\n\nRunning late? WhatsApp us immediately on {$phone}!";
+    $reply = "Late arrival policy:\n\nPlease arrive within {$late} minutes of your appointment time. If you arrive more than {$late} minutes late without letting us know before your appointment time, your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead.\n\nRunning late? WhatsApp us on {$phone} before your appointment time!";
     $wa = true;
     $qr = ['Cancellation policy?', 'How do I contact you?'];
 
