@@ -588,6 +588,85 @@ function protectedEmailLink(string $email = 'hello@braidedbyagb.co.uk'): string 
     return $html;
 }
 
+// ── Monthly money target (owner-approved 5 Dec 2026,
+//    docs/mockups/2026-12-monthly-targets.png) ─────────────────
+// Setting monthly_target_YYYY-MM holds a month's target; monthly_target_default
+// is the last one set, used for months that have none ('' = no target).
+
+/** The target (£) for a month ('Y-m'), or null when there is none. */
+function monthlyTarget(string $ym): ?float {
+    $v = getSetting('monthly_target_' . $ym, '__none__');
+    if ($v === '__none__') $v = getSetting('monthly_target_default', '');
+    $v = trim((string)$v);
+    return ($v !== '' && is_numeric($v) && (float)$v > 0) ? round((float)$v, 2) : null;
+}
+
+/** Save the target for a month (and as the default for later months). null/0 = none. */
+function setMonthlyTarget(string $ym, ?float $amount): void {
+    $v = ($amount !== null && $amount > 0) ? (string)round($amount, 2) : '';
+    setSetting('monthly_target_' . $ym, $v);
+    setSetting('monthly_target_default', $v);
+}
+
+/**
+ * Progress towards a month's target. Counts the full price of PAID bookings
+ * (deposit paid, or completed) for appointments in that month; cancelled,
+ * rejected, no-show, late-cancelled and incomplete bookings don't count.
+ * Returns null when the month has no target.
+ */
+function monthlyTargetProgress(PDO $db, ?string $ym = null): ?array {
+    $ym     = $ym ?: date('Y-m');
+    $target = monthlyTarget($ym);
+    if ($target === null) return null;
+    $start = $ym . '-01';
+    $end   = date('Y-m-t', strtotime($start));
+    $q = $db->prepare("
+        SELECT COALESCE(SUM(total_price),0) AS booked,
+               COALESCE(SUM(CASE WHEN status = 'completed' THEN total_price ELSE 0 END),0) AS earned
+        FROM bookings
+        WHERE booked_date BETWEEN ? AND ?
+          AND status NOT IN ('cancelled','rejected','no_show','late_cancelled','incomplete')
+          AND (deposit_paid = 1 OR status = 'completed')");
+    $q->execute([$start, $end]);
+    $r = $q->fetch(PDO::FETCH_ASSOC) ?: ['booked' => 0, 'earned' => 0];
+    $booked = round((float)$r['booked'], 2);
+    $earned = round((float)$r['earned'], 2);
+    $toGo   = max(0, round($target - $booked, 2));
+    $today  = date('Y-m-d');
+    if ($today < $start)    $daysLeft = (int)date('t', strtotime($start));
+    elseif ($today > $end)  $daysLeft = 0;
+    else                    $daysLeft = (int)((strtotime($end) - strtotime($today)) / 86400) + 1;
+    $weeks  = max(1, $daysLeft / 7);
+    return [
+        'ym'        => $ym,
+        'month'     => date('F', strtotime($start)),
+        'target'    => $target,
+        'booked'    => $booked,
+        'earned'    => $earned,
+        'to_come'   => max(0, round($booked - $earned, 2)),
+        'to_go'     => $toGo,
+        'pct'       => $target > 0 ? min(100, (int)floor($booked / $target * 100)) : 0,
+        'days_left' => $daysLeft,
+        'per_week'  => $daysLeft > 0 ? round($toGo / $weeks, 0) : 0,
+        'hit'       => $booked >= $target,
+    ];
+}
+
+/** One line for the admin's new-booking emails ('' when no target). */
+function monthlyTargetEmailLine(?string $ym = null): string {
+    try {
+        $p = monthlyTargetProgress(getDB(), $ym);
+    } catch (Throwable $e) { return ''; }
+    if (!$p) return '';
+    $m = htmlspecialchars($p['month'], ENT_QUOTES, 'UTF-8');
+    if ($p['hit']) {
+        return '<div style="background:linear-gradient(135deg,#4B0082,#800080);color:#fff;border-radius:10px;padding:12px 14px;margin:16px 0;text-align:center;font-size:14px">'
+             . '🎉 <strong style="color:#D4AF37">Target hit!</strong> ' . formatPrice($p['booked']) . ' booked for ' . $m . '. Everything after this is extra.</div>';
+    }
+    return '<div style="border-left:4px solid #D4AF37;background:#F9EEF9;border-radius:6px;padding:10px 14px;margin:16px 0;font-size:14px">'
+         . '🎯 <strong>' . formatPrice($p['to_go']) . ' to go</strong> for ' . $m . ' (' . formatPrice($p['booked']) . ' of ' . formatPrice($p['target']) . ').</div>';
+}
+
 function salonAddress(): string {
     $a = trim(getSetting('business_address', ''));
     return $a !== '' ? $a : 'Unit 4, Selnews Business Centre, Peabody Road, Farnborough, GU14 6GX';

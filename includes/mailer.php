@@ -847,6 +847,7 @@ function emailAdminNewBooking(array $booking, array $customer, array $service): 
         $method = ucfirst(str_replace('_', ' ', $booking['payment_method']));
         $deposit= formatPrice((float)$booking['deposit_amount']);
         $adminUrl = ADMIN_URL;
+        $targetLine = monthlyTargetEmailLine(substr((string)($booking['booked_date'] ?? ''), 0, 7) ?: null);
         $content = <<<HTML
 <h2>New Booking Request Received</h2>
 <div class="detail-box">
@@ -861,6 +862,7 @@ function emailAdminNewBooking(array $booking, array $customer, array $service): 
     <tr><td>Deposit:</td><td>{$deposit}</td></tr>
   </table>
 </div>
+{$targetLine}
 <p style="text-align:center;margin-top:20px;">
   <a href="{$adminUrl}/bookings" class="cta-btn">Review in Admin Portal</a>
 </p>
@@ -1546,6 +1548,7 @@ function emailAdminNewCartBooking(array $payer, array $items, string $groupRef):
         $email = sanitize($payer['email']);
         $phone = sanitize($payer['phone'] ?? 'Not provided');
         $adminUrl = ADMIN_URL;
+        $targetLine = monthlyTargetEmailLine(substr((string)($items[0]['booked_date'] ?? ''), 0, 7) ?: null);
 
         $rows = '';
         foreach ($items as $it) {
@@ -1595,6 +1598,7 @@ HTML;
   <div class="divider"></div>
   <table style="width:100%">{$rows}</table>
 </div>
+{$targetLine}
 <p style="text-align:center;margin-top:20px;">
   <a href="{$adminUrl}/bookings" class="cta-btn">Review in Admin Portal</a>
 </p>

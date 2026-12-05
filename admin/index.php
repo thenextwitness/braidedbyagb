@@ -4,6 +4,23 @@
 // FILE: /admin/index.php
 // ============================================================
 $pageTitle = 'Dashboard';
+
+// Monthly money target: save (before any output, then back to the dashboard).
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_target') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../includes/helpers.php';
+    require_once __DIR__ . '/../includes/auth.php';
+    requireAdmin();
+    $ok = verifyCsrf((string)($_POST['csrf'] ?? ''));
+    if ($ok) {
+        $ym  = preg_match('/^\d{4}-\d{2}$/', (string)($_POST['ym'] ?? '')) ? $_POST['ym'] : date('Y-m');
+        $raw = trim(str_replace([',', '£'], '', (string)($_POST['target'] ?? '')));
+        setMonthlyTarget($ym, ($raw !== '' && is_numeric($raw)) ? (float)$raw : null);
+    }
+    header('Location: ' . ADMIN_URL . '/?target=' . ($ok ? 'saved' : 'expired'));
+    exit;
+}
+
 require_once __DIR__ . '/includes/layout.php';
 
 // ── Stats (safe defaults if DB is empty) ──────────────────
@@ -32,6 +49,74 @@ try {
     $todayBookings = $upcomingBookings = $recentOrders = $revChart = [];
 }
 ?>
+
+<!-- ── Monthly money target (owner-approved 5 Dec 2026) ─────── -->
+<?php
+try { $tp = monthlyTargetProgress($db); } catch (Throwable $e) { $tp = null; }
+$tpYm = date('Y-m'); $tpMonth = date('F');
+$tpSaved = ($_GET['target'] ?? '') === 'saved';
+?>
+<style>
+  .tgt{background:#fff;border:1px solid var(--admin-border,#e5dff0);border-radius:14px;padding:18px 22px;margin-bottom:20px}
+  .tgt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .tgt-t{font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:16px}
+  .tgt-edit{font-size:12px;color:#CC1A8A;font-weight:700;margin-left:10px;cursor:pointer;list-style:none;display:inline}
+  .tgt-edit::-webkit-details-marker{display:none}
+  .tgt-days{background:#F9EEF9;color:#800080;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700}
+  .tgt-big{font-family:Montserrat,sans-serif;font-weight:800;font-size:40px;color:#CC1A8A;line-height:1}
+  .tgt-big small{font-size:16px;color:#4B0082}
+  .tgt-sub{font-size:14px;color:#4B0082;font-weight:700;margin:6px 0 12px}
+  .tgt-bar{height:14px;background:#F1E6F4;border-radius:8px;overflow:hidden}
+  .tgt-fill{height:100%;background:linear-gradient(90deg,#B8941F,#D4AF37);border-radius:8px}
+  .tgt-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--admin-muted,#6b5c78);margin-top:6px}
+  .tgt-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .tgt-tc{background:#F9EEF9;border-radius:10px;padding:10px 12px;font-size:12px;color:#6b5c78}
+  .tgt-tc b{display:block;font-family:Montserrat,sans-serif;font-size:16px;color:#4B0082}
+  .tgt-hit{background:linear-gradient(135deg,#4B0082,#800080);color:#fff;border-radius:10px;padding:12px 14px;text-align:center;font-size:14px;margin-top:12px}
+  .tgt-hit b{color:#D4AF37}
+  .tgt-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}
+</style>
+<div class="tgt">
+  <div class="tgt-h">
+    <div>
+      <span class="tgt-t">🎯 <?= htmlspecialchars($tpMonth) ?> target</span>
+      <details style="display:inline">
+        <summary class="tgt-edit">✏️ <?= $tp ? 'Change target' : 'Set a target' ?></summary>
+        <form method="POST" class="tgt-form">
+          <input type="hidden" name="action" value="save_target">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrfToken()) ?>">
+          <input type="hidden" name="ym" value="<?= $tpYm ?>">
+          <label>Target for <?= htmlspecialchars($tpMonth) ?> (£)</label>
+          <input class="admin-input" type="number" name="target" min="0" step="1" value="<?= $tp ? (int)round($tp['target']) : '' ?>" style="max-width:130px" placeholder="e.g. 4000">
+          <button type="submit" class="btn-admin btn-admin-primary">Save</button>
+          <small style="color:var(--admin-muted)">Next month starts with the same target until you change it. Leave it empty to hide the target.</small>
+        </form>
+      </details>
+    </div>
+    <?php if ($tp): ?><span class="tgt-days"><?= $tp['days_left'] ?> day<?= $tp['days_left'] === 1 ? '' : 's' ?> left</span><?php endif; ?>
+  </div>
+  <?php if ($tpSaved): ?><p style="margin:0 0 10px;color:#16a34a;font-weight:700;font-size:13px">✓ Target saved.</p><?php endif; ?>
+  <?php if (($_GET['target'] ?? '') === 'expired'): ?><p style="margin:0 0 10px;color:#b91c1c;font-weight:700;font-size:13px">Not saved: the page had expired. Please try again.</p><?php endif; ?>
+  <?php if ($tp): ?>
+    <?php if ($tp['hit']): ?>
+      <div class="tgt-big">🎉 <small>Target hit!</small></div>
+      <div class="tgt-sub"><?= formatPrice($tp['booked']) ?> of <?= formatPrice($tp['target']) ?> booked</div>
+    <?php else: ?>
+      <div class="tgt-big">£<?= number_format($tp['to_go'], 0) ?> <small>to go</small></div>
+      <div class="tgt-sub">£<?= number_format($tp['booked'], 0) ?> of £<?= number_format($tp['target'], 0) ?> booked</div>
+    <?php endif; ?>
+    <div class="tgt-bar"><div class="tgt-fill" style="width:<?= $tp['pct'] ?>%"></div></div>
+    <div class="tgt-meta"><span><?= $tp['pct'] ?>%</span><span>Target £<?= number_format($tp['target'], 0) ?></span></div>
+    <div class="tgt-trio">
+      <div class="tgt-tc"><b>£<?= number_format($tp['earned'], 0) ?></b>Earned (completed)</div>
+      <div class="tgt-tc"><b>£<?= number_format($tp['to_come'], 0) ?></b>Booked, still to come</div>
+      <?php if (!$tp['hit']): ?><div class="tgt-tc"><b>£<?= number_format($tp['per_week'], 0) ?> / week</b>Needed to hit it</div><?php endif; ?>
+    </div>
+    <?php if ($tp['hit']): ?><div class="tgt-hit">🎉 <b>Target hit!</b> Everything after this is extra.</div><?php endif; ?>
+  <?php else: ?>
+    <p style="margin:0;color:var(--admin-muted);font-size:13px">No target set for <?= htmlspecialchars($tpMonth) ?>. Tap "Set a target" to start a countdown: it drops by a booking's full price every time a booking is paid for.</p>
+  <?php endif; ?>
+</div>
 
 <!-- ── Stat Cards ───────────────────────────────────────── -->
 <div class="stat-grid">
