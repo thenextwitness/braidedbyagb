@@ -541,6 +541,8 @@ function emailAftercare(array $customer, string $serviceName, int $customerId = 
         foreach ($care['tips'] as $t) {
             $tips .= '<li style="margin-bottom:6px">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</li>';
         }
+        // Owner 5 Dec 2026: tips off by default (Settings -> Follow-ups tick box).
+        if (getSetting('aftercare_tips_in_email', '0') !== '1') $tips = '';
         $tipsBlock = $tips === '' ? '' : '<p>A few tips to keep your ' . $care['noun'] . ' looking fresh for longer:</p>'
                                        . '<ul style="padding-left:20px">' . $tips . '</ul>';
         $social = '';

@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'winback_enabled',
             'referral_enabled',
             'client_copy_enabled',
+            'aftercare_tips_in_email',
         ];
         foreach ($checkboxes as $key) {
             $val = isset($_POST[$key]) ? '1' : '0';
@@ -358,6 +359,10 @@ $isError = str_starts_with($msg, 'ERROR:');
           </label>
           <label class="admin-label" style="margin-top:8px">Send it this many hours after you mark the appointment completed</label>
           <input class="admin-input" type="number" name="aftercare_delay_hours" value="<?= htmlspecialchars($g('aftercare_delay_hours','2')) ?>" min="1" max="336" style="max-width:120px">
+          <label style="display:flex;gap:10px;align-items:center;cursor:pointer;margin-top:12px">
+            <input type="checkbox" name="aftercare_tips_in_email" <?= $g('aftercare_tips_in_email','0') === '1' ? 'checked' : '' ?>>
+            <span><strong>Include aftercare tips in the thank-you email</strong> (your tips below stay saved either way)</span>
+          </label>
           <label class="admin-label" style="margin-top:12px">Aftercare tips by category (one tip per line)</label>
           <small style="color:var(--admin-muted);display:block;margin-bottom:6px">Clients only get the tips for the style they booked. Leave a box empty for no tips. A service can have its own tips instead (Services → edit → Aftercare tips for this service).</small>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 14px">
