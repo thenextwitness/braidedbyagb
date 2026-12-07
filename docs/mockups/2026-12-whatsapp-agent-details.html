@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>WhatsApp assistant: name, email and policies (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ece6f2;font-family:Lato,Arial,sans-serif;color:#1A0014;width:1500px;padding:24px 32px 32px}
+.cap{background:#4B0082;color:#fff;border-radius:10px;padding:12px 18px;margin:0 0 16px;font-size:14px;line-height:1.55}.cap b{color:#D4AF37}
+.row{display:flex;gap:22px;align-items:flex-start}
+.lbl{font-size:12px;color:#6b5c78;margin:0 0 8px;font-weight:700}
+.newo{outline:2px dashed #D4AF37;outline-offset:4px;border-radius:14px}
+.phone{width:350px;flex:none;background:#111;border-radius:30px;padding:10px}
+.wa{background:#0b141a;border-radius:22px;overflow:hidden}
+.wah{background:#1f2c34;color:#e9edef;padding:10px 12px;font-size:13px}.wah small{display:block;font-size:10.5px;color:#8696a0}
+.chat{padding:10px;display:flex;flex-direction:column;gap:7px;font-size:12.4px;line-height:1.42}
+.m{max-width:86%;padding:7px 9px 5px;border-radius:9px;color:#e9edef}
+.c{align-self:flex-end;background:#005c4b}.a{align-self:flex-start;background:#202c33}
+.t{display:block;text-align:right;font-size:9.5px;color:#8696a0}
+.link{color:#53bdeb;text-decoration:underline}
+.note{align-self:center;background:#182229;color:#8696a0;font-size:10.5px;border-radius:6px;padding:3px 8px;text-align:center}
+.page{width:400px;flex:none;background:#fff;border-radius:16px;padding:18px 20px;font-size:13px;line-height:1.5;border:1px solid #e5dff0}
+.logo{font-family:Montserrat;font-weight:800;color:#CC1A8A;font-size:17px}.logo span{color:#4B0082}
+.h{font-family:Montserrat;font-weight:800;color:#4B0082;font-size:16px;margin:10px 0 8px}
+.sum{background:#F9EEF9;border-radius:10px;padding:10px 12px}
+.sum div{display:flex;justify-content:space-between}
+.tot{border-top:1px solid #e2cde6;margin-top:5px;padding-top:5px;font-weight:700;color:#4B0082}
+.f{margin-top:9px}.f label{font-size:11.5px;color:#6b5c78;display:block;margin-bottom:2px}
+.in{border:1px solid #d9d0e6;border-radius:8px;padding:7px 10px;background:#fdfcff}
+.ck{display:flex;gap:8px;margin-top:9px;font-size:12.2px}.box{flex:none;width:15px;height:15px;border:2px solid #800080;border-radius:3px;margin-top:2px}
+.box.on{background:#800080}
+.btn{display:block;text-align:center;background:linear-gradient(135deg,#CC1A8A,#800080);color:#fff;border-radius:10px;padding:10px;font-weight:800;margin-top:12px;font-family:Montserrat}
+.mini{font-size:11.3px;color:#6b5c78}
+.side{flex:1;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:12px;padding:13px 15px;font-size:12.8px;line-height:1.55}
+.ct{font-family:Montserrat;font-weight:800;color:#4B0082;font-size:13px;margin-bottom:6px}
+ul{margin:0;padding-left:18px}
+</style></head><body>
+<div class="cap"><b>How the assistant books someone in.</b> WhatsApp already gives us the client's <b>phone number</b>. If that number belongs to a past client, the assistant already knows their <b>name and email</b> and just checks they're still right. A new client is asked for their name and email in the chat. The deposit link then opens a short <b>"Confirm &amp; pay" page on your website</b>, with their details filled in, so they can fix a typo, <b>tick your policies</b> (just like on the website) and pay.</div>
+<div class="row">
+  <div>
+    <p class="lbl">A · New client (number not on file)</p>
+    <div class="phone newo"><div class="wa"><div class="wah"><b>BraidedbyAGB</b><small>Booking assistant</small></div>
+      <div class="chat">
+        <div class="note">…price agreed: £120, Sat 13 Dec 9:30am</div>
+        <div class="m a">Lovely! To book you in I just need:<br>1️⃣ Your full name<br>2️⃣ Your email address (for your confirmation and receipt)<span class="t">23:07</span></div>
+        <div class="m c">Amara Okafor, amara.ok@gmail.com<span class="t">23:08</span></div>
+        <div class="m a">Thanks Amara! I'm holding <b>Sat 13 Dec, 9:30am</b> for you for 30 minutes. Check your details, tick our policies and pay your <b>£36</b> deposit here:<br><span class="link">braidedbyagb.co.uk/wa/7KX2…</span><span class="t">23:08</span></div>
+        <div class="note">If not paid in 30 min, the time is released and the assistant lets her know.</div>
+      </div></div></div>
+  </div>
+  <div>
+    <p class="lbl">B · Returning client (number already on file)</p>
+    <div class="phone newo"><div class="wa"><div class="wah"><b>BraidedbyAGB</b><small>Booking assistant</small></div>
+      <div class="chat">
+        <div class="m c">Hi! Same braids as last time please, any space next Friday?<span class="t">10:12</span></div>
+        <div class="m a">Welcome back, <b>Tobi</b> 💜 Last time you had <b>Box braids · Medium + Waist-length</b> (£120). Same again? Next Friday I have <b>10:00am</b>.<span class="t">10:12</span></div>
+        <div class="m c">Yes perfect<span class="t">10:13</span></div>
+        <div class="m a">Shall I send your confirmation to <b>to•••@hotmail.com</b> as usual?<span class="t">10:13</span></div>
+        <div class="m c">Yes<span class="t">10:13</span></div>
+        <div class="m a">Done! Pay your £36 deposit here: <span class="link">braidedbyagb.co.uk/wa/P9Q4…</span><span class="t">10:13</span></div>
+      </div></div></div>
+  </div>
+  <div>
+    <p class="lbl">C · The link opens this page on your website</p>
+    <div class="page newo">
+      <div class="logo">Braided<span>by</span>AGB</div>
+      <div class="h">Confirm &amp; pay your deposit</div>
+      <div class="sum">
+        <div><span>Knotless braids · Medium</span><span>£100</span></div>
+        <div><span>+ Mid-back/bra length</span><span>£20</span></div>
+        <div class="tot"><span>Total</span><span>£120</span></div>
+        <div class="mini">Sat 13 Dec, 9:30am · held for you until 23:38</div>
+      </div>
+      <div class="f"><label>Full name</label><div class="in">Amara Okafor</div></div>
+      <div class="f"><label>Email</label><div class="in">amara.ok@gmail.com</div></div>
+      <div class="f"><label>Phone (from WhatsApp)</label><div class="in">07••• ••••88</div></div>
+      <div class="ck"><div class="box"></div><div>Send me offers and news by email (optional)</div></div>
+      <div class="ck"><div class="box"></div><div>I have read and agree to the <b style="color:#CC1A8A">BraidedbyAGB policies</b>, including the late arrival policy. <b>Required</b></div></div>
+      <div class="btn">Pay £36 deposit</div>
+      <div class="mini" style="text-align:center;margin-top:6px">Secure payment by Stripe · balance of £84 on the day</div>
+    </div>
+  </div>
+  <div class="side">
+    <p class="lbl" style="margin:0">Why it works this way</p>
+    <div class="card"><div class="ct">📇 One client record, no duplicates</div>
+      <ul><li>The assistant looks the client up by <b>phone number</b>, and the booking is saved under their <b>email</b>, the same way website bookings are. A client who books on WhatsApp and on the website stays <b>one client</b>.</li>
+      <li>A WhatsApp display name (like "Mimi 🦋") is <b>never</b> used as the real name.</li></ul></div>
+    <div class="card"><div class="ct">✅ Same rules as the website</div>
+      <ul><li>They must <b>tick your policies</b> before paying, so you have the same proof of agreement as for a website booking.</li>
+      <li>The offers box starts <b>unticked</b>, so nobody is signed up without saying yes.</li>
+      <li>Same emails as a website booking: confirmation, receipt, reminders and aftercare.</li></ul></div>
+    <div class="card"><div class="ct">🔒 Privacy</div>
+      <ul><li>In the chat, the assistant only shows part of a saved email (to•••@hotmail.com), in case someone else is using the phone.</li>
+      <li>If they give an email that doesn't look right, it asks again before sending the link.</li></ul></div>
+  </div>
+</div>
+</body></html>
