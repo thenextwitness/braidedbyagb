@@ -181,7 +181,8 @@ $testNums = wappTestNumbers();
   .wa-btn { border:1px solid #800080; background:#fff; color:#800080; border-radius:8px; padding:6px 12px; font-weight:700; font-size:0.8rem; cursor:pointer }
   .wa-btn.solid { background:#800080; color:#fff }
   .wa-msgs { flex:1; overflow-y:auto; max-height:52vh; padding:14px 16px; background:#efeae2; display:flex; flex-direction:column; gap:6px }
-  .wa-m { max-width:78%; padding:7px 10px 4px; border-radius:9px; font-size:0.85rem; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; box-shadow:0 1px 0 rgba(0,0,0,.06) }
+  .wa-m { max-width:78%; padding:7px 10px 4px; border-radius:9px; font-size:0.85rem; line-height:1.45; word-wrap:break-word; box-shadow:0 1px 0 rgba(0,0,0,.06) }
+  .wa-m .bd { white-space:pre-wrap }
   .wa-m.in { align-self:flex-start; background:#fff }
   .wa-m.out { align-self:flex-end; background:#d9fdd3 }
   .wa-m.owner { background:#e7dcf5 }
@@ -271,8 +272,7 @@ $testNums = wappTestNumbers();
         <?php foreach ($messages as $m):
           $cls = $m['direction'] === 'in' ? 'in' : ('out' . ($m['author'] === 'owner' ? ' owner' : ''));
           $who = ['client' => '', 'assistant' => 'Assistant', 'owner' => 'You', 'system' => 'Automatic'][$m['author']] ?? ''; ?>
-          <div class="wa-m <?= $cls ?>">
-            <?php if ($who): ?><span class="who"><?= $who ?></span><?php endif; ?><?= htmlspecialchars((string) $m['body']) ?>
+          <div class="wa-m <?= $cls ?>"><?php if ($who): ?><span class="who"><?= $who ?></span><?php endif; ?><span class="bd"><?= htmlspecialchars(trim((string) $m['body'])) ?></span>
             <span class="t"><?= date('j M H:i', strtotime($m['created_at'])) ?><?= $m['direction'] === 'out' && $m['status'] ? ' · ' . htmlspecialchars($m['status']) : '' ?></span>
           </div>
         <?php endforeach; ?>
