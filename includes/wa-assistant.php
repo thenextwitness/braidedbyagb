@@ -5,8 +5,9 @@
 // Approved design: docs/mockups/2026-12-whatsapp-agent.png + -details.png.
 //
 // Claude Messages API over curl (the site calls every outside service with
-// curl; nothing is deployed from vendor/). Model claude-opus-5-5, adaptive
-// thinking (always on for this model), server-side refusal fallback.
+// curl; nothing is deployed from vendor/). Model claude-haiku-5-5 (owner chose
+// the low-cost model, 7 Dec 2026), adaptive thinking (on by default), effort
+// medium. Haiku 5.5 rejects `fallbacks`, sampling params and prefill: none sent.
 //
 // Conversation history: every message sent to / received from the API is
 // stored verbatim in wa_ai_turns and replayed append-only, never edited — the
@@ -20,9 +21,8 @@
 // ============================================================
 require_once __DIR__ . '/whatsapp.php';
 
-const WAPP_MODEL         = 'claude-opus-5-5';
+const WAPP_MODEL         = 'claude-haiku-5-5';
 const WAPP_API_VERSION   = '2026-10-21';
-const WAPP_BETA          = 'server-side-fallback-2026-07-01';
 const WAPP_MAX_STEPS     = 10;     // API calls per client turn (tool loop guard)
 const WAPP_SESSION_IDLE  = 86400;  // new history after 24h quiet
 const WAPP_SESSION_TURNS = 120;    // ...or this many stored turns
@@ -155,7 +155,6 @@ function wappClaudeCall(string $system, array $messagesJson): array {
         'tools'         => wappTools(),
         'output_config' => ['effort' => 'medium'],
         'cache_control' => ['type' => 'ephemeral'],
-        'fallbacks'     => 'default',
         'messages'      => '__WAPP_MESSAGES__',
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $body = str_replace('"__WAPP_MESSAGES__"', '[' . implode(',', $messagesJson) . ']', $body);
@@ -169,7 +168,6 @@ function wappClaudeCall(string $system, array $messagesJson): array {
             'content-type: application/json',
             'x-api-key: ' . wappSetting('anthropic_api_key'),
             'anthropic-version: ' . WAPP_API_VERSION,
-            'anthropic-beta: ' . WAPP_BETA,
         ],
         CURLOPT_POSTFIELDS     => $body,
     ]);

@@ -45,7 +45,7 @@ Owner-editable plain-English "Assistant rules" setting. Clean duplicate add-ons 
 - `includes/whatsapp.php`: Cloud API calls, conversation log, holds (pending booking + /pay link,
   30 min, `wa_holds`), expiry (`wappExpireHolds`, scheduler job 5c + every webhook), paid hook
   (`wappBookingPaid`, called from `finalizePayBookingPayment`).
-- `includes/wa-assistant.php`: Claude (claude-opus-5-5, curl, no SDK — the site deploys no vendor/),
+- `includes/wa-assistant.php`: Claude (claude-haiku-5-5 — owner chose the low-cost model 7 Dec 2026, curl, no SDK — the site deploys no vendor/),
   tools list_services / get_service_details / quote_price / find_free_times / get_client_on_file /
   create_booking_hold / cancel_hold / hand_off_to_owner. History stored verbatim in `wa_ai_turns`
   and replayed append-only (preserved-thinking check). Rule changes appended as a system message.
