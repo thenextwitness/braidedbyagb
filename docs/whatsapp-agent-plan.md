@@ -1,4 +1,4 @@
-# WhatsApp booking agent — plan (STARTED 7 Dec 2026: mockup docs/mockups/2026-12-whatsapp-agent.png awaiting approval)
+# WhatsApp booking agent — BUILT 7 Dec 2026 (approved mockups: docs/mockups/2026-12-whatsapp-agent.png + -details.png)
 
 **Owner decision (4 Nov 2026):** go straight to the WhatsApp agent (option B), skipping
 the manual "log a WhatsApp booking" tool (option A). **Do not build until the owner says start.**
@@ -37,3 +37,27 @@ ask the questions that change the price (option/size, hair length when the servi
 add-ons, wash/blow-dry, other add-ons) and quote an itemised total; deposit (30%) from the total.
 Owner-editable plain-English "Assistant rules" setting. Clean duplicate add-ons first
 (Island twists bum-length x2, kids box braids Curly ends x2).
+
+## As built (7 Dec 2026)
+- `api/whatsapp.php` webhook (GET verify token, POST signed with the app secret; answers 200 then works).
+  Meta webhook URL: https://braidedbyagb.co.uk/api/whatsapp.php — subscribe to `messages`
+  (and `smb_message_echoes` if the number uses coexistence with the WhatsApp Business app).
+- `includes/whatsapp.php`: Cloud API calls, conversation log, holds (pending booking + /pay link,
+  30 min, `wa_holds`), expiry (`wappExpireHolds`, scheduler job 5c + every webhook), paid hook
+  (`wappBookingPaid`, called from `finalizePayBookingPayment`).
+- `includes/wa-assistant.php`: Claude (claude-opus-5-5, curl, no SDK — the site deploys no vendor/),
+  tools list_services / get_service_details / quote_price / find_free_times / get_client_on_file /
+  create_booking_hold / cancel_hold / hand_off_to_owner. History stored verbatim in `wa_ai_turns`
+  and replayed append-only (preserved-thinking check). Rule changes appended as a system message.
+- `/pay?token=` shows "Check your details" + required policy tick for WhatsApp bookings
+  (`wappApplyPayDetails`, also enforced in `api/pay-booking-intent`).
+- `admin/whatsapp.php` inbox (Take over / Hand back / Dealt with / reply within 24h) + Practice chat.
+- Settings → WhatsApp assistant: on/off, rules, test numbers (test mode), hold minutes, connection keys
+  (stored in the settings table, never in git).
+- Settings keys: wa_assistant_enabled, wa_assistant_rules, wa_test_numbers, wa_hold_minutes,
+  wa_phone_number_id, wa_graph_version, wa_access_token, wa_app_secret, wa_verify_token, anthropic_api_key.
+
+## Still to do (owner)
+1. Meta Business verification; 2. connect the number (check coexistence); 3. Claude API key
+(console.anthropic.com) saved in Settings; 4. practice chats, then test numbers, then go live.
+Privacy policy needs a line about the assistant (AI provider + Meta) before going live — wording proposed to owner.

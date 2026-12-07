@@ -290,6 +290,20 @@ try {
 }
 
 // ─────────────────────────────────────────────────────────
+// 5c. WHATSAPP ASSISTANT HOLDS (owner-approved 7 Dec 2026)
+// A time the assistant held for a client who never started paying is
+// released when the hold runs out, and the client is told on WhatsApp.
+// (Holds are also released whenever a WhatsApp message arrives.)
+// ─────────────────────────────────────────────────────────
+try {
+    require_once __DIR__ . '/../includes/whatsapp.php';
+    $released = wappExpireHolds($db);
+    if ($released) cronLog("[whatsapp] released {$released} unpaid hold(s)");
+} catch (Throwable $e) {
+    cronLog('[ERROR] WhatsApp holds: ' . $e->getMessage());
+}
+
+// ─────────────────────────────────────────────────────────
 // 6. LOW STOCK ALERTS (max once per 3 days per variant)
 // ─────────────────────────────────────────────────────────
 try {

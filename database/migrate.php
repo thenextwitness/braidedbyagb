@@ -1732,6 +1732,100 @@ step('Aftercare tips: Faux Locs + starter locs',
     },
     $report);
 
+// Owner 7 Dec 2026 (docs/mockups/2026-12-whatsapp-agent.png + -details.png):
+// WhatsApp booking assistant. Conversations, the message log shown in
+// Admin → WhatsApp, the assistant's own conversation history (kept exactly as
+// the Claude API returned it), and the 30-minute holds on the bookings it makes.
+step('WhatsApp assistant: wa_conversations table',
+    fn() => tableExists($db, $dbName, 'wa_conversations'),
+    fn() => $db->exec("CREATE TABLE wa_conversations (
+        id                     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        wa_id                  VARCHAR(32)  NOT NULL UNIQUE,
+        profile_name           VARCHAR(120) DEFAULT NULL,
+        customer_id            INT UNSIGNED DEFAULT NULL,
+        mode                   ENUM('assistant','owner') NOT NULL DEFAULT 'assistant',
+        needs_owner            TINYINT(1)   NOT NULL DEFAULT 0,
+        needs_reason           VARCHAR(255) DEFAULT NULL,
+        unread                 INT UNSIGNED NOT NULL DEFAULT 0,
+        last_preview           VARCHAR(255) DEFAULT NULL,
+        last_message_at        DATETIME     DEFAULT NULL,
+        last_client_message_at DATETIME     DEFAULT NULL,
+        ai_session             INT UNSIGNED NOT NULL DEFAULT 0,
+        ai_system              MEDIUMTEXT   DEFAULT NULL,
+        ai_last_msg_id         INT UNSIGNED NOT NULL DEFAULT 0,
+        ai_rules_hash          CHAR(40)     DEFAULT NULL,
+        ai_last_run_at         DATETIME     DEFAULT NULL,
+        created_at             DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_last (last_message_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+    $report);
+
+step('WhatsApp assistant: wa_messages table',
+    fn() => tableExists($db, $dbName, 'wa_messages'),
+    fn() => $db->exec("CREATE TABLE wa_messages (
+        id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        conversation_id INT UNSIGNED NOT NULL,
+        direction       ENUM('in','out') NOT NULL,
+        author          ENUM('client','assistant','owner','system') NOT NULL,
+        msg_type        VARCHAR(20)  NOT NULL DEFAULT 'text',
+        body            TEXT         DEFAULT NULL,
+        wa_message_id   VARCHAR(128) DEFAULT NULL,
+        status          VARCHAR(20)  DEFAULT NULL,
+        processed       TINYINT(1)   NOT NULL DEFAULT 0,
+        created_at      DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_wamid (wa_message_id),
+        KEY idx_conv (conversation_id, id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+    $report);
+
+step('WhatsApp assistant: wa_ai_turns table',
+    fn() => tableExists($db, $dbName, 'wa_ai_turns'),
+    fn() => $db->exec("CREATE TABLE wa_ai_turns (
+        id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        conversation_id INT UNSIGNED NOT NULL,
+        session         INT UNSIGNED NOT NULL,
+        role            ENUM('user','assistant','system') NOT NULL,
+        content_json    MEDIUMTEXT   NOT NULL,
+        created_at      DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_conv_session (conversation_id, session, id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+    $report);
+
+step('WhatsApp assistant: wa_holds table',
+    fn() => tableExists($db, $dbName, 'wa_holds'),
+    fn() => $db->exec("CREATE TABLE wa_holds (
+        id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        booking_id      INT UNSIGNED NOT NULL UNIQUE,
+        conversation_id INT UNSIGNED NOT NULL,
+        status          ENUM('held','paying','paid','expired','cancelled') NOT NULL DEFAULT 'held',
+        expires_at      DATETIME     NOT NULL,
+        created_at      DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_status_exp (status, expires_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+    $report);
+
+// Owner 7 Dec 2026 (same mockup, "Found while reading your menu"): two add-ons
+// were listed twice on the same service (Island twists "bum-length +£50",
+// Box braids (kids) "Curly ends +£10"). The extra copy is switched OFF, never
+// deleted, so past bookings that used it keep their record. Only exact
+// duplicates (same service, same name, same price) are touched; the copy with
+// the lowest id stays on. One-time (marker).
+step('Add-ons: switch off exact duplicate copies',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key='addon_duplicates_off_2026_12'")->fetchColumn() > 0,
+    function() use ($db) {
+        $db->exec("UPDATE service_addons a
+                   JOIN service_addons k
+                     ON k.service_id = a.service_id
+                    AND LOWER(TRIM(k.name)) = LOWER(TRIM(a.name))
+                    AND k.price = a.price
+                    AND k.is_active = 1
+                    AND k.id < a.id
+                   SET a.is_active = 0
+                   WHERE a.is_active = 1 AND a.service_id IS NOT NULL");
+        $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('addon_duplicates_off_2026_12', ?)")->execute([date('c')]);
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

@@ -50,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'referral_enabled',
             'client_copy_enabled',
             'aftercare_tips_in_email',
+            'wa_assistant_enabled',
         ];
         foreach ($checkboxes as $key) {
             $val = isset($_POST[$key]) ? '1' : '0';
@@ -88,6 +89,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         $msg = 'Settings saved.';
+        // ── WhatsApp booking assistant (owner-approved 7 Dec 2026) ──
+        // Stored raw (sanitize() would HTML-encode tokens and the rules text).
+        // Secret boxes left empty keep what is saved.
+        if (isset($_POST['wa_section'])) {
+            $wSet = function (string $k, string $v) use ($db) {
+                $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)")
+                   ->execute([$k, $v]);
+            };
+            $wSet('wa_phone_number_id', preg_replace('/\D/', '', (string)($_POST['wa_phone_number_id'] ?? '')));
+            $gv = trim((string)($_POST['wa_graph_version'] ?? ''));
+            $wSet('wa_graph_version', preg_match('/^v\d+\.\d+$/', $gv) ? $gv : 'v23.0');
+            $wSet('wa_test_numbers', trim(preg_replace('/[^0-9+,; \n]/', '', (string)($_POST['wa_test_numbers'] ?? ''))));
+            $hm = (int)($_POST['wa_hold_minutes'] ?? 30);
+            $wSet('wa_hold_minutes', (string)($hm >= 10 && $hm <= 240 ? $hm : 30));
+            $wSet('wa_assistant_rules', mb_substr(trim(strip_tags(str_replace("\r", '', (string)($_POST['wa_assistant_rules'] ?? '')))), 0, 4000));
+            foreach (['wa_access_token', 'wa_app_secret', 'anthropic_api_key'] as $k) {
+                $v = trim((string)($_POST[$k] ?? ''));
+                if ($v !== '' && preg_match('/^[\x21-\x7E]{8,1000}$/', $v)) $wSet($k, $v);
+            }
+            if (getSetting('wa_verify_token', '') === '') $wSet('wa_verify_token', bin2hex(random_bytes(16)));
+        }
         // Where hidden copies of client emails go — blank = the booking-alerts inbox.
         if (isset($_POST['client_copy_email'])) {
             $cc = trim((string)$_POST['client_copy_email']);
@@ -597,6 +619,76 @@ $isError = str_starts_with($msg, 'ERROR:');
             <small style="color:var(--admin-muted)">From Meta Events Manager. Once set, the Pixel tracks page views and fires a booking conversion when a deposit is paid — so ads optimise for real bookings.</small>
           </div>
         </div>
+      </div>
+
+      <!-- WhatsApp booking assistant (owner-approved 7 Dec 2026: docs/mockups/2026-12-whatsapp-agent.png) -->
+      <?php
+        $waSecret = function (string $k) use ($g) {
+            $v = $g($k, '');
+            return $v === '' ? '<span style="color:#b45309">not saved yet</span>' : '<span style="color:#1d7a46">saved ✓ (ends …' . htmlspecialchars(substr($v, -4)) . ')</span>';
+        };
+      ?>
+      <div class="settings-section admin-form-card" id="whatsapp-assistant">
+        <div class="settings-section-title">💬 WhatsApp assistant</div>
+        <input type="hidden" name="wa_section" value="1">
+        <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-bottom:14px">
+          <input type="checkbox" name="wa_assistant_enabled" <?= $g('wa_assistant_enabled','0') === '1' ? 'checked' : '' ?> style="margin-top:3px">
+          <span><strong>Assistant answers WhatsApp messages</strong><br>
+            <small style="color:var(--admin-muted)">When off, chats are still saved in <a href="/admin/whatsapp.php">Admin → WhatsApp</a>, but nobody is answered automatically.</small></span>
+        </label>
+
+        <div class="admin-form-group">
+          <label class="admin-label">✏️ Assistant rules (plain English, one per line)</label>
+          <textarea class="admin-input admin-textarea" name="wa_assistant_rules" rows="5" placeholder="e.g. Always ask if they want curly ends on knotless and box braids."><?= htmlspecialchars($g('wa_assistant_rules','')) ?></textarea>
+          <small style="color:var(--admin-muted)">The assistant follows these on top of its normal rules. It uses changes from the client's next message.</small>
+        </div>
+
+        <div class="admin-form-row">
+          <div class="admin-form-group">
+            <label class="admin-label">Test numbers (test mode)</label>
+            <input class="admin-input" type="text" name="wa_test_numbers" value="<?= htmlspecialchars($g('wa_test_numbers','')) ?>" placeholder="e.g. 07700 900123, 07700 900456">
+            <small style="color:var(--admin-muted)">While any numbers are listed here, the assistant ONLY answers these numbers; everyone else is saved for you to answer as normal. Empty this box to go live for all clients.</small>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Hold the time for (minutes)</label>
+            <input class="admin-input" type="number" min="10" max="240" name="wa_hold_minutes" value="<?= htmlspecialchars($g('wa_hold_minutes','30')) ?>">
+            <small style="color:var(--admin-muted)">How long a time is held while the client pays the deposit.</small>
+          </div>
+        </div>
+
+        <details style="margin-top:6px">
+          <summary style="cursor:pointer;font-weight:700;color:var(--color-deep-purple,#4B0082)">Connection details (set up once, by your developer)</summary>
+          <div style="margin-top:12px">
+            <p style="font-size:0.8rem;color:var(--admin-muted);margin:0 0 10px">
+              Webhook URL for Meta: <code><?= htmlspecialchars(rtrim(SITE_URL, '/')) ?>/api/whatsapp.php</code><br>
+              Verify token: <code><?= htmlspecialchars($g('wa_verify_token','(created when you save)')) ?></code>
+            </p>
+            <div class="admin-form-row">
+              <div class="admin-form-group">
+                <label class="admin-label">Phone number ID</label>
+                <input class="admin-input" type="text" name="wa_phone_number_id" value="<?= htmlspecialchars($g('wa_phone_number_id','')) ?>" inputmode="numeric">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">Graph API version</label>
+                <input class="admin-input" type="text" name="wa_graph_version" value="<?= htmlspecialchars($g('wa_graph_version','v23.0')) ?>">
+              </div>
+            </div>
+            <div class="admin-form-row">
+              <div class="admin-form-group">
+                <label class="admin-label">WhatsApp access token · <?= $waSecret('wa_access_token') ?></label>
+                <input class="admin-input" type="password" name="wa_access_token" value="" autocomplete="off" placeholder="Leave empty to keep the saved one">
+              </div>
+              <div class="admin-form-group">
+                <label class="admin-label">Meta app secret · <?= $waSecret('wa_app_secret') ?></label>
+                <input class="admin-input" type="password" name="wa_app_secret" value="" autocomplete="off" placeholder="Leave empty to keep the saved one">
+              </div>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Claude API key · <?= $waSecret('anthropic_api_key') ?></label>
+              <input class="admin-input" type="password" name="anthropic_api_key" value="" autocomplete="off" placeholder="Leave empty to keep the saved one">
+            </div>
+          </div>
+        </details>
       </div>
 
       <button type="submit" class="btn-admin btn-admin-primary" style="padding:10px 24px;font-size:0.85rem">
