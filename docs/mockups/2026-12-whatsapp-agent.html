@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>WhatsApp booking assistant (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ece6f2;font-family:Lato,Arial,sans-serif;color:#1A0014;width:1500px;padding:24px 32px 32px}
+.cap{background:#4B0082;color:#fff;border-radius:10px;padding:12px 18px;margin:0 0 16px;font-size:14px;line-height:1.55}.cap b{color:#D4AF37}
+.row{display:flex;gap:22px;align-items:flex-start}
+.lbl{font-size:12px;color:#6b5c78;margin:0 0 8px;font-weight:700}
+.newo{outline:2px dashed #D4AF37;outline-offset:4px;border-radius:12px}
+/* phone */
+.phone{width:380px;flex:none;background:#111;border-radius:34px;padding:12px}
+.wa{background:#0b141a;border-radius:24px;overflow:hidden}
+.wah{background:#1f2c34;color:#e9edef;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#CC1A8A,#4B0082);display:grid;place-items:center;color:#D4AF37;font:800 12px Montserrat}
+.wah b{display:block;font-size:14px}.wah small{font-size:11px;color:#8696a0}
+.chat{padding:12px 10px;display:flex;flex-direction:column;gap:7px;font-size:12.6px;line-height:1.42}
+.m{max-width:84%;padding:7px 9px 5px;border-radius:9px;color:#e9edef}
+.c{align-self:flex-end;background:#005c4b}
+.a{align-self:flex-start;background:#202c33}
+.t{display:block;text-align:right;font-size:9.5px;color:#8696a0;margin-top:2px}
+.q{background:#2a3942;border-radius:7px;padding:6px 8px;margin:5px 0 2px;font-size:12px}
+.q div{display:flex;justify-content:space-between;gap:10px}
+.q .tot{border-top:1px solid #4a5a63;margin-top:4px;padding-top:4px;font-weight:700;color:#D4AF37}
+.hl{background:#3b2340;border-left:3px solid #CC1A8A}
+.link{color:#53bdeb;text-decoration:underline}
+.note{align-self:center;background:#182229;color:#8696a0;font-size:10.5px;border-radius:6px;padding:3px 8px}
+/* admin */
+.adm{flex:1.15;background:#f3f0f8;border-radius:12px;padding:14px}
+.inbox{display:flex;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5dff0;min-height:430px}
+.list{width:215px;border-right:1px solid #eee;font-size:12px}
+.it{padding:10px 12px;border-bottom:1px solid #f1eef5}
+.it b{display:block;font-size:12.5px}.it.on{background:#F9EEF9}
+.pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:10.5px;font-weight:700;margin-top:3px}
+.p1{background:#e8f6ee;color:#1d7a46}.p2{background:#fff3d6;color:#8a6100}.p3{background:#F9EEF9;color:#800080}
+.conv{flex:1;padding:12px 14px;font-size:12.5px;display:flex;flex-direction:column;gap:8px}
+.ch{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:8px}
+.ch b{font-family:Montserrat;color:#4B0082}
+.btn{display:inline-block;background:#800080;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;font-size:12px}
+.btn.g{background:#fff;color:#800080;border:1px solid #800080}
+.bk{background:#F9EEF9;border-radius:10px;padding:10px 12px;line-height:1.6}
+.bk b{color:#4B0082}
+.mini{font-size:11.5px;color:#6b5c78}
+/* side */
+.side{flex:1;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:12px;padding:13px 15px;font-size:12.6px;line-height:1.55}
+.ct{font-family:Montserrat;font-weight:800;color:#4B0082;font-size:13px;margin-bottom:6px}
+ol,ul{margin:0;padding-left:18px}
+.ta{border:1px solid #d9d0e6;border-radius:8px;padding:8px 10px;font-size:12px;color:#3a2a46;background:#fdfcff;white-space:pre-line}
+.warn{background:#fffbea;border:1px solid #f0e2a8;border-radius:8px;padding:8px 10px;font-size:12px}
+</style></head><body>
+<div class="cap"><b>Your WhatsApp booking assistant.</b> It answers on your business WhatsApp at any hour. Before it quotes a price it <b>asks the questions that change the price</b> (size, hair length, wash), then <b>adds the right add-ons</b>, gives a full itemised price and offers only <b>really free times</b>. The client pays the 30% deposit through your usual Stripe link and the booking lands in your admin like a website booking. You can take over any chat with one tap.</div>
+<div class="row">
+
+  <!-- CLIENT PHONE -->
+  <div>
+    <p class="lbl">1 · What the client sees on WhatsApp</p>
+    <div class="phone newo"><div class="wa">
+      <div class="wah"><div class="av">AGB</div><div><b>BraidedbyAGB</b><small>Booking assistant · replies instantly</small></div></div>
+      <div class="chat">
+        <div class="note">Today</div>
+        <div class="m c">Hi how much is knotless braids? Can I come Saturday<span class="t">23:04</span></div>
+        <div class="m a">Hi lovely 💜 I'm the BraidedbyAGB booking assistant. Knotless braids <b>start from £80</b>. The final price depends on a few things, so let me check:<br><br>1️⃣ Which size? Large £80 · Medium £100 · Small £130 · Extra small £180<br>2️⃣ How long do you want them? (shoulder, mid-back, waist or bum length)<br>3️⃣ Would you like us to wash your hair first?<span class="t">23:04</span></div>
+        <div class="m c">Medium, mid back. No wash, I'll come washed<span class="t">23:06</span></div>
+        <div class="m a hl">Perfect! Here's your price:
+          <div class="q"><div><span>Knotless braids · Medium</span><span>£100</span></div><div><span>+ Mid-back/bra length</span><span>£20</span></div><div class="tot"><span>Total</span><span>£120</span></div></div>
+          Deposit today: <b>£36</b> (30%). Time taken comes from your service settings.<br><br>Saturday 13 Dec I have <b>9:30am</b> or <b>2:00pm</b>. Which one?<span class="t">23:06</span></div>
+        <div class="m c">9:30<span class="t">23:07</span></div>
+        <div class="m a">Lovely! Pay your £36 deposit here to lock it in: <span class="link">braidedbyagb.co.uk/pay/…</span><br>Please come with hair washed, detangled and blow-dried. More than 20 minutes late without letting us know means the appointment is cancelled (deposit kept) or you pay the deposit again.<span class="t">23:07</span></div>
+        <div class="note">✅ Deposit paid · booking confirmed by email</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ADMIN INBOX -->
+  <div class="adm">
+    <p class="lbl">2 · Admin → WhatsApp (new page, also in the app)</p>
+    <div class="inbox newo">
+      <div class="list">
+        <div class="it on"><b>Amara O.</b>Knotless · Sat 9:30<br><span class="pill p1">Booked · deposit paid</span></div>
+        <div class="it"><b>Jess T.</b>"Can you do this style?" + photo<br><span class="pill p2">Needs you</span></div>
+        <div class="it"><b>Funmi A.</b>Asking about boho braids<br><span class="pill p3">Assistant chatting</span></div>
+        <div class="it"><b>Chloe B.</b>Wants to complain about…<br><span class="pill p2">Needs you</span></div>
+      </div>
+      <div class="conv">
+        <div class="ch"><b>Amara O. · 07…</b><span><span class="btn g">✋ Take over chat</span></span></div>
+        <div class="bk">📅 <b>Booking made by the assistant</b><br>Knotless braids · Medium + Mid-back/bra length<br>Sat 13 Dec, 9:30am · <b>£120</b> · deposit <b>£36 paid</b><br><span class="mini">Shows in Bookings, your monthly target and reminders like any website booking.</span></div>
+        <div class="mini">Full chat shown here. When you tap <b>Take over</b>, the assistant goes quiet in this chat and you reply from here or from your WhatsApp Business app. Tap <b>Hand back</b> to let it carry on.</div>
+        <div class="bk" style="background:#fffbea">🔔 <b>Phone alert to you</b> when a chat "Needs you": a custom style or photo, a complaint, a refund question, or anything it isn't sure about. It tells the client: "I'll pass this to the team, we'll reply shortly."</div>
+        <div><span class="btn">Open in Bookings</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="side">
+    <p class="lbl" style="margin:0">3 · How it gets the price right</p>
+    <div class="card newo"><div class="ct">💷 Starting prices + add-ons</div>
+      <ol>
+        <li>It reads your live services, options and add-ons from the website. Change a price in admin and the assistant knows straight away.</li>
+        <li>When a service has <b>length add-ons</b>, it <b>always asks the length</b> before quoting, because the base price is shoulder length.</li>
+        <li>It asks about <b>wash / blow-dry</b> and the other add-ons that service offers (curly ends, boho look, cornrow design, extra thick…).</li>
+        <li>It never says a "from" price is the final price. It gives an <b>itemised total</b>, and the deposit is worked out from that total, exactly like the website.</li>
+        <li>If the client can't say (for example, "not sure how long"), it quotes the range and asks for a photo, or passes the chat to you.</li>
+      </ol></div>
+    <div class="card newo"><div class="ct">✏️ Settings → Assistant rules (you write these in plain English)</div>
+      <div class="ta">Always ask if they want curly ends on knotless and box braids.
+Hair must be washed and blow-dried before braids unless they book the wash.
+Don't book kids' styles for children under 5.</div>
+      <p class="mini" style="margin:6px 0 0">Add or change a rule any time; it uses the new rules from the next message.</p></div>
+    <div class="card"><div class="ct">🧹 Found while reading your menu</div>
+      <div class="warn">Island twists lists "bum-length +£50" <b>twice</b>, and Box braids (kids) lists "Curly ends +£10" <b>twice</b>. I'll remove the extra copies so the assistant (and the website) never charges the same thing twice.</div></div>
+  </div>
+</div>
+</body></html>

@@ -1,4 +1,4 @@
-# WhatsApp booking agent — plan (NOT started)
+# WhatsApp booking agent — plan (STARTED 7 Dec 2026: mockup docs/mockups/2026-12-whatsapp-agent.png awaiting approval)
 
 **Owner decision (4 Nov 2026):** go straight to the WhatsApp agent (option B), skipping
 the manual "log a WhatsApp booking" tool (option A). **Do not build until the owner says start.**
@@ -30,3 +30,10 @@ admin, accounts and reminders don't know about them, and the website can sell th
    booking, create payment link, hand off to owner.
 4. Phone notifications to the owner (also fixes the "no push alerts" audit item).
 5. Test on test chats before going live; then staged rollout.
+
+## Owner requirement (7 Dec 2026)
+Website prices are STARTING prices (base = shoulder length). Before quoting, the agent must
+ask the questions that change the price (option/size, hair length when the service has length
+add-ons, wash/blow-dry, other add-ons) and quote an itemised total; deposit (30%) from the total.
+Owner-editable plain-English "Assistant rules" setting. Clean duplicate add-ons first
+(Island twists bum-length x2, kids box braids Curly ends x2).
