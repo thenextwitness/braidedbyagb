@@ -338,6 +338,11 @@ $isGroup = count($groupBookings) > 1;
 if (!empty($booking['deposit_paid'])) {
     $convValue = isset($grpTotal) && $grpTotal > 0 ? (float)$grpTotal : (float)$booking['total_price'];
     metaPixelTrack('Schedule', ['value' => round($convValue, 2), 'currency' => 'GBP'], (string)$booking['booking_ref']);
+    // Google (GA4 → Google Ads): the same paid booking as a 'purchase' key event,
+    // so Ads can learn which clicks became bookings (import it in Google Ads →
+    // Goals → Conversions). transaction_id = booking ref, so GA4 ignores repeats.
+    $gaParams = ['transaction_id' => (string)$booking['booking_ref'], 'value' => round($convValue, 2), 'currency' => 'GBP'];
+    echo "<script>if(window.gtag){gtag('event','purchase'," . json_encode($gaParams, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ");}</script>\n";
 }
 ?>
 <script src="/assets/js/main.js"></script>
