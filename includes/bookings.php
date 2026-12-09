@@ -217,35 +217,6 @@ function forfeitBookingDeposit(PDO $db, int $bookingId): void {
     }
 }
 
-/** Net loyalty points currently standing for a booking (earn minus reversal). */
-function bookingLoyaltyNet(PDO $db, int $bookingId): int {
-    $s = $db->prepare("SELECT COALESCE(SUM(points), 0) FROM loyalty_transactions WHERE booking_id = ? AND type IN ('earn','manual_remove')");
-    $s->execute([$bookingId]);
-    return (int) $s->fetchColumn();
-}
-
-/** Award completion loyalty once. Idempotent — a booking already carrying points is skipped. */
-function awardBookingLoyalty(PDO $db, int $bookingId): void {
-    if (!getSetting('loyalty_enabled', '1')) return;
-    if (bookingLoyaltyNet($db, $bookingId) > 0) return;
-    try { awardLoyaltyPoints($bookingId); } catch (Throwable $e) { error_log('awardBookingLoyalty(' . $bookingId . '): ' . $e->getMessage()); }
-}
-
-/** Reverse completion loyalty when a booking is no longer completed. Idempotent. */
-function reverseBookingLoyalty(PDO $db, int $bookingId): void {
-    $net = bookingLoyaltyNet($db, $bookingId);
-    if ($net <= 0) return;
-    $s = $db->prepare("SELECT customer_id FROM bookings WHERE id = ?");
-    $s->execute([$bookingId]);
-    $cid = (int) $s->fetchColumn();
-    if ($cid <= 0) return;
-    try {
-        adjustLoyaltyPoints($cid, -$net, 'manual_remove', 'Booking not completed — points reversed', $bookingId);
-    } catch (Throwable $e) {
-        error_log('reverseBookingLoyalty(' . $bookingId . '): ' . $e->getMessage());
-    }
-}
-
 /**
  * Everything that follows a booking's status besides its own revenue/loyalty:
  * the travel fee + products bought with it (finance.php). Self-healing; the
@@ -318,16 +289,14 @@ function onBookingStatusChanged(PDO $db, int $bookingId, string $newStatus): voi
                 error_log('onBookingStatusChanged completion journal (' . $bookingId . '): ' . $e->getMessage());
             }
         }
-        awardBookingLoyalty($db, $bookingId);
         bookingStatusFollowOns($db, $bookingId);
         return;
     }
 
-    // Any non-completed status: back out recognised revenue and loyalty.
+    // Any non-completed status: back out recognised revenue.
     if (bookingRevenueRecognised($db, $bookingId)) {
         reverseBookingLedger($db, $bookingId, 'booking_payment', $ref);
     }
-    reverseBookingLoyalty($db, $bookingId);
 
     // Incomplete specifically forfeits the deposit to income.
     if ($newStatus === 'incomplete') {

@@ -683,53 +683,6 @@ function renderStars(float $rating, bool $showNumber = true): string {
     return $html;
 }
 
-// ── Loyalty helpers ───────────────────────────────────────
-
-/**
- * Adjust a customer's loyalty points and log the transaction.
- * $delta: positive = add, negative = remove.
- */
-function adjustLoyaltyPoints(int $customerId, int $delta, string $type, string $description, ?int $bookingId = null): void {
-    $db = getDB();
-    // Update balance (floor at 0)
-    $db->prepare("
-        UPDATE customers
-        SET loyalty_points = GREATEST(0, loyalty_points + ?)
-        WHERE id = ?
-    ")->execute([$delta, $customerId]);
-    // Log transaction
-    $db->prepare("
-        INSERT INTO loyalty_transactions (customer_id, booking_id, type, points, description)
-        VALUES (?, ?, ?, ?, ?)
-    ")->execute([$customerId, $bookingId, $type, $delta, $description]);
-}
-
-/**
- * Award loyalty points when a booking is marked completed.
- * Rate: 1 point per £1 (configurable via loyalty_earn_rate setting).
- */
-function awardLoyaltyPoints(int $bookingId): void {
-    if (!getSetting('loyalty_enabled', '1')) return;
-
-    $db   = getDB();
-    $stmt = $db->prepare("SELECT customer_id, total_price FROM bookings WHERE id=?");
-    $stmt->execute([$bookingId]);
-    $bk = $stmt->fetch();
-    if (!$bk) return;
-
-    $rate   = max(1, (int)getSetting('loyalty_earn_rate', '1'));
-    $points = (int)floor((float)$bk['total_price'] * $rate);
-    if ($points <= 0) return;
-
-    adjustLoyaltyPoints(
-        (int)$bk['customer_id'],
-        $points,
-        'earn',
-        'Booking completed',
-        $bookingId
-    );
-}
-
 // ── Customer identity ─────────────────────────────────────
 
 /**

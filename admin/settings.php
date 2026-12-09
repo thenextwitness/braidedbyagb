@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'auto_cancel_bank_transfer_hours', 'rebook_default_weeks',
             'aftercare_delay_hours', 'winback_after_days', 'winback_repeat_days', 'winback_stop_months',
 
-            'loyalty_earn_rate', 'loyalty_redeem_rate', 'loyalty_min_redeem',
+
             'home_service_min', 'travel_fee_farnborough', 'travel_fee_camberley_aldershot', 'travel_fee_further',
         ];
         // Links are stored as typed (escaped only when shown). sanitize() would
@@ -51,7 +51,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'admin_notify_morning',
             'admin_notify_evening',
             'admin_notify_30min',
-            'loyalty_enabled',
             'multi_stylist_enabled',
             'rebook_reminders_enabled',
             'aftercare_enabled',
@@ -178,7 +177,6 @@ $isError = str_starts_with($msg, 'ERROR:');
     <a href="#banking"        class="settings-nav-link">Banking</a>
     <a href="#bookings"       class="settings-nav-link">Bookings</a>
     <a href="#homeservice"    class="settings-nav-link">Home Service</a>
-    <a href="#loyalty"        class="settings-nav-link">Loyalty</a>
     <a href="#email"          class="settings-nav-link">Email / SMTP</a>
     <a href="#followups"      class="settings-nav-link">Follow-ups &amp; reviews</a>
     <a href="#notifications"  class="settings-nav-link">Notifications</a>
@@ -477,43 +475,6 @@ $isError = str_starts_with($msg, 'ERROR:');
         <p style="font-size:0.7rem;color:var(--admin-muted);margin-top:10px">
           ⓘ The morning brief and evening preview are each sent <strong>once per day</strong> — the cron job runs every 30 minutes and checks whether it's already been sent today.
         </p>
-      </div>
-
-      <!-- Loyalty Programme -->
-      <div class="settings-section admin-form-card" id="loyalty">
-        <div class="settings-section-title">🎁 Loyalty Programme</div>
-        <div class="admin-form-row" style="align-items:center;margin-bottom:12px">
-          <div class="admin-form-group" style="flex:0 0 auto">
-            <label class="admin-label">Enable Loyalty Scheme</label>
-            <label style="display:flex;align-items:center;gap:8px;margin-top:4px;cursor:pointer">
-              <input type="checkbox" name="loyalty_enabled" value="1" <?= $g('loyalty_enabled','1') === '1' ? 'checked' : '' ?> style="width:16px;height:16px;accent-color:var(--admin-primary)">
-              <span style="font-size:0.82rem;color:var(--admin-text-muted)">Customers earn and redeem points on bookings</span>
-            </label>
-          </div>
-        </div>
-        <div class="admin-form-row">
-          <div class="admin-form-group">
-            <label class="admin-label">Points Earned per £1 Spent</label>
-            <input class="admin-input" type="number" name="loyalty_earn_rate" min="0" step="1"
-                   value="<?= htmlspecialchars($g('loyalty_earn_rate','1')) ?>"
-                   placeholder="1">
-            <small style="color:var(--admin-text-muted);font-size:0.75rem">e.g. 1 = clients earn 1 point for every £1 they pay</small>
-          </div>
-          <div class="admin-form-group">
-            <label class="admin-label">Points Needed per £1 Discount</label>
-            <input class="admin-input" type="number" name="loyalty_redeem_rate" min="1" step="1"
-                   value="<?= htmlspecialchars($g('loyalty_redeem_rate','100')) ?>"
-                   placeholder="100">
-            <small style="color:var(--admin-text-muted);font-size:0.75rem">e.g. 100 = 100 points = £1 off</small>
-          </div>
-          <div class="admin-form-group">
-            <label class="admin-label">Minimum Points to Redeem</label>
-            <input class="admin-input" type="number" name="loyalty_min_redeem" min="0" step="50"
-                   value="<?= htmlspecialchars($g('loyalty_min_redeem','500')) ?>"
-                   placeholder="500">
-            <small style="color:var(--admin-text-muted);font-size:0.75rem">e.g. 500 = clients need at least 500 pts (= £5 off) before they can redeem</small>
-          </div>
-        </div>
       </div>
 
       <!-- Team / multi-stylist mode -->

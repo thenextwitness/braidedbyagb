@@ -727,7 +727,7 @@ switch ($endpoint) {
             $cstmt = $db->prepare("SELECT COUNT(*) FROM customers WHERE $wc");
             $cstmt->execute($params);
             $total = (int)$cstmt->fetchColumn();
-            $stmt  = $db->prepare("SELECT id, name, email, phone, loyalty_points, tags, is_blocked, created_at FROM customers WHERE $wc ORDER BY name LIMIT $per OFFSET $offset");
+            $stmt  = $db->prepare("SELECT id, name, email, phone, tags, is_blocked, created_at FROM customers WHERE $wc ORDER BY name LIMIT $per OFFSET $offset");
             $stmt->execute($params);
             echo json_encode(['customers' => $stmt->fetchAll(), 'total' => $total]);
             exit;
@@ -743,9 +743,6 @@ switch ($endpoint) {
             // Admin notes
             $nstmt = $db->prepare("SELECT * FROM customer_notes WHERE customer_id=? ORDER BY created_at DESC LIMIT 20");
             $nstmt->execute([$id]); $customer['notes'] = $nstmt->fetchAll();
-            // Loyalty history
-            $lstmt = $db->prepare("SELECT * FROM loyalty_transactions WHERE customer_id=? ORDER BY created_at DESC LIMIT 15");
-            $lstmt->execute([$id]); $customer['loyalty_history'] = $lstmt->fetchAll();
             // LTV
             $ltvStmt = $db->prepare("SELECT COALESCE(SUM(total_price),0) FROM bookings WHERE customer_id=? AND status='completed'");
             $ltvStmt->execute([$id]); $customer['ltv'] = (float)$ltvStmt->fetchColumn();
@@ -763,17 +760,6 @@ switch ($endpoint) {
                 if (!$note) { http_response_code(400); echo json_encode(['error' => 'Note required']); exit; }
                 $db->prepare("INSERT INTO customer_notes (customer_id, note) VALUES (?,?)")->execute([$id, $note]);
                 echo json_encode(['success' => true]); exit;
-            }
-
-            if ($action === 'loyalty') {
-                $delta = (int)($body['points']      ?? 0);
-                $desc  = trim($body['description']  ?? '') ?: ($delta > 0 ? 'Manual addition' : 'Manual removal');
-                $type  = $delta > 0 ? 'manual_add' : 'manual_remove';
-                if ($delta === 0) { http_response_code(400); echo json_encode(['error' => 'Points cannot be zero']); exit; }
-                adjustLoyaltyPoints($id, $delta, $type, $desc);
-                $pstmt = $db->prepare("SELECT loyalty_points FROM customers WHERE id=?");
-                $pstmt->execute([$id]); $pts = (int)$pstmt->fetchColumn();
-                echo json_encode(['success' => true, 'loyalty_points' => $pts]); exit;
             }
 
             if ($action === 'block') {
@@ -836,7 +822,6 @@ switch ($endpoint) {
                 $db->prepare("DELETE FROM orders WHERE customer_id=?")->execute([$id]);
 
                 // 3. Customer-linked records
-                $db->prepare("DELETE FROM loyalty_transactions WHERE customer_id=?")->execute([$id]);
                 $db->prepare("DELETE FROM customer_notes WHERE customer_id=?")->execute([$id]);
 
                 // 4. Customer row

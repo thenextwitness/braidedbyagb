@@ -60,15 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect("/admin/customers/$customerId#consent");
     }
 
-    if ($action === 'adjust_points') {
-        $delta = (int)($_POST['points']      ?? 0);
-        $desc  = trim($_POST['description']  ?? '') ?: ($delta > 0 ? 'Manual addition' : 'Manual removal');
-        $type  = $delta > 0 ? 'manual_add' : 'manual_remove';
-        if ($delta !== 0) {
-            adjustLoyaltyPoints($customerId, $delta, $type, $desc);
-        }
-        redirect("/admin/customers/$customerId#loyalty");
-    }
 
     // Owner-approved 23 Nov 2026 (docs/mockups/2026-11-client-delete.png): never a blank page.
     if ($action === 'delete') {
@@ -117,11 +108,6 @@ $cancelledCount = count(array_filter($bookings, fn($b) => in_array($b['status'],
 $nstmt = $db->prepare("SELECT * FROM customer_notes WHERE customer_id=? ORDER BY created_at DESC LIMIT 20");
 $nstmt->execute([$customerId]);
 $notes = $nstmt->fetchAll();
-
-// Loyalty history
-$lstmt = $db->prepare("SELECT * FROM loyalty_transactions WHERE customer_id=? ORDER BY created_at DESC LIMIT 15");
-$lstmt->execute([$customerId]);
-$loyaltyHistory = $lstmt->fetchAll();
 
 // Tags
 $tags    = array_filter(array_map('trim', explode(',', $c['tags'] ?? '')));
@@ -206,7 +192,7 @@ function statusBadge(string $status): string {
   <!-- Metrics card -->
   <div style="background:#fff;border:1px solid var(--admin-border,#e5e7eb);border-radius:10px;padding:20px">
     <h3 style="font-size:0.75rem;font-weight:700;color:var(--admin-muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 14px">Metrics</h3>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
       <div style="text-align:center;padding:10px;background:#faf5ff;border-radius:8px">
         <div style="font-size:1.4rem;font-weight:800;color:var(--admin-primary)">£<?= number_format($ltv, 2) ?></div>
         <div style="font-size:0.72rem;color:var(--admin-muted)">Lifetime Value</div>
@@ -218,10 +204,6 @@ function statusBadge(string $status): string {
       <div style="text-align:center;padding:10px;background:#fffbeb;border-radius:8px">
         <div style="font-size:1.4rem;font-weight:800;color:#d97706"><?= count($bookings) ?></div>
         <div style="font-size:0.72rem;color:var(--admin-muted)">Total Bookings</div>
-      </div>
-      <div style="text-align:center;padding:10px;background:#fefce8;border-radius:8px">
-        <div style="font-size:1.4rem;font-weight:800;color:#ca8a04"><?= (int)$c['loyalty_points'] ?> pts</div>
-        <div style="font-size:0.72rem;color:var(--admin-muted)">Loyalty Points</div>
       </div>
     </div>
   </div>
@@ -253,7 +235,7 @@ $optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubsc
 </div>
 
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+<div style="display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:20px">
 
   <!-- Tags -->
   <div id="tags" style="background:#fff;border:1px solid var(--admin-border,#e5e7eb);border-radius:10px;padding:20px">
@@ -277,31 +259,6 @@ $optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubsc
     </form>
   </div>
 
-  <!-- Loyalty points adjustment -->
-  <div id="loyalty" style="background:#fff;border:1px solid var(--admin-border,#e5e7eb);border-radius:10px;padding:20px">
-    <h3 style="font-size:0.75rem;font-weight:700;color:var(--admin-muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 14px">Adjust Loyalty Points</h3>
-    <form method="POST" style="display:flex;flex-direction:column;gap:8px">
-      <input type="hidden" name="action" value="adjust_points">
-      <div style="display:flex;gap:8px">
-        <input type="number" name="points" placeholder="e.g. 50 or -50" required
-               class="admin-input" style="flex:1">
-        <button class="btn-admin btn-admin-primary">Apply</button>
-      </div>
-      <input type="text" name="description" placeholder="Reason (optional)" class="admin-input">
-    </form>
-    <?php if (!empty($loyaltyHistory)): ?>
-      <div style="margin-top:14px;max-height:130px;overflow-y:auto">
-        <?php foreach ($loyaltyHistory as $t): ?>
-          <div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #f3f4f6;font-size:0.8rem">
-            <span style="color:var(--admin-text)"><?= htmlspecialchars($t['description'] ?? $t['type']) ?></span>
-            <span style="font-weight:700;color:<?= $t['points'] > 0 ? '#16a34a' : '#dc2626' ?>">
-              <?= $t['points'] > 0 ? '+' : '' ?><?= $t['points'] ?> pts
-            </span>
-          </div>
-        <?php endforeach; ?>
-      </div>
-    <?php endif; ?>
-  </div>
 </div>
 
 <!-- Hair notes + Block -->

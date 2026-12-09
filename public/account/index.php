@@ -83,11 +83,6 @@ require_once __DIR__ . '/../../includes/account-head.php';
       <div class="account-stat"><?= $completedCount ?></div>
       <p style="margin:6px 0 0;color:#8A7595;font-size:0.85rem;">visit<?= $completedCount === 1 ? '' : 's' ?> with us</p>
     </div>
-    <div class="account-card">
-      <h3>Loyalty points</h3>
-      <div class="account-stat"><?= (int)($cust['loyalty_points'] ?? 0) ?></div>
-      <p style="margin:6px 0 0;color:#8A7595;font-size:0.85rem;">earned so far</p>
-    </div>
     <div class="account-card" style="display:flex;flex-direction:column;justify-content:center;">
       <a href="<?= htmlspecialchars($bookAgainUrl) ?>" class="auth-btn" style="text-decoration:none;text-align:center;margin:0;">Book again</a>
     </div>

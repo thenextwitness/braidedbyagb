@@ -163,7 +163,6 @@ $customers = $stmt->fetchAll();
         <th>Bookings</th>
         <th>Orders</th>
         <th>Lifetime Value</th>
-        <th>Loyalty</th>
         <th>Last Booking</th>
         <th>Joined</th>
         <th>Actions</th>
@@ -195,13 +194,6 @@ $customers = $stmt->fetchAll();
       <td><span class="admin-badge"><?= (int)$c['total_orders'] ?></span></td>
       <td style="font-weight:700;color:var(--admin-primary)">
         £<?= number_format((float)$c['lifetime_value'], 2) ?>
-      </td>
-      <td style="font-size:0.82rem">
-        <?php if ((int)$c['loyalty_points'] > 0): ?>
-          <span style="font-weight:700;color:#ca8a04">⭐ <?= (int)$c['loyalty_points'] ?></span>
-        <?php else: ?>
-          <span style="color:var(--admin-muted)">0</span>
-        <?php endif; ?>
       </td>
       <td><?= $c['last_booking'] ? date('j M Y', strtotime($c['last_booking'])) : '—' ?></td>
       <td style="font-size:0.78rem;color:var(--admin-muted)"><?= date('j M Y', strtotime($c['created_at'])) ?></td>
