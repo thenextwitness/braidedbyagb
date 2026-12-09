@@ -1856,6 +1856,53 @@ step('flag existing owner-made bookings (one-time)',
     },
     $report);
 
+// ── Restore owner-made bookings that were auto-cancelled for an unpaid deposit
+// (owner approved, 9 Dec 2026). Only future ones, only those made by the owner
+// (payment link + policy flag), and only when the time is still free: no other
+// active booking overlaps (either day of a two-day booking) and the day isn't
+// fully blocked. Restored as 'pending' + admin_created so they hold the time and
+// are never auto-cancelled again. One-time; the marker records what was done.
+step('restore auto-cancelled owner-made bookings (one-time)',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key='admin_bookings_restored_2026_12'")->fetchColumn() > 0,
+    function() use ($db) {
+        $durExpr = "COALESCE(NULLIF(b.duration_mins,0), NULLIF(sv.duration_mins,0), NULLIF(s.duration_mins,0), 60)";
+        $cands = $db->query("SELECT b.id, b.booking_ref, b.booked_date, b.booked_time, b.day2_date, b.day2_time, {$durExpr} AS dur
+                             FROM bookings b JOIN services s ON s.id=b.service_id LEFT JOIN service_variants sv ON sv.id=b.variant_id
+                             WHERE b.status='rejected' AND b.payment_token IS NOT NULL AND b.policy_accepted=1
+                               AND b.deposit_paid=0 AND b.admin_notes LIKE 'Auto-cancelled:%'
+                               AND b.booked_date >= CURDATE()
+                             ORDER BY b.created_at ASC")->fetchAll();
+        $active = "('pending','confirmed','completed','incomplete')";
+        $others = $db->prepare("SELECT b.booked_time AS t, {$durExpr} AS dur FROM bookings b JOIN services s ON s.id=b.service_id LEFT JOIN service_variants sv ON sv.id=b.variant_id
+                                WHERE b.booked_date=? AND b.id<>? AND b.status IN {$active}
+                                UNION ALL
+                                SELECT b.day2_time AS t, {$durExpr} AS dur FROM bookings b JOIN services s ON s.id=b.service_id LEFT JOIN service_variants sv ON sv.id=b.variant_id
+                                WHERE b.day2_date=? AND b.id<>? AND b.status IN {$active} AND b.day2_time IS NOT NULL");
+        $dayBlock = $db->prepare("SELECT COUNT(*) FROM availability WHERE avail_date=? AND is_blocked=1 AND time_slot IS NULL");
+        $restore  = $db->prepare("UPDATE bookings SET status='pending', admin_created=1,
+                                  admin_notes=CONCAT('Restored 9 Dec 2026 after an automatic cancellation (deposit unpaid). Was: ', COALESCE(admin_notes,''))
+                                  WHERE id=? AND status='rejected'");
+        $done = []; $skipped = [];
+        foreach ($cands as $c) {
+            $free = true;
+            foreach (array_filter([[$c['booked_date'], $c['booked_time']], $c['day2_date'] ? [$c['day2_date'], $c['day2_time'] ?: $c['booked_time']] : null]) as [$d, $t]) {
+                $dayBlock->execute([$d]);
+                if ((int)$dayBlock->fetchColumn() > 0) { $free = false; break; }
+                $s0 = strtotime("$d $t"); $e0 = $s0 + (int)$c['dur'] * 60;
+                $others->execute([$d, $c['id'], $d, $c['id']]);
+                foreach ($others->fetchAll() as $o) {
+                    $s1 = strtotime("$d {$o['t']}"); $e1 = $s1 + (int)$o['dur'] * 60;
+                    if ($s1 < $e0 && $e1 > $s0) { $free = false; break 2; }
+                }
+            }
+            if ($free) { $restore->execute([$c['id']]); $done[] = $c['booking_ref']; }
+            else       { $skipped[] = $c['booking_ref']; }
+        }
+        $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('admin_bookings_restored_2026_12', ?)")
+           ->execute([json_encode(['at' => date('c'), 'restored' => $done, 'skipped_clash' => $skipped])]);
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================
