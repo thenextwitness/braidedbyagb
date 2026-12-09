@@ -248,13 +248,11 @@ function reverseBookingLoyalty(PDO $db, int $bookingId): void {
 
 /**
  * Everything that follows a booking's status besides its own revenue/loyalty:
- * the travel fee + products bought with it (finance.php) and referral rewards
- * (referrals.php). Both are self-healing; the scheduler re-checks them too.
+ * the travel fee + products bought with it (finance.php). Self-healing; the
+ * scheduler re-checks it too.
  */
 function bookingStatusFollowOns(PDO $db, int $bookingId): void {
     if (function_exists('syncBookingExtras')) syncBookingExtras($db, $bookingId);
-    try { if (function_exists('syncReferrals')) syncReferrals($db, $bookingId); }
-    catch (Throwable $e) { error_log('syncReferrals (status change): ' . $e->getMessage()); }
 }
 
 /**

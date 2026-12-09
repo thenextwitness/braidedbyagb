@@ -938,8 +938,6 @@ require_once __DIR__ . '/scheduling.php';
 // the helpers it depends on (createJournalEntry, loyalty) are already defined.
 require_once __DIR__ . '/bookings.php';
 
-// ── "AGB bring your bestie" referrals (rewards follow booking statuses) ──
-require_once __DIR__ . '/referrals.php';
 
 // ── Finance: shop/travel/product ledger syncs, refunds, expenses, reports ──
 require_once __DIR__ . '/finance.php';

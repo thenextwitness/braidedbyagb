@@ -644,17 +644,6 @@ try {
 }
 
 // ─────────────────────────────────────────────────────────
-// 13. REFERRAL SWEEP — earn / void / return "bring your bestie" rewards from
-//     booking statuses. Catches status changes made by paths that don't call
-//     onBookingStatusChanged (e.g. the auto-reject jobs above). Idempotent.
-// ─────────────────────────────────────────────────────────
-try {
-    syncReferrals($db);
-} catch (Throwable $e) {
-    cronLog('[ERROR] Referral sweep: ' . $e->getMessage());
-}
-
-// ─────────────────────────────────────────────────────────
 // 14. FINANCE SWEEP — shop sales, travel fees, products bought with bookings
 //     and stock brought in line with order/booking states (self-healing; the
 //     first run also back-fills history), then repeating monthly expenses.

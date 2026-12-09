@@ -421,21 +421,6 @@ switch ($endpoint) {
                 $createdIds[]      = $bookingId;
             }
 
-            // "Bring your bestie": a new client's discount and any credit the client
-            // has come off the BALANCE DUE ON THE DAY (never the amount charged now,
-            // which was fixed above). A failure here must never lose the booking:
-            // the savepoint undoes only the referral part and the booking goes ahead.
-            $referral = null;
-            $db->exec('SAVEPOINT referral_apply');
-            try {
-                $referral = applyReferralAtBooking($db, (int)$customerId, $createdIds,
-                                                   (string)($data['referral_code'] ?? ''), $payFull);
-                $db->exec('RELEASE SAVEPOINT referral_apply');
-            } catch (Throwable $e) {
-                $db->exec('ROLLBACK TO SAVEPOINT referral_apply');
-                error_log('cart-intent referral (booking kept, no reward applied): ' . $e->getMessage());
-            }
-
             $db->commit();
             // Website visitors card: remember where this client came from.
             require_once __DIR__ . '/../includes/visits.php';
@@ -448,8 +433,7 @@ switch ($endpoint) {
 
         if ($method === 'stripe') {
             // Payment pending — emails are sent by finalize on success.
-            jsonResponse(['success' => true, 'client_secret' => $clientSecret, 'group_ref' => $groupRef, 'ref' => $createdRefs[0] ?? '',
-                          'referral' => $referral]);
+            jsonResponse(['success' => true, 'client_secret' => $clientSecret, 'group_ref' => $groupRef, 'ref' => $createdRefs[0] ?? '']);
         }
 
         // Bank transfer — acknowledge immediately (unchanged behaviour).
