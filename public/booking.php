@@ -46,7 +46,7 @@ $rebookAddons  = array_values(array_filter(array_map('intval', explode(',', (str
 // Fetch all active services with variants
 $services = $db->query("
     SELECT s.id, s.name, s.slug, s.description, s.duration_mins, s.category, s.prep_notes, s.price_from,
-           " . serviceImageSql('s') . " AS image_url, s.aftercare, s.is_new,
+           " . serviceImageSql('s') . " AS image_url, s.is_new,
            JSON_ARRAYAGG(
                JSON_OBJECT(
                    'id', sv.id,
@@ -111,7 +111,6 @@ foreach ($services as $svc) {
         'prep_notes'  => $svc['prep_notes'],
         'description' => $svc['description'],
         'image'       => (string)($svc['image_url'] ?? ''),
-        'aftercare'   => (string)($svc['aftercare'] ?? ''),
         'category'    => (string)($svc['category'] ?? ''),
         'from'        => $cardFacts[$svc['id']]['from'],
         'time'        => $cardFacts[$svc['id']]['time'],
@@ -395,14 +394,10 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
             <div id="addon-list"></div>
           </div>
 
-          <!-- Prep notes / aftercare (tap to open) and client reviews -->
+          <!-- Prep notes (tap to open) and client reviews -->
           <details class="svc-more" id="prep-note-box" style="display:none">
             <summary>📋 Before your appointment</summary>
             <p id="prep-note-text"></p>
-          </details>
-          <details class="svc-more" id="aftercare-box" style="display:none">
-            <summary>💜 Aftercare</summary>
-            <p id="aftercare-text" style="white-space:pre-line"></p>
           </details>
           <div id="svc-reviews"></div>
 
@@ -1092,7 +1087,7 @@ function selectService(id) {
     prepBox.style.display = 'none';
   }
 
-  // Photo, name, chips, aftercare and reviews (the old Services page, merged in)
+  // Photo, name, chips and reviews (the old Services page, merged in)
   const photo = document.getElementById('svc-panel-photo');
   const img   = document.getElementById('svc-panel-img');
   if (svc.image) { img.src = svc.image; img.alt = svc.name; photo.style.display = ''; }
@@ -1104,14 +1099,6 @@ function selectService(id) {
   if (svc.time) chips.push('⏱ ' + svc.time);
   chips.push('From £' + parseFloat(svc.from || svc.price_from || 0).toFixed(0));
   document.getElementById('svc-panel-chips').innerHTML = chips.map(c => `<span class="svc-chip">${escHtml(c)}</span>`).join('');
-  const afterBox = document.getElementById('aftercare-box');
-  if (svc.aftercare && svc.aftercare.trim()) {
-    document.getElementById('aftercare-text').textContent = svc.aftercare;
-    afterBox.style.display = 'block';
-    afterBox.open = false;
-  } else {
-    afterBox.style.display = 'none';
-  }
   document.getElementById('svc-reviews').innerHTML = (svc.reviews || []).map(r =>
     `<div class="svc-review"><span class="svc-review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span> “${escHtml(r.text)}” <strong>${escHtml(r.name)}</strong></div>`).join('');
 
@@ -1509,7 +1496,6 @@ function resetDraftUI() {
   document.getElementById('service-desc-box').style.display  = 'none';
   document.getElementById('svc-panel-head').style.display    = 'none';
   document.getElementById('svc-panel-photo').style.display   = 'none';
-  document.getElementById('aftercare-box').style.display     = 'none';
   document.getElementById('svc-reviews').innerHTML           = '';
   document.getElementById('long-choice').style.display       = 'none';
   document.getElementById('addon-list').innerHTML            = '';

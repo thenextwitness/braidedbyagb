@@ -244,11 +244,6 @@ if (has('^(hi|hello|hey|hiya|good (morning|afternoon|evening)|howdy|sup|yo)\b', 
     $reply = "Before your appointment:\n\n- Come with clean, detangled hair\n- Blow-dry or stretch natural hair if possible\n- No heavy oils or products\n- Eat beforehand - sessions can be long!\n\n" . ($specific ? "Service-specific tips:\n{$specific}" : '');
     $qr = ['How long does it take?', 'How do I book?'];
 
-// AFTERCARE
-} elseif (has('\b(aftercare|after|maintain|itchy|frizz|moisture|how long.*last)\b', $q)) {
-    $reply = "Aftercare tips:\n\n- Sleep with a satin bonnet or pillowcase\n- Moisturise scalp with a light oil or spray\n- Do not leave braids in longer than 6-8 weeks\n- Avoid excessive pulling or back-to-back tight styles\n\nFor specific advice, WhatsApp us!";
-    $qr = ['How do I book my next appointment?', 'How do I contact you?'];
-
 // CUSTOM STYLE
 } elseif (has('\b(custom|bespoke|specific|pinterest|inspiration|not on (the )?menu|something different)\b', $q)) {
     $reply = "We love a bespoke request!\n\nUse our custom style form at braidedbyagb.co.uk/custom-request\n\nDescribe your dream look, upload an inspiration image if you have one, and we will reply within 24 hours with a personalised quote. No obligation!";

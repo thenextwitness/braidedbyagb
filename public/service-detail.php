@@ -577,14 +577,6 @@ $duration = formatDuration((int)$svc['duration_mins']);
         </div>
         <?php endif; ?>
 
-        <!-- Aftercare -->
-        <?php if ($svc['aftercare']): ?>
-        <p class="svc-section-title">Aftercare</p>
-        <p style="font-size:0.92rem;color:var(--color-text-muted);line-height:1.8;margin-bottom:32px">
-          <?= nl2br(htmlspecialchars($svc['aftercare'])) ?>
-        </p>
-        <?php endif; ?>
-
         <!-- Reviews -->
         <?php if (!empty($reviews)): ?>
         <p class="svc-section-title">Client Reviews</p>

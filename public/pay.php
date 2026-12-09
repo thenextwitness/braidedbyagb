@@ -32,16 +32,6 @@ if ($token) {
     $bk = $stmt->fetch();
 }
 
-// Booked by the WhatsApp assistant (docs/mockups/2026-12-whatsapp-agent-details.png):
-// the client confirms name + email and ticks the policies here, and the held
-// time runs out if they don't pay in time.
-$waHold = null; $waExpired = false;
-if ($bk) {
-    require_once __DIR__ . '/../includes/whatsapp.php';
-    $waHold = wappHoldForBooking($db, (int)$bk['id']);
-    if ($waHold && wappHoldExpired($waHold)) { $waExpired = true; $bk = null; }
-}
-
 // An owner-made booking only holds its time once paid (owner, 9 Dec 2026), so
 // check nobody else has booked that time before taking a deposit for it.
 $timeTaken = false;
@@ -61,20 +51,8 @@ if (!$token || !$bk) {
 
 // ── Handle bank-transfer acknowledgement (POST) ───────────
 if (!isset($pageInvalid) && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['pay_action'] ?? '') === 'bank_transfer') {
-    $waErr = '';
-    if (verifyCsrf($_POST['csrf_token'] ?? '') && $waHold) {
-        $waErr = wappApplyPayDetails($db, (int)$bk['id'], $_POST);
-        if ($waErr === '') {
-            $db->prepare("UPDATE wa_holds SET status = 'paying' WHERE booking_id = ? AND status = 'held'")->execute([(int)$bk['id']]);
-            $re = $db->prepare("SELECT name, email FROM customers WHERE id = (SELECT customer_id FROM bookings WHERE id = ?)");
-            $re->execute([(int)$bk['id']]);
-            if ($r = $re->fetch()) { $bk['c_name'] = $r['name']; $bk['c_email'] = $r['email']; }
-        }
-    }
     if (!verifyCsrf($_POST['csrf_token'] ?? '')) {
         $error = 'Security error — please refresh and try again.';
-    } elseif ($waErr !== '') {
-        $error = $waErr;
     } else {
         $db->prepare("
             UPDATE bookings
@@ -294,13 +272,10 @@ if (!isset($pageInvalid) && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['pa
   <div class="pay-card invalid-page">
     <p style="font-size:3rem;margin-bottom:var(--space-4)">🔒</p>
     <h2 style="font-family:var(--font-primary);color:var(--color-deep-purple);margin-bottom:var(--space-3)">
-      <?= $waExpired ? 'This time has been released' : ($timeTaken ? 'This time is no longer available' : 'Link Not Found') ?>
+      <?= $timeTaken ? 'This time is no longer available' : 'Link Not Found' ?>
     </h2>
     <p style="color:var(--color-text-muted);max-width:380px;margin:0 auto var(--space-6)">
-      <?php if ($waExpired): ?>
-      We held this appointment for you for a short while, but the deposit wasn't paid in time, so the time was released.
-      Message us on WhatsApp and we'll find you another time.
-      <?php elseif ($timeTaken): ?>
+      <?php if ($timeTaken): ?>
       Sorry, this appointment time was booked by someone else before the deposit was paid, so nothing has been charged.
       Please contact us and we'll find you another time.
       <?php else: ?>
@@ -407,31 +382,6 @@ if (!isset($pageInvalid) && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['pa
         <div class="pay-error"><?= htmlspecialchars($error) ?></div>
       <?php endif; ?>
 
-      <?php if ($waHold): ?>
-        <!-- WhatsApp booking: confirm details + policies before paying -->
-        <div id="wa-details" style="margin-bottom:var(--space-5)">
-          <p style="font-family:var(--font-primary);font-weight:700;color:var(--color-deep-purple);margin:0 0 4px">Check your details</p>
-          <p style="font-size:0.78rem;color:var(--color-text-muted);margin:0 0 10px">
-            We're holding this time for you until <strong><?= date('g:ia', strtotime($waHold['expires_at'])) ?></strong>.
-          </p>
-          <label class="form-label" for="wa-name" style="font-size:0.75rem">Full name</label>
-          <input class="form-control" id="wa-name" type="text" autocomplete="name" maxlength="120" value="<?= htmlspecialchars($bk['c_name']) ?>" style="margin-bottom:10px">
-          <label class="form-label" for="wa-email" style="font-size:0.75rem">Email (for your confirmation and receipt)</label>
-          <input class="form-control" id="wa-email" type="email" autocomplete="email" maxlength="190" value="<?= htmlspecialchars($bk['c_email']) ?>" style="margin-bottom:10px">
-          <label class="form-label" style="font-size:0.75rem">Phone (from WhatsApp)</label>
-          <div class="form-control" style="background:var(--color-bg-light,#F9EEF9);margin-bottom:12px"><?= htmlspecialchars($bk['c_phone'] ? substr(preg_replace('/\s+/', '', $bk['c_phone']), 0, 2) . '••• ••••' . substr(preg_replace('/\s+/', '', $bk['c_phone']), -2) : '—') ?></div>
-          <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.82rem;margin-bottom:8px;cursor:pointer">
-            <input type="checkbox" id="wa-optin" style="accent-color:var(--color-primary);width:16px;height:16px;margin-top:2px">
-            <span>Send me offers and news by email (optional)</span>
-          </label>
-          <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.82rem;cursor:pointer">
-            <input type="checkbox" id="wa-policy" style="accent-color:var(--color-primary);width:16px;height:16px;margin-top:2px">
-            <span>I have read and agree to the <a href="/policies" target="_blank" rel="noopener">BraidedbyAGB policies</a>, including the late arrival policy. <strong>Required</strong></span>
-          </label>
-          <div id="wa-details-error" class="pay-error" style="display:none;margin:10px 0 0"></div>
-        </div>
-      <?php endif; ?>
-
       <?php if (in_array($allowed, ['stripe','both'])):
         $payFullAmt = (float)$bk['deposit_amount'] + (float)$bk['remaining_balance']; ?>
         <div id="pay-mode-choice" style="margin-bottom:var(--space-4)">
@@ -501,11 +451,7 @@ if (!isset($pageInvalid) && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['pa
           </div>
         </div>
 
-        <form method="POST" action="/pay?token=<?= htmlspecialchars(urlencode($token)) ?>"<?= $waHold ? ' onsubmit="return waFillBankForm(this)"' : '' ?>>
-          <?php if ($waHold): ?>
-          <input type="hidden" name="wa_name"><input type="hidden" name="wa_email">
-          <input type="hidden" name="wa_optin"><input type="hidden" name="wa_policy">
-          <?php endif; ?>
+        <form method="POST" action="/pay?token=<?= htmlspecialchars(urlencode($token)) ?>">
           <input type="hidden" name="pay_action" value="bank_transfer">
           <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
           <button type="submit" class="btn btn-primary w-full btn-lg" style="justify-content:center">
@@ -528,29 +474,6 @@ if (!isset($pageInvalid) && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['pa
 
 <?php if (!isset($pageInvalid) && !$paid): ?>
 <script>
-// ── WhatsApp booking: details + policies (checked again on the server) ──
-var WA_BOOKING = <?= $waHold ? 'true' : 'false' ?>;
-function waDetails() {
-  if (!WA_BOOKING) return {};
-  var name = document.getElementById('wa-name').value.trim();
-  var email = document.getElementById('wa-email').value.trim();
-  var err = '';
-  if (name.length < 2) err = 'Please enter your full name.';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = 'Please enter a valid email address.';
-  else if (!document.getElementById('wa-policy').checked) err = 'Please tick to agree to our policies before paying.';
-  var box = document.getElementById('wa-details-error');
-  box.textContent = err; box.style.display = err ? '' : 'none';
-  if (err) { document.getElementById('wa-details').scrollIntoView({ behavior: 'smooth', block: 'center' }); return null; }
-  return { wa_name: name, wa_email: email, wa_optin: document.getElementById('wa-optin').checked ? 1 : 0, wa_policy: 1 };
-}
-function waFillBankForm(form) {
-  var d = waDetails();
-  if (!d) return false;
-  form.wa_name.value = d.wa_name; form.wa_email.value = d.wa_email;
-  form.wa_optin.value = d.wa_optin; form.wa_policy.value = d.wa_policy;
-  return true;
-}
-
 // ── Tab switching ─────────────────────────────────────────
 function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -631,8 +554,6 @@ buildPayElement();
 function handleStripePay() {
   var btn     = document.getElementById('stripe-pay-btn');
   var errorEl = document.getElementById('stripe-error');
-  var waD     = waDetails();
-  if (waD === null) return;
   btn.disabled = true;
   btn.textContent = 'Processing…';
   errorEl.style.display = 'none';
@@ -645,7 +566,7 @@ function handleStripePay() {
     return fetch('/api/pay-booking-intent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ token: '<?= htmlspecialchars($token) ?>', pay_mode: payFull ? 'full' : 'deposit', spread_types: payFull ? spreadTypes() : undefined }, waD))
+      body: JSON.stringify({ token: '<?= htmlspecialchars($token) ?>', pay_mode: payFull ? 'full' : 'deposit', spread_types: payFull ? spreadTypes() : undefined })
     });
   })
   .then(function(r) { return r.json(); })

@@ -334,13 +334,6 @@ function finalizePayBookingPayment(PDO $db, string $piId, array $meta, string $c
         } catch (Throwable $e) {
             error_log('finalizePayBookingPayment email error (non-fatal): ' . $e->getMessage());
         }
-        // Booked on WhatsApp by the assistant: mark the hold paid and confirm in the chat.
-        try {
-            require_once __DIR__ . '/whatsapp.php';
-            wappBookingPaid($db, $bookingId);
-        } catch (Throwable $e) {
-            error_log('finalizePayBookingPayment WhatsApp note (non-fatal): ' . $e->getMessage());
-        }
     }
     return ['finalized' => true, 'already' => !$transitioned, 'ref' => $bk['booking_ref']];
 }

@@ -640,21 +640,6 @@ switch ($endpoint) {
             jsonResponse(['error' => $why . ' Nothing has been charged. Please contact us for another time.'], 409);
         }
 
-        // Booked by the WhatsApp assistant: the hold must still be live, and the
-        // client confirms name + email and agrees to the policies on this page.
-        require_once __DIR__ . '/../includes/whatsapp.php';
-        $waHold = wappHoldForBooking($db, (int)$bk['id']);
-        if ($waHold) {
-            if (wappHoldExpired($waHold)) {
-                jsonResponse(['error' => 'Sorry, the time we were holding for you has been released. Please message us on WhatsApp to book again.'], 409);
-            }
-            $waErr = wappApplyPayDetails($db, (int)$bk['id'], $body);
-            if ($waErr !== '') jsonResponse(['error' => $waErr], 400);
-            // Payment has started: the hold no longer runs out (the 2-hour
-            // abandoned-checkout clean-up still applies if they never finish).
-            $db->prepare("UPDATE wa_holds SET status = 'paying' WHERE booking_id = ? AND status = 'held'")->execute([(int)$bk['id']]);
-        }
-
         // "Spread the full price" (owner-approved 23 Nov 2026): the full amount
         // (deposit + balance) with instalment methods only.
         $payFull = ($body['pay_mode'] ?? '') === 'full' && ($bk['payment_method_allowed'] ?? 'both') !== 'bank_transfer';

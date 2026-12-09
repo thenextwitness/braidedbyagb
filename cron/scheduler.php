@@ -292,20 +292,6 @@ try {
 }
 
 // ─────────────────────────────────────────────────────────
-// 5c. WHATSAPP ASSISTANT HOLDS (owner-approved 7 Dec 2026)
-// A time the assistant held for a client who never started paying is
-// released when the hold runs out, and the client is told on WhatsApp.
-// (Holds are also released whenever a WhatsApp message arrives.)
-// ─────────────────────────────────────────────────────────
-try {
-    require_once __DIR__ . '/../includes/whatsapp.php';
-    $released = wappExpireHolds($db);
-    if ($released) cronLog("[whatsapp] released {$released} unpaid hold(s)");
-} catch (Throwable $e) {
-    cronLog('[ERROR] WhatsApp holds: ' . $e->getMessage());
-}
-
-// ─────────────────────────────────────────────────────────
 // 6. LOW STOCK ALERTS (max once per 3 days per variant)
 // ─────────────────────────────────────────────────────────
 try {
@@ -578,7 +564,7 @@ try {
         $dueBy  = (clone $now)->modify("-{$delay} hours")->format('Y-m-d H:i:s');
         $oldest = (clone $now)->modify('-7 days')->format('Y-m-d H:i:s');
         $stmt = $db->prepare("
-            SELECT b.id, b.booking_ref, b.customer_id, s.name AS s_name, s.category AS s_category, s.aftercare AS s_aftercare,
+            SELECT b.id, b.booking_ref, b.customer_id, s.name AS s_name, s.category AS s_category,
                    c.name AS c_name, c.email AS c_email
             FROM bookings b
             JOIN services  s ON s.id = b.service_id
@@ -596,7 +582,7 @@ try {
         $mark = $db->prepare("UPDATE bookings SET aftercare_sent_at = NOW() WHERE id = ?");
         foreach ($stmt->fetchAll() as $b) {
             if (emailAftercare(['name' => $b['c_name'], 'email' => $b['c_email']], $b['s_name'], (int)$b['customer_id'],
-                               (string)($b['s_category'] ?? ''), $b['s_aftercare'] ?? null)) {
+                               (string)($b['s_category'] ?? ''))) {
                 $mark->execute([(int)$b['id']]);
                 cronLog("[aftercare] → {$b['c_email']} ({$b['booking_ref']})");
             }

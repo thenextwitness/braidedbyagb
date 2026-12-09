@@ -525,8 +525,8 @@ HTML;
 }
 
 // ── Thank-you message (cron job 11) ───────────────────────
-// Sent a couple of hours after a completed appointment: thanks, aftercare tips
-// (Settings → Follow-ups), WhatsApp, and "Please follow our social media pages".
+// Sent a couple of hours after a completed appointment: thanks, WhatsApp, and
+// "Please follow our social media pages". (Aftercare tips removed by the owner, 9 Dec 2026.)
 // Replaced the old 48-hour aftercare email (same setting keys + sent marker).
 function emailAftercare(array $customer, string $serviceName, int $customerId = 0, string $category = '', ?string $serviceAftercare = null): bool {
     try {
@@ -535,16 +535,6 @@ function emailAftercare(array $customer, string $serviceName, int $customerId = 
         $first = sanitize(trim(explode(' ', (string)$customer['name'])[0]) ?: 'there');
         $svc   = sanitize($serviceName);
         $mail->Subject = "Thank you for coming in, {$first} 💜";
-        // Only the tips for this client's style (owner-approved 24 Nov 2026).
-        $care = aftercareTipsFor(['name' => $serviceName, 'category' => $category, 'aftercare' => $serviceAftercare]);
-        $tips = '';
-        foreach ($care['tips'] as $t) {
-            $tips .= '<li style="margin-bottom:6px">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</li>';
-        }
-        // Owner 5 Dec 2026: tips off by default (Settings -> Follow-ups tick box).
-        if (getSetting('aftercare_tips_in_email', '0') !== '1') $tips = '';
-        $tipsBlock = $tips === '' ? '' : '<p>A few tips to keep your ' . $care['noun'] . ' looking fresh for longer:</p>'
-                                       . '<ul style="padding-left:20px">' . $tips . '</ul>';
         $social = '';
         foreach (socialLinks() as $l) {
             $social .= '<a href="' . htmlspecialchars($l['url'], ENT_QUOTES, 'UTF-8') . '" class="cta-btn" style="background:' . $l['colour']
@@ -560,7 +550,6 @@ HTML;
         $content = <<<HTML
 <h2>Thank you for coming in, {$first}! 💜</h2>
 <p>It was a joy doing your <strong>{$svc}</strong>. Thank you for trusting BraidedbyAGB with your hair.</p>
-{$tipsBlock}
 <p style="text-align:center;margin:22px 0 6px"><a href="{{WA_URL}}" class="cta-btn" style="background:#25D366">💬 WhatsApp me</a></p>
 {$socialBlock}
 <p style="font-size:13px;color:#6B5575;text-align:center">Love, AGB 💕</p>

@@ -128,9 +128,6 @@ try {
 
       <div class="admin-nav-section">
         <p class="admin-nav-label">Clients</p>
-        <a href="/admin/whatsapp.php" class="admin-nav-link <?= in_array($currentPage, ['whatsapp', 'whatsapp.php'], true) ? 'active' : '' ?>">
-          <span class="nav-icon">💬</span> WhatsApp
-        </a>
         <a href="/admin/customers" class="admin-nav-link <?= $currentPage === 'customers' ? 'active' : '' ?>">
           <span class="nav-icon">👥</span> Customers
         </a>
