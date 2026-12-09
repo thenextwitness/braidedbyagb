@@ -241,6 +241,7 @@ try {
         WHERE b.payment_method = 'bank_transfer'
           AND b.deposit_paid = 0
           AND b.status = 'pending'
+          AND b.admin_created = 0   -- owner-made bookings are never auto-cancelled
           AND b.created_at <= ?
     ");
     $stmt->execute([$holdCutoff]);
@@ -277,6 +278,7 @@ try {
         WHERE payment_method = 'stripe'
           AND deposit_paid = 0
           AND status = 'pending'
+          AND admin_created = 0   -- owner-made bookings are never auto-cancelled
           AND created_at <= ?
     ");
     $stmt->execute([$stripeCutoff]);

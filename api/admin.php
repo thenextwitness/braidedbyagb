@@ -583,8 +583,8 @@ switch ($endpoint) {
                 (booking_ref, customer_id, service_id, variant_id, booked_date, booked_time,
                  status, payment_method, deposit_amount, deposit_paid, total_price,
                  remaining_balance, client_notes, admin_notes, policy_accepted,
-                 payment_token, payment_method_allowed, custom_style_name, custom_style_desc)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)")
+                 payment_token, payment_method_allowed, custom_style_name, custom_style_desc, admin_created)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,1)")
                ->execute([$bookingRef, $customerId, $serviceId, $variantId, $bookedDate, $bookedTime,
                           $status, $payMethod, $depositAmount, $depositPaid, $totalPrice,
                           $remaining, $clientNotes ?: null, $adminNotesStored, $payToken, $payAllowed,

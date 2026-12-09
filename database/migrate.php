@@ -1838,6 +1838,24 @@ step('day_end_time set to 21:00 (one-time)',
     },
     $report);
 
+// ── Bookings made by the owner (admin page or app) are never auto-cancelled for
+// an unpaid deposit (owner, 9 Dec 2026). Flag column + one-time flag of existing
+// owner-made bookings that are still active (they carry a payment link and the
+// policy flag; client-made web bookings never get a payment link at creation).
+step('bookings.admin_created column',
+    fn() => columnExists($db, $dbName, 'bookings', 'admin_created'),
+    fn() => $db->exec("ALTER TABLE bookings ADD COLUMN admin_created TINYINT(1) NOT NULL DEFAULT 0"),
+    $report);
+step('flag existing owner-made bookings (one-time)',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key='admin_created_flagged_2026_12'")->fetchColumn() > 0,
+    function() use ($db) {
+        $db->exec("UPDATE bookings SET admin_created = 1
+                   WHERE payment_token IS NOT NULL AND policy_accepted = 1
+                     AND status IN ('pending','confirmed')");
+        $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('admin_created_flagged_2026_12', ?)")->execute([date('c')]);
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

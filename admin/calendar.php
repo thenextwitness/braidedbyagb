@@ -226,6 +226,9 @@ $msg = sanitize($_GET['msg'] ?? '');
   <span style="font-size:0.72rem;color:var(--admin-muted);display:flex;align-items:center;gap:5px">
     <span style="width:11px;height:11px;background:#fef9c3;border:1px solid #fde047;border-radius:2px;display:inline-block"></span> Slot Blocked
   </span>
+  <span style="font-size:0.72rem;color:var(--admin-muted);display:flex;align-items:center;gap:5px">
+    <span style="width:11px;height:11px;background:#9ca3af;border-radius:2px;display:inline-block"></span> <s>Auto-cancelled</s> (time is free)
+  </span>
   <span style="font-size:0.72rem;color:var(--admin-muted);margin-left:auto">Click any date to block or unblock it</span>
 </div>
 

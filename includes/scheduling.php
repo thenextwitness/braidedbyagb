@@ -29,7 +29,9 @@ if (!function_exists('getDB')) {
 }
 
 /** Statuses that actually occupy the chair. */
-const SCHEDULE_ACTIVE_STATUSES = ['pending', 'confirmed'];
+// 'completed'/'incomplete' added 9 Dec 2026: an owner-made booking marked
+// completed ahead of time must still take the time off the website.
+const SCHEDULE_ACTIVE_STATUSES = ['pending', 'confirmed', 'completed', 'incomplete'];
 
 /**
  * How many bookings may run concurrently on a given date (Phase C5).

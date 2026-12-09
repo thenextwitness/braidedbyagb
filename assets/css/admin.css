@@ -474,6 +474,7 @@ button { cursor: pointer; font-family: inherit; }
 .cal-booking-pill .pill-short { display: none; }
 .cal-booking-pill.confirmed { background: var(--admin-success); }
 .cal-booking-pill.cancelled { background: var(--admin-light); }
+.cal-booking-pill.rejected { background: #9ca3af; text-decoration: line-through; }
 
 /* ── Detail panels ────────────────────────────────────────── */
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }

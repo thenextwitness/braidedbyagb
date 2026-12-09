@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // double-book a slot the public booking form would have refused. Only
     // statuses that actually occupy the chair are checked — a booking recorded
     // retrospectively as completed or cancelled must not be blocked.
-    if (empty($errors) && in_array($status, ['pending', 'confirmed'], true)) {
+    if (empty($errors) && $status !== 'cancelled') {
         $durStmt = $db->prepare("
             SELECT COALESCE(NULLIF(sv.duration_mins,0), NULLIF(s.duration_mins,0), 60) AS dur
             FROM services s
@@ -161,8 +161,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  status, payment_method, deposit_amount, deposit_paid, total_price,
                  remaining_balance, client_notes, admin_notes, policy_accepted,
                  payment_token, payment_method_allowed,
-                 duration_mins, custom_style_name, custom_style_desc)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?)
+                 duration_mins, custom_style_name, custom_style_desc, admin_created)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,1)
         ")->execute([
             $bookingRef, $customerId, $serviceId, $variantId,
             $bookedDate, $bookedTime, $status, $paymentMethod,
