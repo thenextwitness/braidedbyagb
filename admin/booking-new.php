@@ -114,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!withinBusinessHours($bookedTime, $durMins)) {
             $errors[] = outsideHoursMessage();
-        } elseif (!isSlotAvailable($bookedDate, $bookedTime, $durMins)) {
+        } elseif (!isSlotAvailable($bookedDate, $bookedTime, $durMins, null, true)) {
             $errors[] = 'That time clashes with an existing booking or a blocked period. Please pick another slot.';
         }
     }

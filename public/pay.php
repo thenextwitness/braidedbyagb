@@ -42,6 +42,13 @@ if ($bk) {
     if ($waHold && wappHoldExpired($waHold)) { $waExpired = true; $bk = null; }
 }
 
+// An owner-made booking only holds its time once paid (owner, 9 Dec 2026), so
+// check nobody else has booked that time before taking a deposit for it.
+$timeTaken = false;
+if ($bk && !empty($bk['admin_created']) && unpaidOwnerBookingClash((int)$bk['id']) !== null) {
+    $timeTaken = true; $bk = null;
+}
+
 if (!$token || !$bk) {
     // Token invalid, used, or booking already paid
     $pageInvalid = true;
@@ -287,12 +294,15 @@ if (!isset($pageInvalid) && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['pa
   <div class="pay-card invalid-page">
     <p style="font-size:3rem;margin-bottom:var(--space-4)">🔒</p>
     <h2 style="font-family:var(--font-primary);color:var(--color-deep-purple);margin-bottom:var(--space-3)">
-      <?= $waExpired ? 'This time has been released' : 'Link Not Found' ?>
+      <?= $waExpired ? 'This time has been released' : ($timeTaken ? 'This time is no longer available' : 'Link Not Found') ?>
     </h2>
     <p style="color:var(--color-text-muted);max-width:380px;margin:0 auto var(--space-6)">
       <?php if ($waExpired): ?>
       We held this appointment for you for a short while, but the deposit wasn't paid in time, so the time was released.
       Message us on WhatsApp and we'll find you another time.
+      <?php elseif ($timeTaken): ?>
+      Sorry, this appointment time was booked by someone else before the deposit was paid, so nothing has been charged.
+      Please contact us and we'll find you another time.
       <?php else: ?>
       This payment link is invalid, has already been used, or has expired.
       Please contact us if you need to make a payment.

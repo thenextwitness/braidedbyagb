@@ -624,7 +624,7 @@ switch ($endpoint) {
 
         $db   = getDB();
         $stmt = $db->prepare("
-            SELECT id, booking_ref, deposit_amount, remaining_balance, payment_method_allowed
+            SELECT id, booking_ref, deposit_amount, remaining_balance, payment_method_allowed, admin_created
             FROM bookings
             WHERE payment_token = ? AND deposit_paid = 0 AND status NOT IN ('cancelled','completed')
             LIMIT 1
@@ -632,6 +632,10 @@ switch ($endpoint) {
         $stmt->execute([$token]);
         $bk = $stmt->fetch();
         if (!$bk) jsonResponse(['error' => 'Payment link is invalid or has already been used.'], 409);
+        // Owner-made bookings hold their time only once paid: refuse if taken meanwhile.
+        if (!empty($bk['admin_created']) && ($why = unpaidOwnerBookingClash((int)$bk['id']))) {
+            jsonResponse(['error' => $why . ' Nothing has been charged. Please contact us for another time.'], 409);
+        }
 
         // Booked by the WhatsApp assistant: the hold must still be live, and the
         // client confirms name + email and agrees to the policies on this page.

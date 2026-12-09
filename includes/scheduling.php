@@ -81,18 +81,30 @@ function bookingDurationExpr(): string {
 }
 
 /**
+ * SQL condition (on alias b) for bookings that hold their time. Owner rule,
+ * 9 Dec 2026: a booking the owner made by hand only holds its time once its
+ * deposit is paid; until then clients can still book that time. Admin checks
+ * pass $includeUnpaidOwner = true so the owner is still warned about them.
+ */
+function holdsTimeSql(bool $includeUnpaidOwner): string {
+    return $includeUnpaidOwner ? '' : ' AND NOT (b.admin_created = 1 AND b.deposit_paid = 0)';
+}
+
+/**
  * Active bookings on a date as ['start'=>unixTs, 'end'=>unixTs] windows.
  * Optionally excludes one booking id (for reschedule) and overrides the statuses.
+ * Unpaid owner-made bookings are left out unless $includeUnpaidOwner (admin).
  */
-function loadDayBookings(string $date, ?int $excludeBookingId = null, array $statuses = SCHEDULE_ACTIVE_STATUSES): array {
+function loadDayBookings(string $date, ?int $excludeBookingId = null, array $statuses = SCHEDULE_ACTIVE_STATUSES, bool $includeUnpaidOwner = false): array {
     $db  = getDB();
     $in  = "'" . implode("','", array_map(fn($s) => str_replace("'", "", $s), $statuses)) . "'";
     $dur = bookingDurationExpr();
+    $hold = holdsTimeSql($includeUnpaidOwner);
     $sql = "SELECT b.booked_time, {$dur} AS dur
             FROM bookings b
             JOIN services s ON s.id = b.service_id
             LEFT JOIN service_variants sv ON sv.id = b.variant_id
-            WHERE b.booked_date = ? AND b.status IN ({$in})";
+            WHERE b.booked_date = ? AND b.status IN ({$in}){$hold}";
     $params = [$date];
     if ($excludeBookingId !== null) { $sql .= " AND b.id != ?"; $params[] = $excludeBookingId; }
 
@@ -116,7 +128,7 @@ function loadDayBookings(string $date, ?int $excludeBookingId = null, array $sta
                  FROM bookings b
                  JOIN services s ON s.id = b.service_id
                  LEFT JOIN service_variants sv ON sv.id = b.variant_id
-                 WHERE b.day2_date = ? AND b.day2_time IS NOT NULL AND b.status IN ({$in})";
+                 WHERE b.day2_date = ? AND b.day2_time IS NOT NULL AND b.status IN ({$in}){$hold}";
         $p2 = [$date];
         if ($excludeBookingId !== null) { $sql2 .= " AND b.id != ?"; $p2[] = $excludeBookingId; }
         $st2 = $db->prepare($sql2);
@@ -191,13 +203,13 @@ function peakConcurrency(array $bookings, int $startTs, int $durMins): int {
  * The optional 4th argument excludes a booking from the check (reschedule),
  * matching the old 3-argument signature for existing callers.
  */
-function isSlotAvailable(string $date, string $time, int $newDurMins = 60, ?int $excludeBookingId = null): bool {
+function isSlotAvailable(string $date, string $time, int $newDurMins = 60, ?int $excludeBookingId = null, bool $includeUnpaidOwner = false): bool {
     if ($newDurMins < 1) $newDurMins = 60;
     if (isDayBlocked($date)) return false;
     if (isSlotBlocked($date, $time)) return false;
 
     $startTs  = strtotime($date . ' ' . $time);
-    $bookings = loadDayBookings($date, $excludeBookingId);
+    $bookings = loadDayBookings($date, $excludeBookingId, SCHEDULE_ACTIVE_STATUSES, $includeUnpaidOwner);
     // Long appointments take the whole day: nothing else that day, either way round.
     if (dayHasWholeDayBooking($bookings)) return false;
     if (isLongDuration($newDurMins)) return count($bookings) === 0 && count(loadBlockedSlots($date)) === 0;
@@ -401,9 +413,37 @@ function availableTwoDaySlots(string $date, int $totalMins, array $opts = []): a
  * Returns null when the time is free, else a short reason.
  */
 function rescheduleClash(string $date, string $time, int $durMins, int $excludeBookingId): ?string {
-    $others = loadDayBookings($date, $excludeBookingId);
+    $others = loadDayBookings($date, $excludeBookingId, SCHEDULE_ACTIVE_STATUSES, true);
     if (dayHasWholeDayBooking($others)) return 'That day already has a long (whole-day) appointment.';
     if (isLongDuration($durMins) && count($others) > 0) return 'A long appointment needs the whole day, and that day already has a booking.';
     if (peakConcurrency($others, strtotime($date . ' ' . $time), $durMins) >= slotCapacity($date)) return 'That time overlaps another booking.';
+    return null;
+}
+
+/**
+ * For the pay link of an owner-made booking: has someone else taken its time
+ * while it was unpaid (it held nothing until paid)? Returns null when the time
+ * is still free, else a short reason. Never blocks on a lookup error.
+ */
+function unpaidOwnerBookingClash(int $bookingId): ?string {
+    try {
+        $st = getDB()->prepare("SELECT b.booked_date, b.booked_time, b.day2_date, b.day2_time, " . bookingDurationExpr() . " AS dur
+            FROM bookings b JOIN services s ON s.id = b.service_id
+            LEFT JOIN service_variants sv ON sv.id = b.variant_id WHERE b.id = ?");
+        $st->execute([$bookingId]);
+        $r = $st->fetch();
+        if (!$r) return null;
+        $days = [[$r['booked_date'], $r['booked_time']]];
+        if (!empty($r['day2_date']) && !empty($r['day2_time'])) $days[] = [$r['day2_date'], $r['day2_time']];
+        foreach ($days as [$d, $t]) {
+            $others = loadDayBookings($d, $bookingId);
+            if (dayHasWholeDayBooking($others)
+                || peakConcurrency($others, strtotime($d . ' ' . $t), (int)$r['dur']) >= slotCapacity($d)) {
+                return 'Sorry, this appointment time has since been booked by someone else.';
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('unpaidOwnerBookingClash: ' . $e->getMessage());
+    }
     return null;
 }
