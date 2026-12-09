@@ -460,9 +460,9 @@ button { cursor: pointer; font-family: inherit; }
 .admin-cal-nav button { padding: 6px 14px; border: 1.5px solid var(--admin-border); background: var(--admin-surface); border-radius: var(--admin-radius); cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.78rem; transition: var(--transition); }
 .admin-cal-nav button:hover { border-color: var(--admin-primary); color: var(--admin-primary); }
 .admin-cal-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--admin-primary-dark); }
-.admin-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.admin-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .admin-cal-day-header { text-align: center; font-family: 'Montserrat', sans-serif; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--admin-muted); padding: 6px 0; }
-.admin-cal-day { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); min-height: 90px; padding: 6px; transition: var(--transition); cursor: pointer; }
+.admin-cal-day { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); min-height: 90px; padding: 6px; transition: var(--transition); cursor: pointer; min-width: 0; }
 .admin-cal-day:hover { border-color: var(--admin-primary); }
 .admin-cal-day.today { border-color: var(--admin-primary); background: rgba(128,0,128,0.03); }
 .admin-cal-day.blocked { background: #fee2e2; border-color: #fca5a5; }
@@ -470,7 +470,8 @@ button { cursor: pointer; font-family: inherit; }
 .admin-cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
 .cal-day-num { font-family: 'Montserrat', sans-serif; font-size: 0.75rem; font-weight: 700; color: var(--admin-muted); margin-bottom: 4px; }
 .admin-cal-day.today .cal-day-num { color: var(--admin-primary); }
-.cal-booking-pill { background: var(--admin-primary); color: #fff; font-size: 0.58rem; font-family: 'Montserrat', sans-serif; font-weight: 700; padding: 2px 5px; border-radius: 3px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.cal-booking-pill { background: var(--admin-primary); color: #fff; font-size: 0.58rem; font-family: 'Montserrat', sans-serif; font-weight: 700; padding: 2px 5px; border-radius: 3px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; display: block; max-width: 100%; text-decoration: none; }
+.cal-booking-pill .pill-short { display: none; }
 .cal-booking-pill.confirmed { background: var(--admin-success); }
 .cal-booking-pill.cancelled { background: var(--admin-light); }
 
@@ -587,6 +588,10 @@ button { cursor: pointer; font-family: inherit; }
   /* Calendar: slightly smaller cells on tablet/phone */
   .admin-cal-day { min-height: 64px; padding: 4px; }
   .cal-day-num { font-size: 0.68rem; }
+  /* Phone: start time + first name, wrapping, so all 7 days fit the screen */
+  .cal-booking-pill { white-space: normal; overflow-wrap: break-word; text-overflow: clip; font-size: 0.56rem; line-height: 1.15; padding: 2px 3px; }
+  .cal-booking-pill .pill-full { display: none; }
+  .cal-booking-pill .pill-short { display: inline; }
 
   /* Detail rows: wrap long values instead of overflowing */
   .detail-row { flex-wrap: wrap; gap: 4px; }
@@ -600,9 +605,10 @@ button { cursor: pointer; font-family: inherit; }
   .admin-content { padding: 10px; }
   .admin-topbar { padding: 0 10px; gap: 8px; }
 
-  /* Calendar: very small cells — hide booking pills, just show dot */
+  /* Calendar: very small cells — compact pills in a narrower font */
   .admin-cal-day { min-height: 46px; padding: 2px; }
-  .cal-booking-pill { font-size: 0.5rem; padding: 1px 3px; white-space: nowrap; overflow: hidden; max-width: 100%; }
+  .cal-booking-pill { font-family: "Lato", Arial, sans-serif; font-size: 0.6rem; padding: 2px; letter-spacing: -0.01em; }
+  .admin-cal-grid .admin-cal-day { padding: 2px; }
 
   /* Stat values: reduce size */
   .stat-value { font-size: 1.4rem; }

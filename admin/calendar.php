@@ -280,7 +280,7 @@ $msg = sanitize($_GET['msg'] ?? '');
            class="cal-booking-pill <?= $bk['status'] ?>"
            onclick="event.stopPropagation()"
            title="<?= htmlspecialchars($bk['c_name']) ?> — <?= formatTime($bk['booked_time']) ?>–<?= $bkEnd ?> (<?= formatDuration($bkDur) ?>)">
-          <?= formatTime($bk['booked_time']) ?>–<?= $bkEnd ?> <?= htmlspecialchars(explode(' ', $bk['c_name'])[0]) ?><?php if (!empty($bk['day_label'])): ?> <strong>· <?= $bk['day_label'] ?></strong><?php endif; ?>
+          <span class="pill-full"><?= formatTime($bk['booked_time']) ?>–<?= $bkEnd ?></span><span class="pill-short"><?= str_replace(':00', '', date('g:ia', strtotime($bk['booked_time']))) ?></span> <?= htmlspecialchars(explode(' ', $bk['c_name'])[0]) ?><?php if (!empty($bk['day_label'])): ?> <strong>· <?= $bk['day_label'] ?></strong><?php endif; ?>
         </a>
       <?php endforeach; ?>
     </div>
