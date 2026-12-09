@@ -1826,6 +1826,18 @@ step('Add-ons: switch off exact duplicate copies',
     },
     $report);
 
+// ── Appointments may run until 9pm (owner, 9 Dec 2026): last appointment must END by 21:00.
+// One-time marker so a later change in Settings is never overwritten.
+step('day_end_time set to 21:00 (one-time)',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key='day_end_2100_set'")->fetchColumn() > 0,
+    function() use ($db) {
+        $up = $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?,?)
+                            ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        $up->execute(['day_end_time', '21:00']);
+        $up->execute(['day_end_2100_set', '1']);
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

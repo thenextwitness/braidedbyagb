@@ -243,11 +243,11 @@ function isStylistFree(string $date, string $time, int $durMins, int $stylistId,
  * Opening hours: the ONE source for every time grid (website slots, admin new
  * booking, admin calendar blocks, the app). Settings `day_start_time` /
  * `day_end_time` (HH:MM; the end is when the last appointment must finish).
- * Returns ['start' => 'HH:MM', 'end' => 'HH:MM'], falling back to 09:30–19:00
- * when a setting is missing or malformed. (Was 20:30; owner: closes at 7pm.)
+ * Returns ['start' => 'HH:MM', 'end' => 'HH:MM'], falling back to 09:30–21:00
+ * when a setting is missing or malformed. (Was 19:00; owner moved it to 9pm on 9 Dec 2026.)
  */
 const DAY_START_DEFAULT = '09:30';
-const DAY_END_DEFAULT   = '19:00';   // salon closes at 7pm
+const DAY_END_DEFAULT   = '21:00';   // appointments must finish by 9pm (owner, 9 Dec 2026)
 function businessHours(): array {
     $norm = function (string $v, string $def): string {
         return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v) ? $v : $def;
