@@ -338,6 +338,10 @@ $isGroup = count($groupBookings) > 1;
 if (!empty($booking['deposit_paid'])) {
     $convValue = isset($grpTotal) && $grpTotal > 0 ? (float)$grpTotal : (float)$booking['total_price'];
     metaPixelTrack('Schedule', ['value' => round($convValue, 2), 'currency' => 'GBP'], (string)$booking['booking_ref']);
+    // Also as 'Purchase' (9 Dec 2026): Meta "Sales" campaigns default to
+    // optimising for Website purchases, and the existing campaign showed 0 of
+    // them because only 'Schedule' was sent. Same paid booking, same ref.
+    metaPixelTrack('Purchase', ['value' => round($convValue, 2), 'currency' => 'GBP'], (string)$booking['booking_ref']);
     // Google (GA4 → Google Ads): the same paid booking as a 'purchase' key event,
     // so Ads can learn which clicks became bookings (import it in Google Ads →
     // Goals → Conversions). transaction_id = booking ref, so GA4 ignores repeats.
