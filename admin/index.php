@@ -304,7 +304,7 @@ $tpSaved = ($_GET['target'] ?? '') === 'saved';
 <!-- Quick actions -->
 <div style="display:flex;gap:10px;flex-wrap:wrap;padding:16px 20px;background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:var(--admin-radius-lg);box-shadow:var(--admin-shadow)">
   <span style="font-family:'Montserrat',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--admin-muted);align-self:center;margin-right:4px">Quick:</span>
-  <a href="/admin/bookings/new" class="btn-admin btn-admin-primary">+ New Booking</a>
+  <a href="/admin/booking-new.php" class="btn-admin btn-admin-primary">+ New Booking</a>
   <a href="/admin/products/new" class="btn-admin btn-admin-outline">+ Add Product</a>
   <a href="/admin/services"     class="btn-admin btn-admin-outline">Edit Prices</a>
   <a href="/admin/calendar"     class="btn-admin btn-admin-outline">Block Dates</a>
