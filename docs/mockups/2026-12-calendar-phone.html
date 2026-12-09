@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup: admin calendar on a phone</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;width:390px;background:#f3f0f8;font-family:Lato,Arial,sans-serif;color:#2d1b3d}
+.top{background:#fff;padding:14px 14px;border-bottom:1px solid #e5dff0;font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:17px}
+.wrap{padding:10px}
+.nav{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.nav b{flex:1;text-align:center;font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:17px}
+.btn{border:1.5px solid #e5dff0;background:#fff;border-radius:8px;padding:6px 12px;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;color:#4B0082}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#6b5c78;margin:6px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.card{background:#fff;border:1px solid #e5dff0;border-radius:12px;padding:6px}
+/* THE FIX: seven equal columns that can never be pushed wider by their contents */
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.h{text-align:center;font-family:Montserrat,sans-serif;font-size:9px;font-weight:700;letter-spacing:.06em;color:#6b5c78;padding:4px 0}
+.d{min-width:0;border:1px solid #e5dff0;border-radius:6px;min-height:56px;padding:2px}
+.d.e{border-color:transparent}
+.d.past{opacity:.5}
+.d.today{border-color:#800080;background:rgba(128,0,128,.04)}
+.n{font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;color:#6b5c78;margin:1px 2px 2px}
+.today .n{color:#800080}
+.p{display:block;background:#800080;color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:9px;line-height:1.15;padding:2px 3px;border-radius:3px;margin-bottom:2px;overflow-wrap:anywhere}
+.p.pen{background:#b06ab3}.p.ok{background:#16a34a}
+.note{font-size:12px;color:#6b5c78;margin:10px 2px 0;line-height:1.4}
+</style></head><body>
+<div class="top">☰ &nbsp;Calendar</div>
+<div class="wrap">
+  <div class="nav"><span class="btn">←</span><b>December 2026</b><span class="btn">→</span><span class="btn">Today</span></div>
+  <div class="legend"><span><i style="background:#800080"></i>Pending</span><span><i style="background:#16a34a"></i>Confirmed</span><span><i style="background:#fee2e2;border:1px solid #fca5a5"></i>Fully blocked</span><span><i style="background:#fef9c3;border:1px solid #fde047"></i>Slot blocked</span></div>
+  <div class="card"><div class="grid">
+    <div class="h">SUN</div><div class="h">MON</div><div class="h">TUE</div><div class="h">WED</div><div class="h">THU</div><div class="h">FRI</div><div class="h">SAT</div>
+    <div class="d e"></div><div class="d e"></div>
+    <div class="d past"><div class="n">1</div></div>
+    <div class="d past"><div class="n">2</div></div>
+    <div class="d past"><div class="n">3</div><span class="p pen">10:30am Name</span></div>
+    <div class="d past"><div class="n">4</div></div>
+    <div class="d past"><div class="n">5</div></div>
+    <div class="d past"><div class="n">6</div><span class="p pen">10am Niara</span><span class="p pen">2pm Jessica</span><span class="p pen">3pm Lori</span></div>
+    <div class="d past"><div class="n">7</div></div>
+    <div class="d past"><div class="n">8</div></div>
+    <div class="d today"><div class="n">9</div></div>
+    <div class="d"><div class="n">10</div></div>
+    <div class="d"><div class="n">11</div></div>
+    <div class="d"><div class="n">12</div></div>
+    <div class="d"><div class="n">13</div><span class="p ok">11am Annie</span></div>
+    <div class="d"><div class="n">14</div></div>
+    <div class="d"><div class="n">15</div><span class="p">11:30am Sadie</span></div>
+    <div class="d"><div class="n">16</div></div>
+    <div class="d"><div class="n">17</div></div>
+    <div class="d"><div class="n">18</div></div>
+    <div class="d"><div class="n">19</div></div>
+    <div class="d"><div class="n">20</div></div>
+    <div class="d"><div class="n">21</div></div>
+    <div class="d"><div class="n">22</div></div>
+    <div class="d"><div class="n">23</div><span class="p ok">9:30am Paris</span></div>
+    <div class="d"><div class="n">24</div></div>
+    <div class="d"><div class="n">25</div></div>
+    <div class="d"><div class="n">26</div></div>
+    <div class="d"><div class="n">27</div></div>
+    <div class="d"><div class="n">28</div></div>
+    <div class="d"><div class="n">29</div></div>
+    <div class="d"><div class="n">30</div></div>
+    <div class="d"><div class="n">31</div></div>
+  </div></div>
+  <p class="note">On phones each booking shows its start time and first name. Tap it to open the full booking (end time, service, client). On a computer nothing changes.</p>
+</div>
+</body></html>
