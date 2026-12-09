@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup: Website visitors card (admin dashboard)</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F7F3FA;font-family:Lato,Arial,sans-serif;color:#2b1d38;width:390px}
+  .bar{background:#4B0082;color:#fff;padding:14px 16px;font-family:Montserrat,sans-serif;font-weight:800;font-size:16px}
+  .wrap{padding:14px}
+  .note{background:#FFF7DD;border:1px dashed #D4AF37;color:#6b5200;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:12px}
+  .vis{background:#fff;border:1px solid #e5dff0;border-radius:14px;padding:16px 16px 14px}
+  .vis-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .vis-t{font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:16px}
+  .tabs{display:flex;background:#F1E6F4;border-radius:20px;padding:3px}
+  .tabs span{font-size:11.5px;font-weight:700;color:#800080;padding:4px 9px;border-radius:16px}
+  .tabs .on{background:#800080;color:#fff}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tc{background:#F9EEF9;border-radius:10px;padding:10px 8px;text-align:center}
+  .tc b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;color:#4B0082;line-height:1.1}
+  .tc.gold b{color:#B8941F}
+  .tc small{font-size:11.5px;color:#6b5c78}
+  .chg{font-size:11px;font-weight:700;color:#1a7f4b}
+  h4{font-family:Montserrat,sans-serif;font-size:13px;color:#4B0082;margin:16px 0 8px}
+  .src{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:8px;font-size:13px;margin-bottom:7px}
+  .src .lab{font-weight:700;color:#2b1d38}
+  .track{height:12px;background:#F1E6F4;border-radius:7px;overflow:hidden}
+  .fill{height:100%;background:linear-gradient(90deg,#800080,#CC1A8A);border-radius:7px}
+  .fill.fb{background:linear-gradient(90deg,#B8941F,#D4AF37)}
+  .src .n{text-align:right;font-weight:700;color:#4B0082}
+  .bk{grid-column:2/4;font-size:11.5px;color:#1a7f4b;font-weight:700;margin-top:-4px}
+  .pages{font-size:13px}
+  .pages div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0e8f4}
+  .pages div:last-child{border-bottom:none}
+  .pages b{color:#4B0082}
+  .foot{font-size:11.5px;color:#8a7a98;margin-top:10px}
+  .cap{font-size:12px;color:#6b5c78;margin:12px 2px 0}
+</style></head><body>
+<div class="bar">☰ &nbsp;Dashboard</div>
+<div class="wrap">
+  <div class="note">Mockup with <b>example numbers</b>. Sits on your admin dashboard, under the monthly money target.</div>
+  <div class="vis">
+    <div class="vis-h">
+      <div class="vis-t">Website visitors</div>
+      <div class="tabs"><span>Today</span><span class="on">7 days</span><span>30 days</span></div>
+    </div>
+    <div class="trio">
+      <div class="tc"><b>214</b><small>visitors</small><div class="chg">▲ 38 on last week</div></div>
+      <div class="tc"><b>61</b><small>looked at booking</small></div>
+      <div class="tc gold"><b>4</b><small>booked &amp; paid</small></div>
+    </div>
+
+    <h4>Where they came from</h4>
+    <div class="src"><span class="lab">Instagram</span><div class="track"><div class="fill" style="width:78%"></div></div><span class="n">84</span><span class="bk">→ 2 bookings</span></div>
+    <div class="src"><span class="lab">Google</span><div class="track"><div class="fill" style="width:48%"></div></div><span class="n">52</span><span class="bk">→ 1 booking</span></div>
+    <div class="src"><span class="lab">Facebook ad</span><div class="track"><div class="fill fb" style="width:38%"></div></div><span class="n">41</span><span class="bk">→ 1 booking</span></div>
+    <div class="src"><span class="lab">TikTok</span><div class="track"><div class="fill" style="width:15%"></div></div><span class="n">16</span></div>
+    <div class="src"><span class="lab">Typed in / other</span><div class="track"><div class="fill" style="width:19%"></div></div><span class="n">21</span></div>
+
+    <h4>Most viewed pages</h4>
+    <div class="pages">
+      <div><span>Booking page</span><b>61</b></div>
+      <div><span>Home</span><b>58</b></div>
+      <div><span>Gallery</span><b>34</b></div>
+    </div>
+    <div class="foot">Counts people, not page refreshes. Search-engine robots are ignored. No cookies and no personal details are stored.</div>
+  </div>
+  <p class="cap">Tap <b>Today / 7 days / 30 days</b> to switch. "Facebook ad" is shown in gold so you can see at a glance what your ad brings in.</p>
+</div>
+</body></html>
