@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup: change a booking's length</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e9e4f1;font-family:Lato,Arial,sans-serif;color:#2d1b3d}
+.row2{display:flex;gap:28px;padding:22px;align-items:flex-start}
+.phone{width:390px;background:#f3f0f8;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(75,0,130,.18)}
+.cap{font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:15px;margin:0 0 8px 4px}
+.top{background:#fff;padding:14px;border-bottom:1px solid #e5dff0;font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:16px}
+.wrap{padding:12px}
+.card{background:#fff;border:1px solid #e5dff0;border-radius:12px;padding:14px;margin-bottom:12px}
+.ct{font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;color:#4B0082;border-bottom:1px solid #e5dff0;padding-bottom:8px;margin-bottom:6px}
+.r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f2eef7;font-size:14px}
+.r .l{color:#6b5c78}.r .v{text-align:right}
+.new{background:#fff8e1;outline:2px dashed #D4AF37;outline-offset:2px;border-radius:6px}
+.lnk{color:#CC1A8A;font-weight:700;font-size:13px;text-decoration:underline}
+.panel{background:#faf5ff;border:1.5px solid #800080;border-radius:10px;padding:12px;margin-top:8px}
+.panel h4{margin:0 0 8px;font-family:Montserrat,sans-serif;font-size:13px;color:#4B0082}
+.sel{display:flex;gap:8px;margin-bottom:8px}
+.sel div{flex:1;border:1.5px solid #e5dff0;background:#fff;border-radius:8px;padding:9px;font-size:14px;display:flex;justify-content:space-between}
+.hint{font-size:12px;color:#6b5c78;line-height:1.4;margin:0 0 10px}
+.btn{display:inline-block;background:#800080;color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;padding:9px 14px;border-radius:8px}
+.btn.o{background:#fff;color:#4B0082;border:1.5px solid #e5dff0;margin-left:6px}
+.lab{font-size:12px;font-weight:700;color:#4B0082;margin:10px 0 4px;font-family:Montserrat,sans-serif}
+.in{border:1.5px solid #e5dff0;background:#fff;border-radius:8px;padding:9px;font-size:14px;color:#2d1b3d}
+.in.ph{color:#a99bb8}
+.tag{display:inline-block;background:#CC1A8A;color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px;margin-left:4px}
+</style></head><body>
+<div class="row2">
+ <div>
+  <p class="cap">1 · Any booking: change its length</p>
+  <div class="phone">
+   <div class="top">☰ &nbsp;Booking AGB-1042</div>
+   <div class="wrap">
+    <div class="card">
+     <div class="ct">Appointment</div>
+     <div class="r"><span class="l">Service</span><span class="v">Custom style: Goddess locs</span></div>
+     <div class="r"><span class="l">Date</span><span class="v">Sunday, 13 December 2026</span></div>
+     <div class="r new"><span class="l">Time</span><span class="v">11:00 AM – 5:00 PM<br><b>6 hrs</b> · <span class="lnk">Change length</span></span></div>
+     <div class="panel">
+      <h4>How long will this appointment take?</h4>
+      <div class="sel"><div>7 hours <span>▾</span></div><div>30 min <span>▾</span></div></div>
+      <p class="hint">New finish: <b>6:30 PM</b>. Before saving, the website checks it doesn't run into another booking or past closing time. If it does, nothing changes and you're told why.</p>
+      <span class="btn">Save length</span><span class="btn o">Cancel</span>
+     </div>
+     <div class="r" style="border:0"><span class="l">Status</span><span class="v">Confirmed</span></div>
+    </div>
+    <p class="hint">The calendar, reminders and the free times clients see all use the new length straight away.</p>
+   </div>
+  </div>
+ </div>
+ <div>
+  <p class="cap">2 · New Booking: a custom style with its own length</p>
+  <div class="phone">
+   <div class="top">☰ &nbsp;New Booking</div>
+   <div class="wrap">
+    <div class="card">
+     <div class="ct">Service</div>
+     <div class="in">✨ Custom style (not on my price list) ▾ <span class="tag">new</span></div>
+     <div class="lab">Style name</div><div class="in">Goddess locs</div>
+     <div class="lab">Notes (optional)</div><div class="in ph">Waist length, curly ends…</div>
+     <div class="lab">Price (£)</div><div class="in">180</div>
+     <div class="lab">How long will it take?</div>
+     <div class="sel"><div>6 hours <span>▾</span></div><div>0 min <span>▾</span></div></div>
+     <p class="hint">Then pick the client, date and time as usual. You can change the length later from the booking page.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+</body></html>
