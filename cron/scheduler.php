@@ -644,15 +644,13 @@ try {
 }
 
 // ─────────────────────────────────────────────────────────
-// 14. FINANCE SWEEP — shop sales, travel fees, products bought with bookings
-//     and stock brought in line with order/booking states (self-healing; the
-//     first run also back-fills history), then repeating monthly expenses.
+// 14. STOCK SWEEP — shop stock and products bought with bookings brought in
+//     line with order/booking states (self-healing).
 // ─────────────────────────────────────────────────────────
 try {
-    $fin = financeSweep($db);
-    if ($fin['recurring'] > 0) cronLog("[finance] {$fin['recurring']} repeating expense(s) posted");
+    financeSweep($db);
 } catch (Throwable $e) {
-    cronLog('[ERROR] Finance sweep: ' . $e->getMessage());
+    cronLog('[ERROR] Stock sweep: ' . $e->getMessage());
 }
 
 // ─────────────────────────────────────────────────────────

@@ -91,7 +91,46 @@ function isNullable(PDO $db, string $schema, string $table, string $col): bool {
 }
 
 $report = [];
+// Features the owner removed on 9 Dec 2026 (accounting, loyalty, "bring your
+// bestie" referrals, aftercare tips, WhatsApp assistant). Their old steps are
+// skipped so the tables/columns erased at the bottom are never re-created.
+const RETIRED_STEPS = [
+    'customers.loyalty_points column',
+    'bookings.loyalty_points_redeemed column',
+    'bookings.loyalty_discount column',
+    'loyalty_transactions table',
+    'accounts table',
+    'accounts chart-of-accounts seed',
+    'journal_entries table',
+    'journal_entry_lines table',
+    'expenses table',
+    'owner_draws table',
+    'settings loyalty rows',
+    'accounts 1010 Cash on Hand',
+    "journal_entries.source includes booking lifecycle values",
+    'accounts stylist cost codes',
+    "journal_entries.source includes 'stylist_payout'",
+    'accounts 4030 Course Revenue',
+    "journal_entries.source includes 'course_payment'",
+    'customers.referral_code column (unique)',
+    'bookings.referral_discount column',
+    'referrals table',
+    'referral_credits table',
+    'accounts 4010/4011/4012 (product sales, travel fees, delivery)',
+    "journal_entries.source includes finance sources",
+    'expenses.paid_from / receipt_url / recurring_id / is_void columns',
+    'recurring_expenses table',
+    'refunds table',
+    'referral_credit_uses table',
+    'Aftercare tips: Faux Locs + starter locs',
+    'WhatsApp assistant: wa_conversations table',
+    'WhatsApp assistant: wa_messages table',
+    'WhatsApp assistant: wa_ai_turns table',
+    'WhatsApp assistant: wa_holds table',
+];
+
 function step(string $label, callable $alreadyApplied, callable $apply, array &$report): void {
+    if (in_array($label, RETIRED_STEPS, true)) { $report[] = "SKIP   {$label}  (feature removed)"; return; }
     try {
         if ($alreadyApplied()) { $report[] = "SKIP   {$label}  (already applied)"; return; }
         $apply();
@@ -1937,6 +1976,53 @@ step('site_visits table',
 step('bookings.visit_source column',
     fn() => columnExists($db, $dbName, 'bookings', 'visit_source'),
     fn() => $db->exec("ALTER TABLE bookings ADD COLUMN visit_source VARCHAR(20) NULL"),
+    $report);
+
+// ── Owner request 9 Dec 2026: remove accounting, loyalty, "bring your bestie",
+// aftercare tips and the WhatsApp assistant, and ERASE their stored records
+// permanently (owner chose "Erase it permanently" / "Delete every record of
+// it"). The server backs the database up before this runs. Bookings, orders,
+// payments, clients, stylist payouts and course payments are NOT touched
+// (only their links to the erased ledger are cleared). One-time (marker).
+step('erase removed features: accounting, loyalty, referrals, aftercare tips, WhatsApp assistant (one-time)',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key='removed_features_erased_2026_12'")->fetchColumn() > 0,
+    function() use ($db, $dbName) {
+        // Expense receipt files (photos/PDFs) under uploads/receipts.
+        if (tableExists($db, $dbName, 'expenses') && columnExists($db, $dbName, 'expenses', 'receipt_url')) {
+            $root = realpath(__DIR__ . '/../uploads/receipts');
+            foreach ($db->query("SELECT receipt_url FROM expenses WHERE receipt_url LIKE '/uploads/receipts/%'")->fetchAll(PDO::FETCH_COLUMN) as $u) {
+                $name = basename((string)$u);
+                if ($root && preg_match('/^[A-Za-z0-9]+\.(pdf|jpe?g|png|webp)$/', $name) && is_file($root . '/' . $name)) @unlink($root . '/' . $name);
+            }
+        }
+        // Links from kept records to the erased ledger.
+        if (columnExists($db, $dbName, 'stylist_payouts', 'journal_entry_id')) $db->exec("UPDATE stylist_payouts SET journal_entry_id = NULL");
+        if (columnExists($db, $dbName, 'course_payments', 'journal_entry_id')) $db->exec("UPDATE course_payments SET journal_entry_id = NULL");
+
+        $db->exec("SET FOREIGN_KEY_CHECKS = 0");
+        try {
+            foreach (['journal_entry_lines', 'journal_entries', 'accounts', 'expenses', 'recurring_expenses', 'owner_draws', 'refunds',
+                      'loyalty_transactions', 'referral_credit_uses', 'referral_credits', 'referrals',
+                      'wa_holds', 'wa_ai_turns', 'wa_messages', 'wa_conversations'] as $t) {
+                if (tableExists($db, $dbName, $t)) $db->exec("DROP TABLE `$t`");
+            }
+        } finally {
+            $db->exec("SET FOREIGN_KEY_CHECKS = 1");
+        }
+        foreach ([['customers', 'loyalty_points'], ['customers', 'referral_code'],
+                  ['bookings', 'loyalty_points_redeemed'], ['bookings', 'loyalty_discount'], ['bookings', 'referral_discount'],
+                  ['services', 'aftercare']] as [$t, $c]) {
+            if (columnExists($db, $dbName, $t, $c)) $db->exec("ALTER TABLE `$t` DROP COLUMN `$c`");
+        }
+        $keys = ['loyalty_enabled', 'loyalty_earn_rate', 'loyalty_redeem_rate', 'loyalty_min_redeem',
+                 'referral_enabled', 'referral_friend_amount', 'referral_referrer_amount',
+                 'aftercare_tips', 'aftercare_tips_by_category', 'aftercare_tips_in_email', 'aftercare_services_2026_11',
+                 'wa_assistant_enabled', 'wa_assistant_rules', 'wa_test_numbers', 'wa_hold_minutes', 'wa_phone_number_id',
+                 'wa_graph_version', 'wa_access_token', 'wa_app_secret', 'wa_verify_token', 'anthropic_api_key'];
+        $in = implode(',', array_fill(0, count($keys), '?'));
+        $db->prepare("DELETE FROM settings WHERE setting_key IN ($in)")->execute($keys);
+        $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('removed_features_erased_2026_12', '1')");
+    },
     $report);
 
 // ============================================================

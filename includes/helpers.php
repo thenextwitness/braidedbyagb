@@ -752,96 +752,6 @@ function isCustomerBlocked(PDO $db, int $customerId): bool {
     return (bool)$s->fetchColumn();
 }
 
-// ── Accounting helpers ────────────────────────────────────
-
-/**
- * Create a journal entry with one or more debit/credit lines.
- * $lines: [['account_code' => '5100', 'debit' => 50.00, 'credit' => 0, 'memo' => ''], ...]
- *
- * Every account code is resolved BEFORE anything is written. An unknown code
- * used to be skipped silently (`continue`), which wrote a header plus the
- * remaining lines — that is exactly how every cash-completed booking came to
- * post an entry missing its debit leg, against the un-seeded code '1010'. A
- * silently dropped line is worse than a loud failure, so an unknown code now
- * throws and nothing is written.
- *
- * @throws RuntimeException if any account_code does not exist.
- */
-function createJournalEntry(string $date, string $description, string $source, ?int $sourceId, array $lines, string $reference = ''): int {
-    $db = getDB();
-
-    // Resolve first — write only once every line is known to be postable.
-    $acctStmt = $db->prepare("SELECT id FROM accounts WHERE code=? LIMIT 1");
-    $resolved = [];
-    foreach ($lines as $line) {
-        $code = (string)($line['account_code'] ?? '');
-        $acctStmt->execute([$code]);
-        $accountId = (int)($acctStmt->fetchColumn() ?: 0);
-        if (!$accountId) {
-            throw new RuntimeException(
-                "createJournalEntry: unknown account code '{$code}' — entry refused ({$description})"
-            );
-        }
-        $resolved[] = [
-            $accountId,
-            round((float)($line['debit']  ?? 0), 2),
-            round((float)($line['credit'] ?? 0), 2),
-            $line['memo'] ?? '',
-        ];
-    }
-
-    // Refuse an unbalanced entry outright. Double-entry only holds if debits
-    // equal credits; a mismatch means a caller built the lines wrong, and a
-    // silently unbalanced ledger is far worse than a loud failure. (The old
-    // booking-completion journals that debited the un-seeded '1010' were exactly
-    // this: they dropped a leg and left the books out by the deposit amount.)
-    $totalDebit = $totalCredit = 0.0;
-    foreach ($resolved as [$aid, $debit, $credit]) { $totalDebit += $debit; $totalCredit += $credit; }
-    if (abs($totalDebit - $totalCredit) > 0.005) {
-        throw new RuntimeException(sprintf(
-            'createJournalEntry: unbalanced entry (DR %.2f ≠ CR %.2f) — refused (%s)',
-            $totalDebit, $totalCredit, $description
-        ));
-    }
-
-    $db->prepare("
-        INSERT INTO journal_entries (entry_date, description, reference, source, source_id)
-        VALUES (?, ?, ?, ?, ?)
-    ")->execute([$date, $description, $reference, $source, $sourceId]);
-    $entryId = (int)$db->lastInsertId();
-
-    $lineStmt = $db->prepare("
-        INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit, credit, memo)
-        VALUES (?, ?, ?, ?, ?)
-    ");
-    foreach ($resolved as [$accountId, $debit, $credit, $memo]) {
-        $lineStmt->execute([$entryId, $accountId, $debit, $credit, $memo]);
-    }
-    return $entryId;
-}
-
-/**
- * Create the journal entry for a logged expense.
- * DR 5100 Business Expenses / CR the account it was paid from (default 1020 Bank).
- */
-function journalExpense(int $expenseId, float $amount, string $date, string $description, string $paidFromCode = '1020'): void {
-    createJournalEntry($date, $description, 'expense', $expenseId, [
-        ['account_code' => '5100',        'debit' => $amount, 'credit' => 0,       'memo' => $description],
-        ['account_code' => $paidFromCode, 'debit' => 0,       'credit' => $amount, 'memo' => 'Paid from ' . $paidFromCode],
-    ]);
-}
-
-/**
- * Create the journal entry for an owner draw.
- * DR 5200 Owner's Draw / CR 1020 Bank Account
- */
-function journalOwnerDraw(int $drawId, float $amount, string $date): void {
-    createJournalEntry($date, "Owner's draw", 'owner_draw', $drawId, [
-        ['account_code' => '5200', 'debit' => $amount, 'credit' => 0,       'memo' => "Owner's draw"],
-        ['account_code' => '1020', 'debit' => 0,       'credit' => $amount, 'memo' => 'Cash/Bank'],
-    ]);
-}
-
 // ── Admin session helpers live in includes/auth.php ───────
 // requireAdmin() and isAdmin() are defined there to avoid
 // redeclaration when auth.php is included on admin pages.
@@ -884,15 +794,13 @@ function uploadImage(array $file, string $folder): string|false {
 // require. Placed after helpers' own functions (getSetting etc.) are defined.
 require_once __DIR__ . '/scheduling.php';
 
-// ── Booking lifecycle (status → money + loyalty) ──────────
+// ── Booking lifecycle (status → follow-on effects) ────────
 // Loaded here, at the foot of helpers, so every entry point that already
-// requires helpers.php gets onBookingStatusChanged()/journalBookingDeposit()
-// with no extra require and no risk of a page missing one. Placed last so all
-// the helpers it depends on (createJournalEntry, loyalty) are already defined.
+// requires helpers.php gets onBookingStatusChanged() with no extra require.
 require_once __DIR__ . '/bookings.php';
 
 
-// ── Finance: shop/travel/product ledger syncs, refunds, expenses, reports ──
+// ── Shop stock + products bought with bookings ──
 require_once __DIR__ . '/finance.php';
 
 // ── Batch messages to clients (email + WhatsApp queue) ──

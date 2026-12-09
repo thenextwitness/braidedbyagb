@@ -332,9 +332,6 @@ switch ($endpoint) {
             $db->prepare("UPDATE bookings SET deposit_paid=1 WHERE id=?")->execute([$id]);
             $db->prepare("UPDATE payments SET status='succeeded', confirmed_by='admin', confirmed_at=NOW() WHERE booking_id=? AND type='deposit'")->execute([$id]);
             $db->prepare("UPDATE bookings SET status='confirmed' WHERE id=? AND status='pending'")->execute([$id]);
-            // Record the confirmed deposit as a held liability (CR 2000). Idempotent.
-            try { journalBookingDeposit($db, (int)$id); }
-            catch (Throwable $e) { error_log('Admin API deposit journal: ' . $e->getMessage()); }
             try {
                 require_once __DIR__ . '/../includes/mailer.php';
                 $bk = $db->query("SELECT b.*, s.name as s_name, c.name as c_name, c.email as c_email FROM bookings b JOIN services s ON s.id=b.service_id JOIN customers c ON c.id=b.customer_id WHERE b.id=$id")->fetch();
@@ -455,20 +452,10 @@ switch ($endpoint) {
                           VALUES (?,?,?,'GBP','stripe_terminal','succeeded',?,?,NOW())")
                ->execute([$id, $type, $amountGbp, $piId, 'stripe_terminal']);
 
-            // Update booking state. Money + loyalty run through the canonical
-            // hook (onBookingStatusChanged / journalBookingDeposit) so the
-            // Terminal path uses the same self-healing ledger as every other
-            // path — payment_method='stripe' makes the balance land in the
-            // Stripe account (1000). (Edge: a bank-transfer deposit followed by
-            // a Terminal balance would classify that balance under the deposit's
-            // method; revenue recognition is unaffected.)
+            // Update booking state; completion runs the canonical hook.
             if (in_array($type, ['deposit', 'full'])) {
                 $db->prepare("UPDATE bookings SET deposit_paid=1, payment_method='stripe' WHERE id=?")->execute([$id]);
                 $db->prepare("UPDATE bookings SET status='confirmed' WHERE id=? AND status='pending'")->execute([$id]);
-                if ($type === 'deposit') {
-                    try { journalBookingDeposit($db, (int)$id); }
-                    catch (Throwable $e) { error_log('terminal deposit journal: '.$e->getMessage()); }
-                }
             }
             if (in_array($type, ['balance', 'full'])) {
                 $db->prepare("UPDATE bookings SET status='completed' WHERE id=?")->execute([$id]);
@@ -923,61 +910,6 @@ switch ($endpoint) {
             $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)")->execute([$key, $value]);
             echo json_encode(['success' => true]); exit;
         }
-        http_response_code(405); echo json_encode(['error' => 'Method not allowed']); exit;
-
-    // ── ACCOUNTING ───────────────────────────────────────────
-    // GET  /api/admin/accounting           → today + month summary
-    // POST /api/admin/accounting/expense   → log expense
-    // POST /api/admin/accounting/draw      → log owner draw
-    case 'accounting':
-        requireAuth();
-        $db = getDB();
-        require_once __DIR__ . '/../includes/helpers.php';
-
-        if ($method === 'GET') {
-            // Same ledger figures as the web Accounting page (financeProfitAndLoss),
-            // so shop sales, travel fees, courses and refunds are included.
-            $today = financeProfitAndLoss($db, date('Y-m-d'), date('Y-m-d'));
-            $month = financeProfitAndLoss($db, date('Y-m-01'), date('Y-m-t'));
-            $recent = $db->query("SELECT * FROM expenses WHERE COALESCE(is_void,0) = 0 ORDER BY expense_date DESC, created_at DESC LIMIT 10")->fetchAll();
-            $draws  = $db->query("SELECT * FROM owner_draws ORDER BY draw_date DESC, created_at DESC LIMIT 5")->fetchAll();
-
-            echo json_encode([
-                'today_takings'       => $today['total_income'],
-                'month_revenue'       => $month['total_income'],
-                'month_expenses'      => $month['total_expenses'],
-                'month_draws'         => $month['draws'],
-                'month_profit'        => round($month['profit'] - $month['draws'], 2),   // after paying yourself (as before)
-                'profit_before_draws' => $month['profit'],
-                'income_by_type'      => $month['income'],
-                'recent_expenses'     => $recent,
-                'recent_draws'        => $draws,
-            ]);
-            exit;
-        }
-
-        if ($method === 'POST' && $action === 'expense') {
-            $amount   = round((float)($body['amount'] ?? 0), 2);
-            $desc     = trim(strip_tags((string)($body['description'] ?? '')));
-            $category = trim(strip_tags((string)($body['category'] ?? ''))) ?: 'Other';
-            $date     = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($body['date'] ?? '')) ? $body['date'] : date('Y-m-d');
-            $notes    = trim(strip_tags((string)($body['notes'] ?? '')));
-            if ($amount <= 0 || !$desc) { http_response_code(400); echo json_encode(['error' => 'Amount and description required']); exit; }
-            $expId = logExpense($db, $date, $desc, $amount, $category, 'bank', $notes);
-            echo json_encode(['success' => true, 'id' => $expId]); exit;
-        }
-
-        if ($method === 'POST' && $action === 'draw') {
-            $amount = (float)($body['amount'] ?? 0);
-            $date   = trim($body['date']      ?? date('Y-m-d'));
-            $notes  = trim($body['notes']     ?? '');
-            if ($amount <= 0) { http_response_code(400); echo json_encode(['error' => 'Amount required']); exit; }
-            $db->prepare("INSERT INTO owner_draws (draw_date, amount, notes) VALUES (?,?,?)")->execute([$date, $amount, $notes]);
-            $drawId = (int)$db->lastInsertId();
-            journalOwnerDraw($drawId, $amount, $date);
-            echo json_encode(['success' => true, 'id' => $drawId]); exit;
-        }
-
         http_response_code(405); echo json_encode(['error' => 'Method not allowed']); exit;
 
     // ── STYLISTS (Phase E) ────────────────────────────────────

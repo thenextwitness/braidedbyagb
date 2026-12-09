@@ -10,77 +10,17 @@
 //   2. writes a stylist_payouts row (commission_total + hourly_total +
 //      adjustment = amount — the table's invariant),
 //   3. LOCKS those assignments to the payout (payout_id set) so they can never
-//      be edited or paid twice, and
-//   4. posts the double-entry: DR 5300 commission / 5310 wages (+/- adjustment),
-//      CR the cash/bank account the money left.
+//      be edited or paid twice.
 //
-// Voiding reverses all four (mirror journal, unlock assignments, delete the row)
-// so an owner mistake is fully recoverable and the ledger still balances.
+// Voiding reverses both (unlock assignments, delete the row) so an owner
+// mistake is fully recoverable. (Accounting entries removed 9 Dec 2026.)
 //
-// Assumes config/database.php + includes/helpers.php (createJournalEntry).
+// Assumes config/database.php + includes/helpers.php.
 // ============================================================
 
-if (!function_exists('createJournalEntry')) {
+if (!function_exists('getSetting')) {
     require_once __DIR__ . '/../config/database.php';
     require_once __DIR__ . '/helpers.php';
-}
-
-/** Cash/asset account a payout leaves from, by method. */
-function payoutCashAccount(string $method): string {
-    return match ($method) {
-        'cash'  => '1010',   // Cash on Hand
-        default => '1020',   // Bank Account (bank_transfer / other)
-    };
-}
-
-/**
- * What a stylist is currently owed: earned assignments not yet in a payout,
- * split by pay model. Returns ['commission','hourly','total','count'].
- */
-function stylistOwed(PDO $db, int $stylistId): array {
-    $s = $db->prepare("
-        SELECT
-            COALESCE(SUM(CASE WHEN pay_model = 'hourly' THEN earnings_amount ELSE 0 END), 0) AS hourly,
-            COALESCE(SUM(CASE WHEN pay_model <> 'hourly' THEN earnings_amount ELSE 0 END), 0) AS commission,
-            COUNT(*) AS cnt
-        FROM booking_assignments
-        WHERE stylist_id = ? AND earnings_status = 'earned' AND payout_id IS NULL
-    ");
-    $s->execute([$stylistId]);
-    $r = $s->fetch() ?: ['hourly' => 0, 'commission' => 0, 'cnt' => 0];
-    $commission = round((float)$r['commission'], 2);
-    $hourly     = round((float)$r['hourly'], 2);
-    return [
-        'commission' => $commission,
-        'hourly'     => $hourly,
-        'total'      => round($commission + $hourly, 2),
-        'count'      => (int)$r['cnt'],
-    ];
-}
-
-/**
- * Post the double-entry for a payout. DR the expense accounts, CR the cash it
- * left. A positive adjustment adds to the commission expense; a negative one
- * credits it back — either way debits equal the net CR amount, so the entry
- * balances (createJournalEntry refuses it otherwise). Returns the entry id.
- */
-function journalStylistPayout(
-    PDO $db, int $payoutId, string $stylistName,
-    float $commission, float $hourly, float $adjustment, float $amount,
-    string $method, string $reference = ''
-): int {
-    $cash  = payoutCashAccount($method);
-    $lines = [];
-    if ($commission > 0.005) $lines[] = ['account_code' => '5300', 'debit' => round($commission, 2), 'credit' => 0, 'memo' => 'Commission'];
-    if ($hourly     > 0.005) $lines[] = ['account_code' => '5310', 'debit' => round($hourly, 2),     'credit' => 0, 'memo' => 'Wages'];
-    if ($adjustment > 0.005) {
-        $lines[] = ['account_code' => '5300', 'debit' => round($adjustment, 2), 'credit' => 0, 'memo' => 'Adjustment'];
-    } elseif ($adjustment < -0.005) {
-        $lines[] = ['account_code' => '5300', 'debit' => 0, 'credit' => round(-$adjustment, 2), 'memo' => 'Adjustment'];
-    }
-    $lines[] = ['account_code' => $cash, 'debit' => 0, 'credit' => round($amount, 2), 'memo' => 'Stylist payout: ' . $stylistName];
-
-    return createJournalEntry(date('Y-m-d'), 'Stylist payout: ' . $stylistName, 'stylist_payout', $payoutId, $lines, $reference);
 }
 
 /**
@@ -108,8 +48,7 @@ function createStylistPayout(PDO $db, int $stylistId, array $opts = []): array {
     $db->beginTransaction();
     try {
         // Lock the exact rows we will settle for the duration of the transaction,
-        // so a concurrent payout can't grab any between the read and the update —
-        // the journal total then always matches the rows actually locked.
+        // so a concurrent payout can't grab any between the read and the update.
         $sel = $db->prepare("SELECT id, pay_model, earnings_amount FROM booking_assignments
                              WHERE stylist_id = ? AND earnings_status = 'earned' AND payout_id IS NULL
                              FOR UPDATE");
@@ -139,9 +78,6 @@ function createStylistPayout(PDO $db, int $stylistId, array $opts = []): array {
             $db->exec("UPDATE booking_assignments SET payout_id = $payoutId WHERE id IN ($ids)");
         }
 
-        $jid = journalStylistPayout($db, $payoutId, $name, $commission, $hourly, $adjustment, $amount, $method, $reference);
-        $db->prepare("UPDATE stylist_payouts SET journal_entry_id = ? WHERE id = ?")->execute([$jid, $payoutId]);
-
         $db->commit();
         return ['ok' => true, 'payout_id' => $payoutId, 'amount' => $amount];
     } catch (Throwable $e) {
@@ -152,8 +88,7 @@ function createStylistPayout(PDO $db, int $stylistId, array $opts = []): array {
 }
 
 /**
- * Void a payout: post the mirror of its journal entry (books balance, audit
- * preserved), unlock its assignments back to owed, and remove the payout row.
+ * Void a payout: unlock its assignments back to owed, and remove the payout row.
  * Atomic. Returns ['ok'=>bool, 'error'?=>string].
  */
 function voidStylistPayout(PDO $db, int $payoutId): array {
@@ -164,30 +99,9 @@ function voidStylistPayout(PDO $db, int $payoutId): array {
 
     $db->beginTransaction();
     try {
-        // Mirror the original journal entry, if one was posted.
-        if (!empty($p['journal_entry_id'])) {
-            $ls = $db->prepare("SELECT a.code AS account_code, l.debit, l.credit, l.memo
-                                FROM journal_entry_lines l JOIN accounts a ON a.id = l.account_id
-                                WHERE l.journal_entry_id = ?");
-            $ls->execute([(int)$p['journal_entry_id']]);
-            $mirror = [];
-            foreach ($ls->fetchAll() as $line) {
-                $mirror[] = [
-                    'account_code' => $line['account_code'],
-                    'debit'        => (float)$line['credit'],
-                    'credit'       => (float)$line['debit'],
-                    'memo'         => 'Reversal: ' . (string)$line['memo'],
-                ];
-            }
-            if ($mirror) {
-                createJournalEntry(date('Y-m-d'), 'Void of payout #' . $payoutId,
-                    'stylist_payout', $payoutId, $mirror, 'void:' . (int)$p['journal_entry_id']);
-            }
-        }
-
         // Unlock the assignments — they are owed again.
         $db->prepare("UPDATE booking_assignments SET payout_id = NULL WHERE payout_id = ?")->execute([$payoutId]);
-        // Remove the payout row (the two journal entries net to zero and remain as audit).
+        // Remove the payout row.
         $db->prepare("DELETE FROM stylist_payouts WHERE id = ?")->execute([$payoutId]);
 
         $db->commit();

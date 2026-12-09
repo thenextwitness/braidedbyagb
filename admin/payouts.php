@@ -5,8 +5,7 @@
 // ALL POST HANDLING BEFORE layout.php to avoid headers-sent error
 //
 // Pay stylists what they have EARNED (Phase C3) but not yet been paid. Creating
-// a payout locks the settled assignments and posts the wage expense to the
-// ledger (5300/5310) via includes/payouts.php. Voiding fully reverses it.
+// a payout locks the settled assignments (includes/payouts.php). Voiding fully reverses it.
 // ============================================================
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
@@ -97,9 +96,9 @@ $grandOwed  = array_sum(array_map(fn($o) => $o['total'], $owedByStylist));
     <div id="pay-<?= $id ?>" class="admin-card-body hidden">
       <p style="font-size:0.75rem;color:var(--admin-muted);margin-bottom:12px">
         Commission <?= formatPrice($o['commission']) ?> · Hourly <?= formatPrice($o['hourly']) ?>.
-        Recording a payout locks these <?= $o['count'] ?> job<?= $o['count'] === 1 ? '' : 's' ?> and posts the wage expense to the books.
+        Recording a payout locks these <?= $o['count'] ?> job<?= $o['count'] === 1 ? '' : 's' ?> as paid.
       </p>
-      <form method="POST" onsubmit="return confirm('Record this payout? It locks the settled jobs and posts to the ledger.')">
+      <form method="POST" onsubmit="return confirm('Record this payout? It marks the settled jobs as paid.')">
         <input type="hidden" name="action" value="create_payout">
         <input type="hidden" name="stylist_id" value="<?= $id ?>">
         <div class="admin-form-row" style="margin-bottom:12px">
@@ -175,7 +174,7 @@ $grandOwed  = array_sum(array_map(fn($o) => $o['total'], $owedByStylist));
           <td style="padding:8px 10px;font-weight:700"><?= formatPrice($p['amount']) ?></td>
           <td style="padding:8px 10px"><?= htmlspecialchars(ucwords(str_replace('_', ' ', $p['method']))) ?></td>
           <td style="padding:8px 10px">
-            <form method="POST" style="margin:0" onsubmit="return confirm('Void this payout? The earnings become owed again and the ledger entry is reversed.')">
+            <form method="POST" style="margin:0" onsubmit="return confirm('Void this payout? The earnings become owed again.')">
               <input type="hidden" name="action" value="void_payout">
               <input type="hidden" name="payout_id" value="<?= (int)$p['id'] ?>">
               <button type="submit" class="btn-admin btn-admin-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5">Void</button>

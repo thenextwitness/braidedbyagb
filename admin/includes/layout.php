@@ -171,13 +171,6 @@ try {
       </div>
 
       <div class="admin-nav-section">
-        <p class="admin-nav-label">Finance</p>
-        <a href="/admin/accounting.php" class="admin-nav-link <?= in_array($currentPage, ['accounting', 'accounting.php'], true) ? 'active' : '' ?>">
-          <span class="nav-icon">💰</span> Accounting
-        </a>
-      </div>
-
-      <div class="admin-nav-section">
         <p class="admin-nav-label">System</p>
         <a href="/admin/settings" class="admin-nav-link <?= $currentPage === 'settings' ? 'active' : '' ?>">
           <span class="nav-icon">⚙️</span> Settings

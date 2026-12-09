@@ -184,9 +184,7 @@ function finalizeCartPayment(PDO $db, string $piId, array $meta, string $confirm
         if ($unpaid) {
             $transitioned = true;
             // Pay-in-3 (Klarna/Clearpay) charged the FULL price: record each booking
-            // as paid in full (deposit_amount = total, nothing due on the day). Done
-            // before journalBookingDeposit() below so the whole amount is held in
-            // 2000 and released to revenue at completion by the existing hook.
+            // as paid in full (deposit_amount = total, nothing due on the day).
             if (($meta['pay_mode'] ?? '') === 'full') {
                 $db->prepare("UPDATE bookings SET deposit_amount = total_price, remaining_balance = 0 WHERE cart_group_ref = ?")
                    ->execute([$groupRef]);
@@ -207,14 +205,6 @@ function finalizeCartPayment(PDO $db, string $piId, array $meta, string $confirm
         throw $e;
     }
 
-    // Record each paid deposit as a held liability (CR 2000). Idempotent, and
-    // outside the transaction so a ledger hiccup never unwinds a captured payment.
-    if ($transitioned) {
-        foreach ($rows as $r) {
-            try { journalBookingDeposit($db, (int) $r['id']); }
-            catch (Throwable $e) { error_log('finalizeCartPayment deposit journal: ' . $e->getMessage()); }
-        }
-    }
 
     $refs = [];
     if ($transitioned) {
@@ -274,9 +264,7 @@ function finalizePayBookingPayment(PDO $db, string $piId, array $meta, string $c
         if (!$bk['deposit_paid']) {
             $transitioned = true;
             // "Spread the full price" from the pay link: the whole price was paid,
-            // so it is recorded as paid in full (nothing due on the day). Done
-            // before journalBookingDeposit() so the full amount is held, then
-            // released to revenue at completion like any deposit.
+            // so it is recorded as paid in full (nothing due on the day).
             if (($meta['pay_mode'] ?? '') === 'full') {
                 $db->prepare("UPDATE bookings SET deposit_amount = deposit_amount + remaining_balance, remaining_balance = 0 WHERE id = ?")
                    ->execute([$bookingId]);
@@ -317,11 +305,6 @@ function finalizePayBookingPayment(PDO $db, string $piId, array $meta, string $c
         throw $e;
     }
 
-    // Record the paid deposit as a held liability (CR 2000). Idempotent.
-    if ($transitioned) {
-        try { journalBookingDeposit($db, $bookingId); }
-        catch (Throwable $e) { error_log('finalizePayBookingPayment deposit journal: ' . $e->getMessage()); }
-    }
 
     if ($transitioned) {
         try {
@@ -371,8 +354,8 @@ function finalizeCoursePayment(PDO $db, string $piId, array $meta, string $confi
     }
 
     if ($transitioned) {
-        // Post to the ledger + derive payment_status (both idempotent). Non-fatal.
-        try { journalCoursePayment($db, $paymentId); refreshEnrolmentPayment($db, $enrolmentId); }
+        // Derive payment_status (idempotent). Non-fatal.
+        try { refreshEnrolmentPayment($db, $enrolmentId); }
         catch (Throwable $e) { error_log('finalizeCoursePayment post-commit: ' . $e->getMessage()); }
     }
     return ['finalized' => true, 'already' => !$transitioned, 'enrolment_id' => $enrolmentId];

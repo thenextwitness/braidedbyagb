@@ -69,12 +69,9 @@ function deleteClientPermanently(PDO $db, int $cid): ?string {
         $q->execute([$cid]);
         foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $bid) {
             $bid = (int)$bid;
-            $del("DELETE FROM journal_entries WHERE source IN ('booking_payment','booking_deposit','booking_forfeit','booking_reversal','booking_travel','booking_refund') AND source_id = ?", [$bid]);
             $del("DELETE FROM booking_addons WHERE booking_id = ?", [$bid]);
             $del("DELETE FROM payments WHERE booking_id = ?", [$bid]);
             if ($opt('booking_assignments'))  $del("DELETE FROM booking_assignments WHERE booking_id = ?", [$bid]);
-            if ($opt('referral_credit_uses')) $del("DELETE FROM referral_credit_uses WHERE booking_id = ?", [$bid]);
-            if ($opt('refunds'))              $del("DELETE FROM refunds WHERE kind = 'booking' AND ref_id = ?", [$bid]);
             $del("DELETE FROM review_requests WHERE booking_id = ?", [$bid]);
             $del("UPDATE reviews SET booking_id = NULL WHERE booking_id = ?", [$bid]);
             $del("UPDATE orders SET booking_id = NULL WHERE booking_id = ? AND customer_id <> ?", [$bid, $cid]);
@@ -83,25 +80,14 @@ function deleteClientPermanently(PDO $db, int $cid): ?string {
         $q->execute([$cid]);
         foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $oid) {
             $oid = (int)$oid;
-            $del("DELETE FROM journal_entries WHERE source IN ('order_payment','order_reversal','order_refund') AND source_id = ?", [$oid]);
             $del("DELETE FROM order_items WHERE order_id = ?", [$oid]);
             $del("DELETE FROM payments WHERE order_id = ?", [$oid]);
-            if ($opt('refunds')) $del("DELETE FROM refunds WHERE kind = 'order' AND ref_id = ?", [$oid]);
             $del("DELETE FROM review_requests WHERE order_id = ?", [$oid]);
             $del("UPDATE reviews SET order_id = NULL WHERE order_id = ?", [$oid]);
         }
         $del("DELETE FROM orders WHERE customer_id = ?", [$cid]);
         $del("DELETE FROM bookings WHERE customer_id = ?", [$cid]);
-        if ($opt('referrals')) {
-            $r = $db->prepare("SELECT id FROM referrals WHERE referrer_id = ? OR referred_id = ?");
-            $r->execute([$cid, $cid]);
-            foreach ($r->fetchAll(PDO::FETCH_COLUMN) as $rid) {
-                if ($opt('referral_credits')) $del("DELETE FROM referral_credits WHERE referral_id = ?", [(int)$rid]);
-            }
-            $del("DELETE FROM referrals WHERE referrer_id = ? OR referred_id = ?", [$cid, $cid]);
-        }
-        if ($opt('referral_credits')) $del("DELETE FROM referral_credits WHERE customer_id = ?", [$cid]);
-        foreach (['loyalty_transactions', 'customer_notes', 'review_requests', 'reviews', 'message_batch_recipients', 'trainee_profiles', 'discount_codes'] as $t) {
+        foreach (['customer_notes', 'review_requests', 'reviews', 'message_batch_recipients', 'trainee_profiles', 'discount_codes'] as $t) {
             if ($opt($t) && clientsColumnExists($db, $t, 'customer_id')) $del("DELETE FROM $t WHERE customer_id = ?", [$cid]);
         }
         if ($opt('portal_auth_codes'))      $del("DELETE FROM portal_auth_codes WHERE user_type = 'client' AND (user_id = ? OR email = ?)", [$cid, $email]);
@@ -133,7 +119,7 @@ function anonymiseClient(PDO $db, int $cid): ?string {
     $set  = ['name = ?', 'email = ?', 'phone = NULL', 'notes = NULL'];
     $args = ['Deleted client', 'deleted-' . $cid . '@deleted.invalid'];
     foreach (['hair_notes' => 'NULL', 'tags' => 'NULL', 'block_reason' => 'NULL', 'password_hash' => 'NULL',
-              'unsubscribe_token' => 'NULL', 'referral_code' => 'NULL', 'email_optin' => '0', 'email_verified' => '0',
+              'unsubscribe_token' => 'NULL', 'email_optin' => '0', 'email_verified' => '0',
               'last_login_at' => 'NULL'] as $col => $val) {
         if (clientsColumnExists($db, 'customers', $col)) $set[] = "$col = $val";
     }

@@ -101,9 +101,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->prepare("UPDATE bookings SET deposit_paid=1 WHERE id=?")->execute([$bookingId]);
         $db->prepare("UPDATE payments SET status='succeeded', confirmed_by='admin', confirmed_at=NOW() WHERE booking_id=? AND type='deposit'")->execute([$bookingId]);
         $db->prepare("UPDATE bookings SET status='confirmed' WHERE id=? AND status='pending'")->execute([$bookingId]);
-        // Record the confirmed deposit as a held liability (CR 2000). Idempotent.
-        try { journalBookingDeposit($db, (int)$bookingId); }
-        catch (Throwable $e) { error_log('confirm_deposit journal: ' . $e->getMessage()); }
         try {
             require_once __DIR__ . '/../includes/mailer.php';
             $freshBk = $db->query("SELECT b.*, s.name as s_name FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.id=$bookingId")->fetch();

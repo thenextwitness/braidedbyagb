@@ -57,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($payStatus === 'paid' && $amountDue > 0.005) {
                             $db->prepare("INSERT INTO course_payments (enrolment_id,amount,type,method,status) VALUES (?,?,?,?,'succeeded')")
                                ->execute([$enrolId, $amountDue, 'full', sanitize($_POST['method'] ?? 'bank_transfer')]);
-                            journalCoursePayment($db, (int)$db->lastInsertId());
                             refreshEnrolmentPayment($db, $enrolId);
                         }
                         $db->commit();
@@ -88,7 +87,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $type = sanitize($_POST['type'] ?? 'full');
                 $db->prepare("INSERT INTO course_payments (enrolment_id,amount,type,method,status) VALUES (?,?,?,?,'succeeded')")
                    ->execute([$eid, $amount, in_array($type,['deposit','full','installment'],true)?$type:'full', in_array($method,['cash','bank_transfer','stripe','other'],true)?$method:'bank_transfer']);
-                journalCoursePayment($db, (int)$db->lastInsertId());
                 refreshEnrolmentPayment($db, $eid);
                 $msg = 'Payment recorded.';
             } else { $error = 'Enter an amount, or choose Waived.'; }
