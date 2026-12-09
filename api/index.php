@@ -437,6 +437,9 @@ switch ($endpoint) {
             }
 
             $db->commit();
+            // Website visitors card: remember where this client came from.
+            require_once __DIR__ . '/../includes/visits.php';
+            visitTagBookings($db, $createdIds);
         } catch (Exception $e) {
             if ($db->inTransaction()) $db->rollBack();
             error_log('cart-intent error: ' . $e->getMessage());

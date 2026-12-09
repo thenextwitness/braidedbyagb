@@ -1920,6 +1920,25 @@ step('social link settings: undo repeated &amp; encoding (one-time)',
     },
     $report);
 
+// Website visitors card (owner-approved 9 Dec 2026): own cookie-free counting.
+step('site_visits table',
+    fn() => tableExists($db, $dbName, 'site_visits'),
+    fn() => $db->exec("CREATE TABLE site_visits (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        visited_on DATE NOT NULL,
+        visited_at DATETIME NOT NULL,
+        visitor_hash CHAR(16) NOT NULL,
+        path VARCHAR(190) NOT NULL,
+        source VARCHAR(20) NOT NULL,
+        KEY idx_day (visited_on),
+        KEY idx_visitor_day (visitor_hash, visited_on)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+    $report);
+step('bookings.visit_source column',
+    fn() => columnExists($db, $dbName, 'bookings', 'visit_source'),
+    fn() => $db->exec("ALTER TABLE bookings ADD COLUMN visit_source VARCHAR(20) NULL"),
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

@@ -118,6 +118,90 @@ $tpSaved = ($_GET['target'] ?? '') === 'saved';
   <?php endif; ?>
 </div>
 
+<!-- ── Website visitors (owner-approved 9 Dec 2026, docs/mockups/2026-12-visitors-card.png) ── -->
+<?php
+require_once __DIR__ . '/../includes/visits.php';
+$visDays = (int)($_GET['vis'] ?? 7);
+try { $vs = visitStats($db, $visDays); } catch (Throwable $e) { $vs = null; }
+?>
+<style>
+  .vis{background:#fff;border:1px solid var(--admin-border,#e5dff0);border-radius:14px;padding:16px 18px 14px;margin-bottom:20px;scroll-margin-top:70px}
+  .vis-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .vis-t{font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:16px}
+  .vis-tabs{display:flex;background:#F1E6F4;border-radius:20px;padding:3px}
+  .vis-tabs a{font-size:11.5px;font-weight:700;color:#800080;padding:4px 10px;border-radius:16px;text-decoration:none}
+  .vis-tabs a.on{background:#800080;color:#fff}
+  .vis-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .vis-tc{background:#F9EEF9;border-radius:10px;padding:10px 8px;text-align:center;min-width:0}
+  .vis-tc b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;color:#4B0082;line-height:1.1}
+  .vis-tc.gold b{color:#B8941F}
+  .vis-tc small{font-size:11.5px;color:#6b5c78}
+  .vis-chg{font-size:11px;font-weight:700;color:#1a7f4b}
+  .vis-chg.down{color:#b4231a}
+  .vis h4{font-family:Montserrat,sans-serif;font-size:13px;color:#4B0082;margin:16px 0 8px}
+  .vis-src{display:grid;grid-template-columns:110px minmax(0,1fr) 38px;align-items:center;gap:8px;font-size:13px;margin-bottom:7px}
+  .vis-src .lab{font-weight:700;color:#2b1d38}
+  .vis-track{height:12px;background:#F1E6F4;border-radius:7px;overflow:hidden}
+  .vis-fill{height:100%;background:linear-gradient(90deg,#800080,#CC1A8A);border-radius:7px}
+  .vis-fill.ad{background:linear-gradient(90deg,#B8941F,#D4AF37)}
+  .vis-src .n{text-align:right;font-weight:700;color:#4B0082}
+  .vis-bk{grid-column:2/4;font-size:11.5px;color:#1a7f4b;font-weight:700;margin-top:-4px}
+  .vis-pages div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0e8f4;font-size:13px}
+  .vis-pages div:last-child{border-bottom:none}
+  .vis-pages b{color:#4B0082}
+  .vis-foot{font-size:11.5px;color:#8a7a98;margin-top:10px}
+  .vis-empty{font-size:13px;color:#6b5c78;padding:6px 0}
+</style>
+<div class="vis" id="visitors">
+  <div class="vis-h">
+    <div class="vis-t">Website visitors</div>
+    <div class="vis-tabs">
+      <?php foreach ([1 => 'Today', 7 => '7 days', 30 => '30 days'] as $vd => $vl): ?>
+        <a href="?vis=<?= $vd ?>#visitors" class="<?= ($vs['days'] ?? 7) === $vd ? 'on' : '' ?>"><?= $vl ?></a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+  <?php if (!$vs): ?>
+    <div class="vis-empty">Visitor counting is starting up. Check back after the next website update.</div>
+  <?php else:
+    $vsDiff = $vs['visitors'] - $vs['prev'];
+    $vsPrevLabel = ['1' => 'yesterday', '7' => 'last week', '30' => 'the 30 days before'][(string)$vs['days']];
+    $vsMax = max(1, ...array_values($vs['sources'] ?: [0]));
+  ?>
+    <div class="vis-trio">
+      <div class="vis-tc"><b><?= number_format($vs['visitors']) ?></b><small>visitors</small>
+        <?php if ($vs['prev'] > 0 || $vs['visitors'] > 0): ?>
+          <div class="vis-chg <?= $vsDiff < 0 ? 'down' : '' ?>"><?= $vsDiff < 0 ? '▼ ' . abs($vsDiff) : '▲ ' . $vsDiff ?> on <?= $vsPrevLabel ?></div>
+        <?php endif; ?>
+      </div>
+      <div class="vis-tc"><b><?= number_format($vs['bookingViewers']) ?></b><small>looked at booking</small></div>
+      <div class="vis-tc gold"><b><?= number_format($vs['booked']) ?></b><small>booked &amp; paid</small></div>
+    </div>
+
+    <h4>Where they came from</h4>
+    <?php if (!$vs['sources']): ?>
+      <div class="vis-empty">No visitors counted yet for this period.</div>
+    <?php else: foreach ($vs['sources'] as $sk => $sn): $bk = (int)($vs['bookedBy'][$sk] ?? 0); ?>
+      <div class="vis-src">
+        <span class="lab"><?= htmlspecialchars(VISIT_SOURCE_LABELS[$sk] ?? $sk) ?></span>
+        <div class="vis-track"><div class="vis-fill <?= in_array($sk, ['facebook_ad', 'google_ad'], true) ? 'ad' : '' ?>" style="width:<?= max(3, (int)round($sn / $vsMax * 100)) ?>%"></div></div>
+        <span class="n"><?= (int)$sn ?></span>
+        <?php if ($bk > 0): ?><span class="vis-bk">→ <?= $bk ?> booking<?= $bk === 1 ? '' : 's' ?></span><?php endif; ?>
+      </div>
+    <?php endforeach; endif; ?>
+
+    <?php if ($vs['pages']): ?>
+      <h4>Most viewed pages</h4>
+      <div class="vis-pages">
+        <?php foreach ($vs['pages'] as $pg): ?>
+          <div><span><?= htmlspecialchars(visitPageLabel((string)$pg['path'])) ?></span><b><?= (int)$pg['n'] ?></b></div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+    <div class="vis-foot">Counts people, not page refreshes. Search-engine robots and your own browsing while logged in are ignored. No personal details are stored. Counting started 9 Dec 2026.</div>
+  <?php endif; ?>
+</div>
+
 <!-- ── Stat Cards ───────────────────────────────────────── -->
 <div class="stat-grid">
   <div class="stat-card">
