@@ -156,6 +156,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: /admin/bookings/$bookingId?msg=Booking+rescheduled.");
             exit;
         }
+    } elseif ($action === 'set_duration') {
+        // Change how long this appointment takes (owner-approved 9 Dec 2026).
+        // Same checks as a reschedule: opening hours + no clash with other
+        // bookings (both days of a two-day booking). Nothing changes on failure.
+        $h = (int)($_POST['dur_hours'] ?? 0);
+        $m = (int)($_POST['dur_mins'] ?? 0);
+        $mins = max(0, min(16, $h)) * 60 + (in_array($m, [0, 15, 30, 45], true) ? $m : 0);
+        if ($mins < 15) {
+            header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Length not changed: it must be at least 15 minutes.'));
+            exit;
+        }
+        $startTime = (string)$bk['booked_time'];
+        if (!withinBusinessHours($startTime, $mins)) {
+            header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Length not changed: ' . outsideHoursMessage()));
+            exit;
+        }
+        foreach (array_filter([$bk['booked_date'], $bk['day2_date'] ?? null]) as $chkDate) {
+            $chkTime = ($chkDate === ($bk['day2_date'] ?? null) && !empty($bk['day2_time'])) ? (string)$bk['day2_time'] : $startTime;
+            if ($why = rescheduleClash($chkDate, $chkTime, $mins, (int)$bookingId)) {
+                header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Length not changed (' . date('j M', strtotime($chkDate)) . '): ' . $why));
+                exit;
+            }
+        }
+        $db->prepare("UPDATE bookings SET duration_mins=? WHERE id=?")->execute([$mins, $bookingId]);
+        header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Length saved: ' . formatDuration($mins) . ', finishing ' . date('g:i A', strtotime('2000-01-01 ' . $startTime) + $mins * 60) . '.'));
+        exit;
+
     } elseif ($action === 'delete_booking') {
         // Only allow deletion of cancelled/archived bookings
         if (in_array($bk['status'], ['cancelled','rejected']) || $bk['is_archived']) {
@@ -564,7 +591,7 @@ function rebookWeeks(w) {
     <?php if (!empty($bk['guest_name'])): ?>
     <div class="detail-row"><span class="dl">For</span><span class="dv"><strong><?= htmlspecialchars($bk['guest_name']) ?></strong></span></div>
     <?php endif; ?>
-    <div class="detail-row"><span class="dl">Service</span><span class="dv"><?= htmlspecialchars($bk['s_name']) ?><?= $bk['variant_name'] ? ' — ' . $bk['variant_name'] : '' ?></span></div>
+    <div class="detail-row"><span class="dl">Service</span><span class="dv"><?php if (!empty($bk['custom_style_name'])): ?>Custom style: <strong><?= htmlspecialchars($bk['custom_style_name']) ?></strong><?php if (!empty($bk['custom_style_desc'])): ?> <span class="td-muted">— <?= htmlspecialchars($bk['custom_style_desc']) ?></span><?php endif; ?><?php else: ?><?= htmlspecialchars($bk['s_name']) ?><?= $bk['variant_name'] ? ' — ' . $bk['variant_name'] : '' ?><?php endif; ?></span></div>
     <?php if (($bk['service_location'] ?? 'salon') === 'home'): ?>
     <div class="detail-row"><span class="dl">📍 Location</span><span class="dv"><strong style="color:#8e2de2">Home service</strong><?= $bk['travel_area'] ? ' — ' . htmlspecialchars(ucwords(str_replace('_', ' / ', $bk['travel_area']))) : '' ?></span></div>
     <?php if (!empty($bk['service_address'])): ?>
@@ -575,7 +602,36 @@ function rebookWeeks(w) {
     <?php endif; ?>
     <?php endif; ?>
     <div class="detail-row"><span class="dl">Date</span><span class="dv"><?= formatDate($bk['booked_date'], 'l, j F Y') ?></span></div>
-    <div class="detail-row"><span class="dl">Time</span><span class="dv"><?= formatTime($bk['booked_time']) ?></span></div>
+    <?php $endTs = strtotime('2000-01-01 ' . $bk['booked_time']) + $thisDur * 60; ?>
+    <div class="detail-row"><span class="dl">Time</span><span class="dv"><?= formatTime($bk['booked_time']) ?> – <?= date('g:i A', $endTs) ?>
+      <br><strong><?= formatDuration($thisDur) ?></strong><?= !empty($bk['day2_date']) ? ' each day' : '' ?>
+      · <a href="#" onclick="document.getElementById('durPanel').classList.toggle('hidden');return false" style="color:var(--admin-accent,#CC1A8A);font-weight:700">Change length</a></span></div>
+    <div id="durPanel" class="hidden" style="background:#faf5ff;border:1.5px solid var(--admin-primary);border-radius:var(--admin-radius);padding:12px;margin:8px 0">
+      <form method="POST" action="/admin/bookings/<?= (int)$bookingId ?>">
+        <input type="hidden" name="action" value="set_duration">
+        <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:0.82rem;color:var(--admin-primary-dark);margin-bottom:8px">How long will this appointment take?<?= !empty($bk['day2_date']) ? ' (each day)' : '' ?></div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <select name="dur_hours" id="durHours" class="admin-input admin-select" style="flex:1" onchange="durPreview()">
+            <?php for ($i = 0; $i <= 16; $i++): ?><option value="<?= $i ?>" <?= intdiv($thisDur, 60) === $i ? 'selected' : '' ?>><?= $i ?> hour<?= $i === 1 ? '' : 's' ?></option><?php endfor; ?>
+          </select>
+          <select name="dur_mins" id="durMins" class="admin-input admin-select" style="flex:1" onchange="durPreview()">
+            <?php $curM = $thisDur % 60; $curM = $curM - ($curM % 15); foreach ([0, 15, 30, 45] as $mm): ?><option value="<?= $mm ?>" <?= $curM === $mm ? 'selected' : '' ?>><?= $mm ?> min</option><?php endforeach; ?>
+          </select>
+        </div>
+        <p style="font-size:0.78rem;color:var(--admin-muted);margin:0 0 10px;line-height:1.4">New finish: <strong id="durEnd"><?= date('g:i A', $endTs) ?></strong>. Before saving, the website checks it doesn't run into another booking or past closing time. If it does, nothing changes and you're told why.</p>
+        <button type="submit" class="btn-admin btn-admin-primary btn-admin-sm">Save length</button>
+        <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" onclick="document.getElementById('durPanel').classList.add('hidden')">Cancel</button>
+      </form>
+    </div>
+    <style>#durPanel.hidden{display:none}</style>
+    <script>
+    function durPreview(){
+      var start = <?= json_encode(substr((string)$bk['booked_time'], 0, 5)) ?>.split(':');
+      var t = (+start[0]) * 60 + (+start[1]) + (+document.getElementById('durHours').value) * 60 + (+document.getElementById('durMins').value);
+      var h = Math.floor(t / 60) % 24, m = t % 60, ap = h >= 12 ? 'PM' : 'AM', h12 = h % 12 || 12;
+      document.getElementById('durEnd').textContent = h12 + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+    }
+    </script>
     <?php if (!empty($bk['day2_date'])): ?>
     <div class="detail-row"><span class="dl">Day 2</span><span class="dv"><strong><?= formatDate($bk['day2_date'], 'l, j F Y') ?>, <?= formatTime($bk['day2_time']) ?></strong>
       <span class="td-muted">(two-day appointment<?= (int)($bk['duration_mins'] ?? 0) > 0 ? ', ' . formatDuration((int)$bk['duration_mins']) . ' each day' : '' ?>)</span></span></div>

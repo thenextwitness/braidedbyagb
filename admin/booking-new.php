@@ -47,6 +47,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $selectedAddons = array_map('intval', $_POST['addons'] ?? []);
     $manualPrice   = trim($_POST['manual_price'] ?? '');
 
+    // Custom style (owner-approved 9 Dec 2026): a style not on the price list,
+    // with its own name, price and length. Stored against the hidden
+    // "Custom Style" service, like the app's custom-style bookings.
+    $isCustom        = ($_POST['service_id'] ?? '') === 'custom';
+    $customStyleName = mb_substr(trim(strip_tags($_POST['custom_style_name'] ?? '')), 0, 120);
+    $customStyleDesc = mb_substr(trim(strip_tags($_POST['custom_style_desc'] ?? '')), 0, 250);
+    $customPrice     = trim($_POST['custom_price'] ?? '');
+    $customMinsPart  = (int)($_POST['custom_mins'] ?? 0);
+    $customDurMins   = max(0, min(16, (int)($_POST['custom_hours'] ?? 0))) * 60
+                     + (in_array($customMinsPart, [0, 15, 30, 45], true) ? $customMinsPart : 0);
+    if ($isCustom) {
+        if ($customStyleName === '') $errors[] = 'Please give the custom style a name.';
+        if ($customPrice === '' || !is_numeric($customPrice) || (float)$customPrice < 0) $errors[] = 'Please enter a price for the custom style.';
+        if ($customDurMins < 15) $errors[] = 'Please choose how long the custom style will take.';
+        $csId = $db->query("SELECT id FROM services WHERE name='Custom Style' LIMIT 1")->fetchColumn();
+        if (!$csId) {
+            $db->prepare("INSERT INTO services (name, slug, description, price_from, duration_mins, is_active, display_order) VALUES ('Custom Style','custom-style','Admin-created custom style booking',0,60,0,9999)")->execute([]);
+            $csId = $db->lastInsertId();
+        }
+        $serviceId      = (int)$csId;
+        $variantId      = null;
+        $selectedAddons = [];
+        $manualPrice    = $customPrice;
+    }
+
     // -- Validate --
     if (!$serviceId) $errors[] = 'Please select a service.';
     if (!$bookedDate) $errors[] = 'Please select a date.';
@@ -85,6 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ");
         $durStmt->execute([$variantId, $serviceId]);
         $durMins = (int)($durStmt->fetchColumn() ?: 60);
+        if ($isCustom) $durMins = $customDurMins;
 
         if (!withinBusinessHours($bookedTime, $durMins)) {
             $errors[] = outsideHoursMessage();
@@ -134,14 +160,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (booking_ref, customer_id, service_id, variant_id, booked_date, booked_time,
                  status, payment_method, deposit_amount, deposit_paid, total_price,
                  remaining_balance, client_notes, admin_notes, policy_accepted,
-                 payment_token, payment_method_allowed)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
+                 payment_token, payment_method_allowed,
+                 duration_mins, custom_style_name, custom_style_desc)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?)
         ")->execute([
             $bookingRef, $customerId, $serviceId, $variantId,
             $bookedDate, $bookedTime, $status, $paymentMethod,
             $depositAmount, $depositPaid, $totalPrice,
-            $remainingBalance, $clientNotes ?: null, $adminNotes ?: null,
-            $paymentToken, $paymentMethodAllowed
+            $remainingBalance, $clientNotes ?: null,
+            // Same "CUSTOM STYLE: ..." note the app adds, so it shows in every booking view
+            $isCustom ? ("CUSTOM STYLE: {$customStyleName}" . ($customStyleDesc ? " — {$customStyleDesc}" : '') . ($adminNotes ? "\n\n" . $adminNotes : '')) : ($adminNotes ?: null),
+            $paymentToken, $paymentMethodAllowed,
+            $isCustom ? $customDurMins : null,
+            $isCustom ? $customStyleName : null,
+            $isCustom ? ($customStyleDesc ?: null) : null
         ]);
         $bookingId = (int)$db->lastInsertId();
 
@@ -176,7 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 require_once __DIR__ . '/../includes/mailer.php';
                 $freshBk  = $db->query("SELECT b.*, s.name as s_name FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.id=$bookingId")->fetch();
                 $customer = $db->query("SELECT name, email FROM customers WHERE id=$customerId")->fetch();
-                emailBookingApproved($freshBk, $customer, ['name' => $freshBk['s_name']]);
+                emailBookingApproved($freshBk, $customer, ['name' => $isCustom ? $customStyleName : $freshBk['s_name']]);
             } catch (Throwable $e) {
                 error_log('New booking confirmation email error: ' . $e->getMessage());
             }
@@ -405,7 +437,38 @@ require_once __DIR__ . '/includes/layout.php';
               <?= htmlspecialchars($svc['name']) ?> — from <?= formatPrice($svc['price_from']) ?>
             </option>
           <?php endforeach; ?>
+          <option value="custom" data-price="0" data-variants="[]" data-addons="[]" <?= ($_POST['service_id'] ?? '') === 'custom' ? 'selected' : '' ?>>✨ Custom style (not on my price list)</option>
         </select>
+      </div>
+
+      <div id="customGroup" style="display:none">
+        <div class="admin-form-group">
+          <label class="admin-label">Style name *</label>
+          <input type="text" name="custom_style_name" class="admin-input" maxlength="120"
+                 value="<?= htmlspecialchars($_POST['custom_style_name'] ?? '') ?>" placeholder="e.g. Goddess locs">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-label">Notes (optional)</label>
+          <input type="text" name="custom_style_desc" class="admin-input" maxlength="250"
+                 value="<?= htmlspecialchars($_POST['custom_style_desc'] ?? '') ?>" placeholder="Waist length, curly ends…">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-label">Price (£) *</label>
+          <input type="number" name="custom_price" id="customPrice" class="admin-input" min="0" step="0.01" style="max-width:160px"
+                 value="<?= htmlspecialchars($_POST['custom_price'] ?? '') ?>" oninput="updatePrice()">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-label">How long will it take? *</label>
+          <div style="display:flex;gap:8px;max-width:320px">
+            <select name="custom_hours" class="admin-input admin-select" style="flex:1">
+              <?php $ch = (int)($_POST['custom_hours'] ?? 3); for ($i = 0; $i <= 16; $i++): ?><option value="<?= $i ?>" <?= $ch === $i ? 'selected' : '' ?>><?= $i ?> hour<?= $i === 1 ? '' : 's' ?></option><?php endfor; ?>
+            </select>
+            <select name="custom_mins" class="admin-input admin-select" style="flex:1">
+              <?php $cm = (int)($_POST['custom_mins'] ?? 0); foreach ([0, 15, 30, 45] as $mm): ?><option value="<?= $mm ?>" <?= $cm === $mm ? 'selected' : '' ?>><?= $mm ?> min</option><?php endforeach; ?>
+            </select>
+          </div>
+          <p style="font-size:0.72rem;color:var(--admin-muted);margin-top:4px">You can change the length later from the booking page.</p>
+        </div>
       </div>
 
       <div class="admin-form-group" id="variantGroup" style="display:none">
@@ -613,6 +676,7 @@ function clearCustomer() {
 function updateServiceOptions() {
   const sel = document.getElementById('serviceSelect');
   const opt = sel.options[sel.selectedIndex];
+  document.getElementById('customGroup').style.display = (opt && opt.value === 'custom') ? '' : 'none';
   if (!opt || !opt.value) {
     document.getElementById('variantGroup').style.display = 'none';
     document.getElementById('addonsGroup').style.display  = 'none';
@@ -669,7 +733,10 @@ function updatePrice() {
   const variantOpt = variantSel.options[variantSel.selectedIndex];
 
   let base = 0;
-  if (manualEl.value && !isNaN(parseFloat(manualEl.value))) {
+  const customEl = document.getElementById('customPrice');
+  if (opt.value === 'custom') {
+    base = parseFloat(customEl.value) || 0;
+  } else if (manualEl.value && !isNaN(parseFloat(manualEl.value))) {
     base = parseFloat(manualEl.value);
   } else if (variantOpt && variantOpt.value && variantOpt.dataset.price) {
     base = parseFloat(variantOpt.dataset.price);
