@@ -1903,6 +1903,23 @@ step('restore auto-cancelled owner-made bookings (one-time)',
     },
     $report);
 
+step('social link settings: undo repeated &amp; encoding (one-time)',
+    fn() => (bool)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key = 'social_urls_decoded_2026_12'")->fetchColumn(),
+    function () use ($db) {
+        $get = $db->prepare("SELECT setting_value FROM settings WHERE setting_key = ?");
+        $put = $db->prepare("UPDATE settings SET setting_value = ? WHERE setting_key = ?");
+        foreach (['instagram_url', 'tiktok_url', 'facebook_url'] as $k) {
+            $get->execute([$k]);
+            $v = $get->fetchColumn();
+            if ($v === false) continue;
+            $v = (string)$v;
+            for ($i = 0; $i < 10 && ($d = html_entity_decode($v, ENT_QUOTES, 'UTF-8')) !== $v; $i++) $v = $d;
+            $put->execute([trim($v), $k]);
+        }
+        $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('social_urls_decoded_2026_12', '1')");
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

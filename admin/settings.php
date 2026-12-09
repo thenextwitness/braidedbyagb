@@ -30,8 +30,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'loyalty_earn_rate', 'loyalty_redeem_rate', 'loyalty_min_redeem',
             'home_service_min', 'travel_fee_farnborough', 'travel_fee_camberley_aldershot', 'travel_fee_further',
         ];
+        // Links are stored as typed (escaped only when shown). sanitize() would
+        // HTML-encode the & in them again on every save ("&amp;amp;amp;").
+        $rawUrlFields = ['instagram_url', 'tiktok_url', 'facebook_url'];
         foreach ($fields as $key) {
-            $val = sanitize($_POST[$key] ?? '');
+            if (in_array($key, $rawUrlFields, true)) {
+                $val = (string)($_POST[$key] ?? '');
+                for ($i = 0; $i < 10 && ($d = html_entity_decode($val, ENT_QUOTES, 'UTF-8')) !== $val; $i++) $val = $d;
+                $val = trim(strip_tags($val));
+            } else {
+                $val = sanitize($_POST[$key] ?? '');
+            }
             $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)")
                ->execute([$key, $val]);
         }
