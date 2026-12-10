@@ -33,6 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
             $formError = 'Please fill in your name, email and message.';
         } elseif (!validateEmail($email)) {
             $formError = 'Please enter a valid email address.';
+        } elseif (isSalesPitch($name, $email, $message)) {
+            error_log('Homepage enquiry filtered as sales pitch from ' . $email);
+            $formSent = true;
         } else {
             try {
                 require_once __DIR__ . '/../includes/mailer.php';
@@ -341,6 +344,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
           <?php if ($formError): ?><div class="sp-form-error"><?= htmlspecialchars($formError) ?></div><?php endif; ?>
           <form method="POST" class="sp-form">
             <input type="hidden" name="contact_submit" value="1">
+            <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="hp_site" value="" tabindex="-1" autocomplete="off"></label></div>
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <div class="sp-field"><label>Full Name</label><input type="text" name="contact_name" placeholder="Your full name" required></div>
             <div class="sp-field"><label>Email</label><input type="email" name="contact_email" placeholder="your@email.com" required></div>

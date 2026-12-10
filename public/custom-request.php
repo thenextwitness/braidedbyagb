@@ -34,6 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please fill in your name, email and style description.';
         } elseif (!validateEmail($email)) {
             $error = 'Please enter a valid email address.';
+        } elseif (isSalesPitch($name, $email, $styleDesc)) {
+            error_log('Custom request filtered as sales pitch from ' . $email);
+            $sent = true;
         } else {
             // Handle image upload
             $inspirationUrl = null;
@@ -380,6 +383,7 @@ $pageTitle = 'Custom Style Request';
 
       <form method="POST" action="/custom-request" enctype="multipart/form-data" id="cr-form">
         <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
+        <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="hp_site" value="" tabindex="-1" autocomplete="off"></label></div>
 
         <!-- Contact info -->
         <p class="cr-section-label">Your Details</p>

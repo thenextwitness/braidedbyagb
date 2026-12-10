@@ -20,6 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please fill in all required fields.';
         } elseif (!validateEmail($email)) {
             $error = 'Please enter a valid email address.';
+        } elseif (isSalesPitch($name, $email, $subject, $message)) {
+            error_log('Contact form filtered as sales pitch from ' . $email);
+            $sent = true;
         } else {
             // Send via PHPMailer if configured
             try {
@@ -180,6 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
               <form method="POST" action="/contact" id="contact-form">
                 <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
+                <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="hp_site" value="" tabindex="-1" autocomplete="off"></label></div>
 
                 <div class="form-group">
                   <label class="form-label" for="name">Your Name *</label>

@@ -37,6 +37,43 @@ function verifyRecaptcha(string $token): bool {
     return true;
 }
 
+/**
+ * Sales-pitch / spam filter for the public enquiry forms (homepage, contact,
+ * custom request). reCAPTCHA stops robots but not people paid to send pitches,
+ * so messages selling SEO, ads, websites etc. are dropped quietly: the sender
+ * sees the normal "sent" message and the owner gets no email. Also catches the
+ * hidden "hp_site" field that only bots fill in. Phrases are kept specific so a
+ * real client's message is never caught.
+ */
+function isSalesPitch(string ...$fields): bool {
+    if (trim((string)($_POST['hp_site'] ?? '')) !== '') return true;
+    $text = strtolower(implode(' ', $fields));
+    $patterns = [
+        '/\bseo\b/',
+        '/search engine optimi[sz]/',
+        '/google ads\b/',
+        '/\b(ppc|backlinks?|guest posts?|lead generation|digital marketing)\b/',
+        '/social media (ads|marketing|management|manager)/',
+        '/(website|web site|web) (design|redesign|revamp|development|developer)/',
+        '/(design|build|redesign|revamp)\w* (fast, )?(modern |new )?(website|web site|your site)/',
+        '/revamp your (site|website)/',
+        '/online (visibility|presence|reputation)/',
+        '/(first|top) page (of|on) google/',
+        '/(google|search) (ranking|rankings)/',
+        '/ai search/',
+        '/marketing (agency|services|manager|team)/',
+        '/free (mock|mockup|audit|website audit|quote and price list)/',
+        '/increase (your )?(appointment )?(bookings|sales|traffic|leads|revenue)/',
+        '/\b(app|software) development\b/',
+        '/virtual assistant/',
+        '/\b(unsubscribe|opt[- ]out)\b/',
+    ];
+    foreach ($patterns as $p) {
+        if (preg_match($p, $text)) return true;
+    }
+    return false;
+}
+
 function generateToken(int $length = 64): string {
     return bin2hex(random_bytes($length / 2));
 }
