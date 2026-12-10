@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'save_settings') {
         $fields = [
             'site_name', 'site_email', 'whatsapp_number', 'site_address',
-            'deposit_percent', 'booking_buffer_hours', 'day_start_time', 'day_end_time', 'long_day_start', 'long_day_end', 'two_day_fee',
+            'deposit_percent', 'booking_buffer_hours', 'day_start_time', 'day_end_time', 'early_start_time', 'long_day_start', 'long_day_end', 'two_day_fee',
             'bank_account_name', 'bank_sort_code', 'bank_account_number',
             'bank_transfer_hold_hours', 'instagram_url', 'tiktok_url', 'facebook_url', 'meta_pixel_id',
             'smtp_host', 'smtp_user', 'smtp_port', 'smtp_from_name',
@@ -43,6 +43,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)")
                ->execute([$key, $val]);
+        }
+        // Weekdays that use the earlier first appointment (ISO 1 = Mon … 7 = Sun)
+        if (isset($_POST['early_start_days_sent'])) {
+            $ed = array_values(array_filter(array_map('intval', (array)($_POST['early_start_days'] ?? [])), fn($d) => $d >= 1 && $d <= 7));
+            $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)")
+               ->execute(['early_start_days', implode(',', $ed)]);
         }
         // Handle checkboxes separately
         $checkboxes = [
@@ -273,6 +279,27 @@ $isError = str_starts_with($msg, 'ERROR:');
             <label class="admin-label">Appointments must finish by</label>
             <input class="admin-input" type="time" name="day_end_time" step="1800" value="<?= htmlspecialchars($bh['end']) ?>" required>
           </div>
+        </div>
+        <?php $esDays = earlyStartDays(); $esTime = $g('early_start_time', EARLY_START_DEFAULT); ?>
+        <div style="background:#faf7fb;border:1px solid var(--admin-border);border-radius:10px;padding:12px 14px;margin:0 0 14px">
+          <strong style="font-size:0.85rem">Earlier start on some days</strong>
+          <div class="admin-form-row" style="margin-top:8px;align-items:flex-end">
+            <div class="admin-form-group">
+              <label class="admin-label">First appointment on these days</label>
+              <input class="admin-input" type="time" name="early_start_time" step="1800" value="<?= htmlspecialchars($esTime) ?>">
+            </div>
+            <div class="admin-form-group">
+              <input type="hidden" name="early_start_days_sent" value="1">
+              <div style="display:flex;flex-wrap:wrap;gap:6px 12px">
+                <?php foreach ([1=>'Mon',2=>'Tue',3=>'Wed',4=>'Thu',5=>'Fri',6=>'Sat',7=>'Sun'] as $dn => $dl): ?>
+                <label style="display:flex;align-items:center;gap:4px;font-size:0.85rem;cursor:pointer">
+                  <input type="checkbox" name="early_start_days[]" value="<?= $dn ?>" <?= in_array($dn, $esDays, true) ? 'checked' : '' ?> style="accent-color:var(--admin-primary)"> <?= $dl ?>
+                </label>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          </div>
+          <small style="color:var(--admin-muted)">Ticked days open at this earlier time; the other days use the first appointment time above.</small>
         </div>
         <small style="color:var(--admin-muted);display:block;margin:-6px 0 12px">Used everywhere: the website's booking times, New Booking, calendar blocks and the app.</small>
         <?php $lw = longDayWindow(); ?>

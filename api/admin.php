@@ -270,8 +270,8 @@ switch ($endpoint) {
             $thisBk->execute([$newDurMins, $id]);
             $thisDur = (int)($thisBk->fetchColumn() ?: 60);
 
-            if (!withinBusinessHours($newTime, $thisDur)) {
-                http_response_code(409); echo json_encode(['error' => outsideHoursMessage()]); exit;
+            if (!withinBusinessHours($newTime, $thisDur, $newDate)) {
+                http_response_code(409); echo json_encode(['error' => outsideHoursMessage($newDate)]); exit;
             }
             // Two-day appointment: day 2 moves with it (next day, same start) and must be free too.
             $hasDay2 = $db->prepare("SELECT day2_date FROM bookings WHERE id=?");
@@ -555,8 +555,8 @@ switch ($endpoint) {
             $hoursDur = $db->prepare("SELECT COALESCE(NULLIF(sv.duration_mins,0), NULLIF(s.duration_mins,0), 60)
                                       FROM services s LEFT JOIN service_variants sv ON sv.id = ? WHERE s.id = ?");
             $hoursDur->execute([$variantId ?: null, $serviceId]);
-            if (!withinBusinessHours($bookedTime, (int)($hoursDur->fetchColumn() ?: 60))) {
-                http_response_code(409); echo json_encode(['error' => outsideHoursMessage()]); exit;
+            if (!withinBusinessHours($bookedTime, (int)($hoursDur->fetchColumn() ?: 60), $bookedDate)) {
+                http_response_code(409); echo json_encode(['error' => outsideHoursMessage($bookedDate)]); exit;
             }
 
             // Prepend custom style name to admin notes so it surfaces in all booking views

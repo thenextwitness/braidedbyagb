@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $durStmt->execute([$bookingId]);
             $thisDur = (int)($durStmt->fetchColumn() ?: 60);
-            if (!withinBusinessHours($newTime, $thisDur)) {
+            if (!withinBusinessHours($newTime, $thisDur, $newDate) || (!empty($bk['day2_date']) && !withinBusinessHours($newTime, $thisDur, date('Y-m-d', strtotime($newDate . ' +1 day'))))) {
                 header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Not rescheduled: ' . outsideHoursMessage()));
                 exit;
             }
@@ -165,8 +165,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $startTime = (string)$bk['booked_time'];
-        if (!withinBusinessHours($startTime, $mins)) {
-            header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Length not changed: ' . outsideHoursMessage()));
+        if (!withinBusinessHours($startTime, $mins, (string)$bk['booked_date']) || (!empty($bk['day2_date']) && !withinBusinessHours($startTime, $mins, (string)$bk['day2_date']))) {
+            header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Length not changed: ' . outsideHoursMessage((string)$bk['booked_date'])));
             exit;
         }
         foreach (array_filter([$bk['booked_date'], $bk['day2_date'] ?? null]) as $chkDate) {

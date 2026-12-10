@@ -262,19 +262,53 @@ function isStylistFree(string $date, string $time, int $durMins, int $stylistId,
  */
 const DAY_START_DEFAULT = '09:30';
 const DAY_END_DEFAULT   = '21:00';   // appointments must finish by 9pm (owner, 9 Dec 2026)
-function businessHours(): array {
+function businessHours(?string $date = null): array {
     $norm = function (string $v, string $def): string {
         return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v) ? $v : $def;
     };
     $start = $norm(trim((string) getSetting('day_start_time', DAY_START_DEFAULT)), DAY_START_DEFAULT);
     $end   = $norm(trim((string) getSetting('day_end_time',   DAY_END_DEFAULT)),   DAY_END_DEFAULT);
     if (strcmp($end, $start) <= 0) { $start = DAY_START_DEFAULT; $end = DAY_END_DEFAULT; }
+    // Earlier start on chosen weekdays (owner, 10 Dec 2026: 8am every day except
+    // Monday and Tuesday). Only applies when the date is known; never later
+    // than the normal start.
+    if ($date !== null && ($early = earlyStartFor($date)) !== null && strcmp($early, $start) < 0) {
+        $start = $early;
+    }
     return ['start' => $start, 'end' => $end];
 }
 
+/** Settings `early_start_days`: ISO weekdays (1 = Mon … 7 = Sun) that open early. Default Wed–Sun. */
+const EARLY_START_DEFAULT      = '08:00';
+const EARLY_START_DAYS_DEFAULT = '3,4,5,6,7';
+function earlyStartDays(): array {
+    $raw  = (string) getSetting('early_start_days', EARLY_START_DAYS_DEFAULT);
+    $days = array_values(array_unique(array_filter(array_map('intval', explode(',', $raw)), fn($d) => $d >= 1 && $d <= 7)));
+    sort($days);
+    return $days;
+}
+
+/** The early first-appointment time for $date ('Y-m-d'), or null when that weekday uses the normal start. */
+function earlyStartFor(string $date): ?string {
+    $ts = strtotime($date);
+    if ($ts === false || !in_array((int) date('N', $ts), earlyStartDays(), true)) return null;
+    $t = trim((string) getSetting('early_start_time', EARLY_START_DEFAULT));
+    return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $t) ? $t : null;
+}
+
+/** The earliest opening across the week (for time pickers before a date is chosen). */
+function earliestOpening(): string {
+    $h = businessHours();
+    if (earlyStartDays()) {
+        $t = trim((string) getSetting('early_start_time', EARLY_START_DEFAULT));
+        if (preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $t) && strcmp($t, $h['start']) < 0) return $t;
+    }
+    return $h['start'];
+}
+
 /** Does an appointment at $time ('HH:MM[:SS]') lasting $durMins fit inside opening hours? */
-function withinBusinessHours(string $time, int $durMins): bool {
-    $h = isLongDuration($durMins) ? longDayWindow() : businessHours();
+function withinBusinessHours(string $time, int $durMins, ?string $date = null): bool {
+    $h = isLongDuration($durMins) ? longDayWindow() : businessHours($date);
     $t = strtotime('2000-01-01 ' . $time);
     if ($t === false) return false;
     return $t >= strtotime('2000-01-01 ' . $h['start'])
@@ -320,8 +354,8 @@ function twoDayFee(): float {
 }
 
 /** The reason a time is refused for being outside opening hours (shown in admin + app). */
-function outsideHoursMessage(): string {
-    $h = businessHours();
+function outsideHoursMessage(?string $date = null): string {
+    $h = businessHours($date);
     return 'That appointment would start before opening (' . date('g:i A', strtotime($h['start'])) . ') or finish after closing ('
          . date('g:i A', strtotime($h['end'])) . '). Pick an earlier time, or change the hours in Settings.';
 }
@@ -329,6 +363,7 @@ function outsideHoursMessage(): string {
 /** Start times ('HH:MM') from opening to the last start that still fits a step before closing. */
 function dayTimeGrid(int $stepMins = 30, bool $includeLongDay = false): array {
     $h = $includeLongDay ? longDayWindow() : businessHours();
+    if (!$includeLongDay) $h['start'] = earliestOpening();   // date not known yet: offer the earliest; saving checks the day
     $out = [];
     for ($t = strtotime('2000-01-01 ' . $h['start']); $t < strtotime('2000-01-01 ' . $h['end']); $t += $stepMins * 60) {
         $out[] = date('H:i', $t);
@@ -347,7 +382,7 @@ function dayTimeGrid(int $stepMins = 30, bool $includeLongDay = false): array {
 function availableSlotsForDay(string $date, int $newDurMins, array $opts = []): array {
     if ($newDurMins < 1) $newDurMins = 60;
     $isLong   = isLongDuration($newDurMins);
-    $hours    = $isLong ? longDayWindow() : businessHours();
+    $hours    = $isLong ? longDayWindow() : businessHours($date);
     $dayStart = strtotime($date . ' ' . ($opts['day_start'] ?? $hours['start']) . ':00');
     $dayEnd   = strtotime($date . ' ' . ($opts['day_end']   ?? $hours['end'])   . ':00');
     $step     = (int) ($opts['step_mins'] ?? 30) * 60;

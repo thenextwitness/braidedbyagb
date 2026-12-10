@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $durMins = (int)($durStmt->fetchColumn() ?: 60);
         if ($isCustom) $durMins = $customDurMins;
 
-        if (!withinBusinessHours($bookedTime, $durMins)) {
+        if (!withinBusinessHours($bookedTime, $durMins, $bookedDate)) {
             $errors[] = outsideHoursMessage();
         } elseif (!isSlotAvailable($bookedDate, $bookedTime, $durMins, null, true)) {
             $errors[] = 'That time clashes with an existing booking or a blocked period. Please pick another slot.';

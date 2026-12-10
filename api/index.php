@@ -338,7 +338,9 @@ switch ($endpoint) {
                 $date2   = $twoDay ? date('Y-m-d', strtotime($date . ' +1 day')) : null;
                 $daysToCheck = $twoDay ? [$date, $date2] : [$date];
 
-                if (!withinBusinessHours($time, $dayDur)) {
+                $outside = false;
+                foreach ($daysToCheck as $dHrs) if (!withinBusinessHours($time, $dayDur, $dHrs)) $outside = true;
+                if ($outside) {
                     $db->rollBack();
                     jsonResponse(['error' => "The {$time} slot on {$date} is outside opening hours. Please pick another time."], 409);
                 }
