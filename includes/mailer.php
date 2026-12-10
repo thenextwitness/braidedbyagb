@@ -69,6 +69,20 @@ function sendMail($to, string $subject, string $html, string $altText = '', arra
             'List-Unsubscribe' => '<' . SITE_URL . '/contact>, <mailto:' . MAIL_FROM . '?subject=unsubscribe>',
         ],
     ];
+    // Embed the logo inside the email (inline "cid:" image) instead of linking
+    // to it on the website. Phones with "Load Remote Images" off (iPhone Mail,
+    // the business inbox) block linked pictures and showed an empty white box;
+    // an embedded image always shows. Falls back to the link if the file is missing.
+    $logoUrl  = SITE_URL . '/assets/images/braidedbyagblogo.png';
+    $logoFile = __DIR__ . '/../assets/images/braidedbyagblogo.png';
+    if (strpos($payload['html'], $logoUrl) !== false && is_readable($logoFile)) {
+        $payload['html'] = str_replace('src="' . $logoUrl . '"', 'src="cid:agb-logo"', $payload['html']);
+        $attachments[] = [
+            'filename'   => 'braidedbyagb-logo.png',
+            'content'    => base64_encode((string)file_get_contents($logoFile)),
+            'content_id' => 'agb-logo',
+        ];
+    }
     if (!empty($attachments)) $payload['attachments'] = $attachments;
     // Hidden copy (Bcc) of client emails to the business inbox — owner request,
     // docs/mockups/2026-11-copy-business-inbox.png. Skipped for sign-in emails
