@@ -837,73 +837,190 @@ HTML;
 // ── 11. Admin Morning Daily Brief ────────────────────────
 // Sent at 7:30 AM — lists ALL confirmed bookings for today.
 // $bookings = array of booking rows (with c_name, c_phone, s_name columns)
-function emailAdminDailyBrief(array $bookings, string $date): bool {
+function emailAdminDailyBrief(PDO $db, string $date): bool {
+    // "Your day" — the owner's 7:30 morning email (approved mockup
+    // docs/mockups/2026-12-your-day-email.png). Five sections, each built from
+    // its own query inside its own try/catch: if one part fails, the rest of
+    // the email still goes out. Empty sections are left out.
     try {
-        $mail = createMailer();
-        $mail->addAddress(SITE_EMAIL, SITE_NAME . ' Admin');
-        $count     = count($bookings);
-        $dateLabel = date('l, j F Y', strtotime($date));
-        $mail->Subject = "☀️ Today's Schedule — {$count} appointment" . ($count !== 1 ? 's' : '') . " — {$dateLabel}";
+        $adminUrl  = ADMIN_URL;
+        $e         = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+        $money     = fn($n) => '£' . (floor((float)$n) == (float)$n ? number_format((float)$n, 0) : number_format((float)$n, 2));
+        $dayStart  = $date . ' 00:00:00';
+        $sinceTs   = date('Y-m-d H:i:s', strtotime($date . ' 07:30:00 -1 day'));
+        $h3 = fn($t) => "<div style='font-family:Montserrat,Arial,sans-serif;font-size:15px;font-weight:700;color:#ffffff;background:#800080;margin:22px 0 0;padding:9px 12px;border-radius:6px 6px 0 0'>{$t}</div>";
+        $boxOpen  = "<div style='border:1px solid #E8D8EE;border-top:none;border-radius:0 0 6px 6px;padding:2px 12px 6px'>";
+        $line = fn($l, $r, $rStyle = 'color:#4B0082') => "<table role='presentation' style='width:100%;border-collapse:collapse;border-bottom:1px solid #f0e6f4'><tr><td style='padding:9px 0;font-size:14px'>{$l}</td><td style='padding:9px 0;font-size:14px;text-align:right;font-weight:700;white-space:nowrap;{$rStyle}'>{$r}</td></tr></table>";
 
-        $adminUrl = ADMIN_URL;
+        // ── 1. Today's appointments ────────────────────────────
+        $bookings = [];
+        try {
+            $st = $db->prepare("
+                SELECT b.id, IF(b.day2_date <=> ?, b.day2_time, b.booked_time) AS booked_time,
+                       b.deposit_paid, b.payment_method, b.total_price, b.remaining_balance,
+                       c.name AS c_name, c.phone AS c_phone,
+                       CONCAT(s.name, IF(b.day2_date <=> ?, ' · day 2 of 2', IF(b.day2_date IS NOT NULL, ' · day 1 of 2', ''))) AS s_name,
+                       sv.variant_name
+                FROM bookings b
+                JOIN customers c ON c.id = b.customer_id
+                JOIN services  s ON s.id = b.service_id
+                LEFT JOIN service_variants sv ON sv.id = b.variant_id
+                WHERE (b.booked_date = ? OR b.day2_date = ?) AND b.status = 'confirmed'
+                ORDER BY booked_time ASC");
+            $st->execute([$date, $date, $date, $date]);
+            $bookings = $st->fetchAll();
+        } catch (Throwable $x) { error_log('Your day (appointments): ' . $x->getMessage()); }
 
-        if (empty($bookings)) {
-            $bodyHtml = '<p style="text-align:center;font-size:1.1em;padding:24px 0;color:#4B0082;">No appointments booked for today. Enjoy your day! 🌸</p>';
-        } else {
-            $rows = '';
-            foreach ($bookings as $b) {
-                $time    = formatTime($b['booked_time']);
-                $client  = htmlspecialchars($b['c_name']);
-                $service = htmlspecialchars($b['s_name']);
-                $phone   = htmlspecialchars($b['c_phone'] ?? '');
-                $rawPhone = preg_replace('/\D/', '', $phone);
-                if (strlen($rawPhone) === 11 && str_starts_with($rawPhone, '0')) {
-                    $rawPhone = '44' . substr($rawPhone, 1);
-                }
-                $waLink  = $rawPhone ? "https://wa.me/{$rawPhone}" : '#';
-                $detailLink = "{$adminUrl}/bookings/{$b['id']}";
-                $depositBadge = $b['deposit_paid']
-                    ? '<span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">PAID</span>'
-                    : '<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">UNPAID</span>';
-                $rows .= "
-                <tr style='border-bottom:1px solid #E8D8EE'>
-                  <td style='padding:10px 8px;font-weight:700;color:#4B0082;white-space:nowrap'>{$time}</td>
-                  <td style='padding:10px 8px'><strong>{$client}</strong><br><span style='color:#6B5575;font-size:13px'>{$service}</span></td>
-                  <td style='padding:10px 8px'>{$depositBadge}</td>
-                  <td style='padding:10px 8px;white-space:nowrap'>
-                    " . ($rawPhone ? "<a href='{$waLink}' style='background:#25D366;color:#fff;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:12px;font-weight:700'>💬 WhatsApp</a>" : '') . "
-                    <a href='{$detailLink}' style='background:#800080;color:#fff;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:12px;font-weight:700;margin-left:4px'>View</a>
-                  </td>
-                </tr>";
-            }
-            $bodyHtml = "
-            <table style='width:100%;border-collapse:collapse'>
-              <tr style='background:#f3e8ff'>
-                <th style='padding:8px;text-align:left;font-size:12px;color:#4B0082'>Time</th>
-                <th style='padding:8px;text-align:left;font-size:12px;color:#4B0082'>Client &amp; Service</th>
-                <th style='padding:8px;text-align:left;font-size:12px;color:#4B0082'>Deposit</th>
-                <th style='padding:8px;text-align:left;font-size:12px;color:#4B0082'>Actions</th>
-              </tr>
-              {$rows}
-            </table>";
+        $count = count($bookings);
+        $toCollect = 0.0;
+        $apptRows = '';
+        foreach ($bookings as $b) {
+            // Balance still to take on the day: the remaining balance once the
+            // deposit is in, otherwise the full price.
+            $bal = $b['deposit_paid'] ? (float)$b['remaining_balance'] : (float)$b['total_price'];
+            $toCollect += $bal;
+            $raw = preg_replace('/\D/', '', (string)($b['c_phone'] ?? ''));
+            if (strlen($raw) === 11 && str_starts_with($raw, '0')) $raw = '44' . substr($raw, 1);
+            $pill = $b['deposit_paid']
+                ? "<span style='background:#d1fae5;color:#065f46;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap'>DEPOSIT PAID</span>"
+                : ($b['payment_method'] === 'bank_transfer'
+                    ? "<span style='background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap'>BANK TRANSFER DUE</span>"
+                    : "<span style='background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap'>NO DEPOSIT YET</span>");
+            $svc = $e($b['s_name']) . ($b['variant_name'] ? ' · ' . $e($b['variant_name']) : '');
+            $balHtml = $bal > 0 ? "<div style='margin-top:3px;font-size:13px;color:#7A4500;font-weight:700'>Balance to collect: " . $money($bal) . "</div>" : "<div style='margin-top:3px;font-size:13px;color:#065f46;font-weight:700'>Fully paid</div>";
+            $wa = $raw ? "<a href='https://wa.me/{$raw}' style='background:#25D366;color:#fff;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:12px;font-weight:700'>💬 WhatsApp</a> " : '';
+            $apptRows .= "
+            <table role='presentation' style='width:100%;border-collapse:collapse;border-bottom:1px solid #f0e6f4'><tr>
+              <td style='padding:10px 8px 10px 0;width:68px;white-space:nowrap;vertical-align:top;font-weight:800;color:#4B0082;font-size:14px'>" . $e(formatTime($b['booked_time'])) . "</td>
+              <td style='padding:10px 0;vertical-align:top;font-size:14px'><strong>" . $e($b['c_name']) . "</strong><br><span style='color:#6B5575;font-size:13px'>{$svc}</span>{$balHtml}
+                <div style='margin-top:6px'>{$wa}<a href='{$adminUrl}/bookings/{$b['id']}' style='background:#800080;color:#fff;padding:4px 10px;border-radius:4px;text-decoration:none;font-size:12px;font-weight:700'>View</a></div></td>
+              <td style='padding:10px 0;vertical-align:top;text-align:right'>{$pill}</td>
+            </tr></table>";
         }
 
-        $content = <<<HTML
-<h2>☀️ Good morning! Here's your day — {$dateLabel}</h2>
-<p>You have <strong>{$count} appointment{$count_s}</strong> confirmed for today.</p>
-<div class="detail-box" style="padding:0;overflow:hidden">
-  {$bodyHtml}
-</div>
-<p style="text-align:center;margin-top:20px">
-  <a href="{$adminUrl}/bookings" class="cta-btn">Open Admin Panel</a>
-</p>
-HTML;
-        // Fix: PHP heredoc can't interpolate expressions — compute count_s separately
-        $content = str_replace('{$count_s}', $count !== 1 ? 's' : '', $content);
+        // ── 2. Needs you today ─────────────────────────────────
+        $todo = []; // [count, label, link, sub]
+        $q = function (string $sql, array $p = []) use ($db) {
+            try { $s = $db->prepare($sql); $s->execute($p); return $s; }
+            catch (Throwable $x) { error_log('Your day query: ' . $x->getMessage()); return null; }
+        };
+        if ($s = $q("SELECT name, style_desc, created_at FROM custom_requests WHERE status IN ('new','viewed') ORDER BY created_at ASC")) {
+            $reqs = $s->fetchAll();
+            if ($reqs) {
+                $o = $reqs[0];
+                $days = max(0, (int)floor((strtotime($date) - strtotime(substr($o['created_at'], 0, 10))) / 86400));
+                $ago = $days === 0 ? 'sent today' : ($days === 1 ? 'sent yesterday' : "sent {$days} days ago");
+                $desc = mb_strimwidth(trim((string)$o['style_desc']), 0, 40, '…');
+                $todo[] = [count($reqs), count($reqs) === 1 ? 'Custom request waiting for a quote' : 'Custom requests waiting for a quote',
+                           "{$adminUrl}/custom-requests", (count($reqs) > 1 ? 'Oldest: ' : '') . $e($o['name']) . ' · ' . $e($desc) . ' · ' . $ago];
+            }
+        }
+        if ($s = $q("SELECT COUNT(*) FROM reviews WHERE status = 'pending'")) {
+            $n = (int)$s->fetchColumn();
+            if ($n) $todo[] = [$n, $n === 1 ? 'Review waiting for approval' : 'Reviews waiting for approval', "{$adminUrl}/reviews", ''];
+        }
+        if ($s = $q("SELECT COUNT(*) FROM bookings WHERE payment_method = 'bank_transfer' AND deposit_paid = 0 AND status = 'pending'")) {
+            $n = (int)$s->fetchColumn();
+            if ($n) $todo[] = [$n, $n === 1 ? 'Bank transfer not yet received' : 'Bank transfers not yet received', "{$adminUrl}/bookings", ''];
+        }
+        if ($s = $q("SELECT COUNT(*) FROM orders WHERE status IN ('pending','processing') AND payment_status = 'paid'")) {
+            $n = (int)$s->fetchColumn();
+            if ($n) $todo[] = [$n, $n === 1 ? 'Shop order to post or get ready' : 'Shop orders to post or get ready', "{$adminUrl}/orders", ''];
+        }
+        $needsYou = array_sum(array_column($todo, 0));
+        $todoRows = '';
+        foreach ($todo as [$n, $label, $link, $sub]) {
+            $todoRows .= "<table role='presentation' style='width:100%;border-collapse:collapse;border-bottom:1px solid #f0e6f4'><tr>
+              <td style='padding:9px 0;font-size:14px'><span style='display:inline-block;background:#800080;color:#fff;font-weight:800;border-radius:12px;min-width:22px;text-align:center;padding:1px 6px;font-size:12px;margin-right:6px'>{$n}</span>{$label}"
+              . ($sub ? "<div style='color:#6B5575;font-size:12px;padding:3px 0 0 34px'>{$sub}</div>" : '') . "</td>
+              <td style='padding:9px 0;text-align:right;white-space:nowrap;vertical-align:top'><a href='{$link}' style='color:#800080;font-weight:700;font-size:13px;text-decoration:none'>Open ›</a></td></tr></table>";
+        }
 
-        $mail->Body = emailWrapper($content);
+        // ── 3. Since yesterday morning ─────────────────────────
+        $since = [];
+        if ($s = $q("SELECT COUNT(*) FROM bookings WHERE created_at >= ? AND created_at < ? AND status NOT IN ('rejected')", [$sinceTs, $date . ' 07:30:00'])) {
+            $since[] = ['New bookings', (string)(int)$s->fetchColumn()];
+        }
+        if ($s = $q("SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id IS NOT NULL AND type = 'deposit' AND status = 'succeeded'
+                     AND COALESCE(confirmed_at, created_at) >= ? AND COALESCE(confirmed_at, created_at) < ?", [$sinceTs, $date . ' 07:30:00'])) {
+            $since[] = ['Deposits paid', $money($s->fetchColumn())];
+        }
+        if ($s = $q("SELECT COUNT(*), COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND created_at < ? AND payment_status = 'paid'", [$sinceTs, $date . ' 07:30:00'])) {
+            [$n, $sum] = $s->fetch(PDO::FETCH_NUM);
+            $since[] = ['Shop orders', (int)$n ? (int)$n . ' · ' . $money($sum) : '0'];
+        }
+        if ($s = $q("SELECT COUNT(*) FROM bookings WHERE status IN ('cancelled','late_cancelled') AND updated_at >= ? AND updated_at < ?", [$sinceTs, $date . ' 07:30:00'])) {
+            $since[] = ['Cancellations', (string)(int)$s->fetchColumn()];
+        }
+        $sinceRows = '';
+        $anySince = false;
+        foreach ($since as [$l, $r]) { $sinceRows .= $line($l, $r); if (!in_array($r, ['0', '£0'], true)) $anySince = true; }
+        if (!$anySince) $sinceRows = ''; // nothing happened: leave the section out
+
+        // ── 4. Week ahead (today + 6 days) ─────────────────────
+        $week = [];
+        for ($i = 0; $i < 7; $i++) $week[date('Y-m-d', strtotime("$date +$i day"))] = 0;
+        $weekEnd = date('Y-m-d', strtotime("$date +6 day"));
+        if ($s = $q("SELECT d, COUNT(*) FROM (
+                        SELECT booked_date AS d FROM bookings WHERE status = 'confirmed' AND booked_date BETWEEN ? AND ?
+                        UNION ALL
+                        SELECT day2_date AS d FROM bookings WHERE status = 'confirmed' AND day2_date BETWEEN ? AND ?
+                     ) x GROUP BY d", [$date, $weekEnd, $date, $weekEnd])) {
+            foreach ($s->fetchAll(PDO::FETCH_NUM) as [$d, $n]) if (isset($week[$d])) $week[$d] = (int)$n;
+        }
+        $max = max(1, max($week));
+        $rowL = $rowB = $rowN = ''; $free = [];
+        foreach ($week as $d => $n) {
+            $lbl = date('D', strtotime($d));
+            if ($n === 0) $free[] = $lbl;
+            $h = $n ? max(6, (int)round(46 * $n / $max)) : 3;
+            $bg = $n ? '#800080' : '#eadcf0';
+            $rowL .= "<td style='text-align:center;font-size:11px;color:#6b5c78;font-weight:700;padding:0 2px 4px'>{$lbl}</td>";
+            $rowB .= "<td style='height:46px;vertical-align:bottom;padding:0 4px'><div style='height:{$h}px;line-height:{$h}px;font-size:1px;background:{$bg};border-radius:4px 4px 0 0'>&nbsp;</div></td>";
+            $rowN .= "<td style='text-align:center;font-size:14px;font-weight:800;color:#4B0082;padding-top:3px'>{$n}</td>";
+        }
+        $cells = "<tr>{$rowL}</tr><tr>{$rowB}</tr><tr>{$rowN}</tr>";
+        $freeLine = $free
+            ? "<div style='font-size:13px;color:#065f46;font-weight:700;padding:6px 0 8px'>Free days: " . implode(', ', $free) . ". A good time to post on Instagram.</div>"
+            : "<div style='font-size:13px;color:#065f46;font-weight:700;padding:6px 0 8px'>Every day this week has bookings. 🎉</div>";
+
+        // ── 5. Low stock ───────────────────────────────────────
+        $lowRows = '';
+        if ($s = $q("SELECT p.name, pv.colour, pv.size, pv.stock_qty FROM product_variants pv JOIN products p ON p.id = pv.product_id
+                     WHERE pv.stock_qty <= pv.low_stock_alert AND p.is_active = 1 ORDER BY pv.stock_qty ASC, p.name LIMIT 12")) {
+            foreach ($s->fetchAll() as $r) {
+                $v = trim(($r['colour'] ?? '') . ' ' . ($r['size'] ?? ''));
+                $lowRows .= $line($e($r['name']) . ($v !== '' ? ' · ' . $e($v) : ''), (int)$r['stock_qty'] <= 0 ? 'Sold out' : (int)$r['stock_qty'] . ' left', 'color:#b42318');
+            }
+        }
+
+        // ── Assemble ───────────────────────────────────────────
+        $dayName   = date('l', strtotime($date));
+        $dateLabel = date('l j F Y', strtotime($date));
+        $tile = fn($big, $small, $col = '#4B0082') => "<td style='width:33%;padding:0 3px'><div style='background:#F9EEF9;border-radius:8px;padding:10px 4px;text-align:center'><div style='font-size:22px;font-weight:800;color:{$col};font-family:Montserrat,Arial,sans-serif'>{$big}</div><div style='font-size:12px;color:#6b5c78'>{$small}</div></div></td>";
+
+        $html  = "<h2 style='margin-bottom:4px'>Good morning! Here's your {$dayName}</h2><p style='margin:0 0 14px;color:#4a3a55'>{$dateLabel}</p>";
+        $html .= "<table role='presentation' style='width:100%;border-collapse:collapse;margin-bottom:6px'><tr>"
+               . $tile($count, $count === 1 ? 'appointment today' : 'appointments today')
+               . $tile($money($toCollect), 'balance to collect', '#B8941F')
+               . $tile($needsYou, $needsYou === 1 ? 'thing needs you' : 'things need you') . "</tr></table>";
+
+        $html .= $h3("1 · Today's appointments") . $boxOpen
+               . ($apptRows ?: "<p style='text-align:center;padding:14px 0;margin:0;color:#4B0082'>No appointments booked for today. Enjoy your day! 🌸</p>") . "</div>";
+        if ($todoRows)  $html .= $h3('2 · Needs you today') . $boxOpen . $todoRows . "</div>";
+        if ($sinceRows) $html .= $h3('3 · Since yesterday morning') . $boxOpen . $sinceRows . "</div>";
+        $html .= $h3('4 · Week ahead') . $boxOpen . "<table role='presentation' style='width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed'>{$cells}</table>{$freeLine}</div>";
+        if ($lowRows)   $html .= $h3('5 · Low stock') . $boxOpen . $lowRows . "</div>";
+        $html .= "<p style='text-align:center;margin-top:22px'><a href='{$adminUrl}' class='cta-btn'>Open admin panel</a></p>";
+
+        $mail = createMailer();
+        $mail->addAddress(SITE_EMAIL, SITE_NAME . ' Admin');
+        $mail->Subject = "☀️ Your day: {$count} appointment" . ($count !== 1 ? 's' : '')
+                       . ($needsYou ? " · {$needsYou} thing" . ($needsYou !== 1 ? 's' : '') . ' need' . ($needsYou === 1 ? 's' : '') . ' you' : '')
+                       . ' · ' . date('D j M', strtotime($date));
+        $mail->Body = emailWrapper($html);
         return $mail->send();
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
         error_log('Email error (adminDailyBrief): ' . $e->getMessage());
         return false;
     }

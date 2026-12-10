@@ -352,23 +352,9 @@ try {
         if ($hour === 7 && $min >= 30) {
             $lastSent = getSetting('admin_morning_brief_last_sent', '');
             if ($lastSent !== $today) {
-                $stmt = $db->prepare("
-                    SELECT b.id, b.booking_ref, IF(b.day2_date <=> ?, b.day2_time, b.booked_time) AS booked_time, b.deposit_paid,
-                           b.remaining_balance, b.client_notes,
-                           c.name as c_name, c.phone as c_phone, c.email as c_email,
-                           CONCAT(s.name, IF(b.day2_date <=> ?, ' (day 2 of 2)', IF(b.day2_date IS NOT NULL, ' (day 1 of 2)', ''))) as s_name
-                    FROM bookings b
-                    JOIN customers c ON c.id = b.customer_id
-                    JOIN services  s ON s.id = b.service_id
-                    WHERE (b.booked_date = ? OR b.day2_date = ?) AND b.status = 'confirmed'
-                    ORDER BY booked_time ASC
-                ");
-                $stmt->execute([$today, $today, $today, $today]);
-                $todayBookings = $stmt->fetchAll();
-
-                if (emailAdminDailyBrief($todayBookings, $today)) {
+                if (emailAdminDailyBrief($db, $today)) {
                     setSetting('admin_morning_brief_last_sent', $today);
-                    cronLog('[admin-brief] Morning brief sent — ' . count($todayBookings) . ' appointment(s)');
+                    cronLog('[admin-brief] "Your day" morning email sent');
                 }
             }
         }

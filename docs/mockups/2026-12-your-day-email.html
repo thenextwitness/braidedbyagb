@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup: "Your day" morning email</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F9EEF9;font-family:Lato,Arial,sans-serif;color:#1A0014;width:420px}
+  .note{background:#FFF7DD;border:1px dashed #D4AF37;color:#6b5200;border-radius:10px;padding:8px 10px;font-size:12px;margin:10px}
+  .subj{background:#fff;margin:0 10px;border-radius:10px 10px 0 0;padding:10px 14px;font-size:12.5px;color:#555;border-bottom:1px solid #eee}
+  .subj b{color:#111;font-size:14px;display:block;margin-top:2px}
+  .wrapper{background:#fff;margin:0 10px 12px}
+  .header{background:linear-gradient(135deg,#4B0082,#800080);padding:20px 20px 16px;text-align:center}
+  .logo{display:inline-block;background:#fff;border-radius:12px;padding:8px 18px;font-family:Montserrat,sans-serif;font-weight:800;color:#800080;font-size:17px}
+  .header p{color:#D4AF37;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;margin:10px 0 0}
+  .body{padding:20px 18px 8px}
+  h2{font-family:Montserrat,sans-serif;color:#4B0082;font-size:19px;margin:0 0 4px}
+  .lead{font-size:14px;color:#4a3a55;margin:0 0 14px;line-height:1.5}
+  .glance{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+  .g{background:#F9EEF9;border-radius:8px;padding:9px 4px;text-align:center}
+  .g b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:20px;color:#4B0082}
+  .g.gold b{color:#B8941F}
+  .g small{font-size:11px;color:#6b5c78}
+  h3{font-family:Montserrat,sans-serif;font-size:13.5px;color:#fff;background:#800080;margin:18px 0 0;padding:7px 10px;border-radius:6px 6px 0 0;letter-spacing:.3px}
+  .box{border:1px solid #E8D8EE;border-top:none;border-radius:0 0 6px 6px;padding:2px 10px 6px;font-size:13.5px}
+  .row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f0e6f4;align-items:flex-start}
+  .row:last-child{border-bottom:none}
+  .t{font-weight:800;color:#4B0082;font-family:Montserrat,sans-serif;width:50px;flex:none;font-size:13px}
+  .who{flex:1;min-width:0}
+  .who b{display:block}
+  .who span{color:#6B5575;font-size:12.5px}
+  .pill{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap}
+  .paid{background:#d1fae5;color:#065f46}.unpaid{background:#fef3c7;color:#92400e}
+  .bal{display:block;margin-top:3px;font-size:12px;color:#7A4500;font-weight:700}
+  .btns{margin-top:5px}
+  .btns a{display:inline-block;font-size:11px;font-weight:700;color:#fff;padding:3px 8px;border-radius:4px;text-decoration:none;margin-right:4px}
+  .wa{background:#25D366}.vw{background:#800080}
+  .todo{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0e6f4;gap:8px}
+  .todo:last-child{border-bottom:none}
+  .todo .n{background:#800080;color:#fff;font-weight:800;border-radius:12px;min-width:22px;text-align:center;padding:1px 6px;font-size:12px;margin-right:6px}
+  .todo a{color:#800080;font-weight:700;font-size:12px;text-decoration:none;white-space:nowrap}
+  .sub{color:#6B5575;font-size:12px;display:block;margin-left:34px}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px 0 4px;text-align:center}
+  .d small{display:block;font-size:10.5px;color:#6b5c78;font-weight:700}
+  .bar{height:46px;display:flex;align-items:flex-end;justify-content:center}
+  .bar i{display:block;width:70%;background:linear-gradient(180deg,#9400D3,#800080);border-radius:4px 4px 0 0}
+  .bar i.zero{background:#eadcf0;height:3px!important}
+  .d b{display:block;font-family:Montserrat,sans-serif;font-size:13px;color:#4B0082}
+  .free{font-size:12px;color:#065f46;font-weight:700;padding:4px 0 6px}
+  .low{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0e6f4}
+  .low:last-child{border-bottom:none}
+  .low b.r{color:#b42318}
+  .cta{text-align:center;padding:18px 0 14px}
+  .cta a{display:inline-block;background:#800080;color:#fff;font-weight:700;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;padding:11px 24px;border-radius:6px;text-decoration:none}
+  .footer{background:#4B0082;padding:14px;text-align:center;color:#D4AF37;font-size:11.5px}
+</style></head><body>
+<div class="note">Mockup with <b>example names and numbers</b>. Arrives every morning at 7:30, replacing today's "☀️ Today's Schedule" email. Empty sections are left out.</div>
+<div class="subj">From: BraidedbyAGB Admin<b>☀️ Your day: 3 appointments · 4 things need you · Fri 11 Dec</b></div>
+<div class="wrapper">
+  <div class="header"><span class="logo">BraidedbyAGB</span><p>African Hair Braiding Specialist</p></div>
+  <div class="body">
+    <h2>Good morning! Here's your Friday</h2>
+    <p class="lead">Friday 11 December 2026</p>
+    <div class="glance">
+      <div class="g"><b>3</b><small>appointments today</small></div>
+      <div class="g gold"><b>£185</b><small>balance to collect</small></div>
+      <div class="g"><b>4</b><small>things need you</small></div>
+    </div>
+
+    <h3>1 · Today's appointments</h3>
+    <div class="box">
+      <div class="row"><div class="t">09:30</div><div class="who"><b>Adaeze O.</b><span>Knotless braids · medium, mid-back</span><span class="bal">Balance to collect: £95</span><div class="btns"><a class="wa">💬 WhatsApp</a><a class="vw">View</a></div></div><span class="pill paid">DEPOSIT PAID</span></div>
+      <div class="row"><div class="t">13:00</div><div class="who"><b>Fatima B.</b><span>Cornrows (kids)</span><span class="bal">Balance to collect: £30</span><div class="btns"><a class="wa">💬 WhatsApp</a><a class="vw">View</a></div></div><span class="pill paid">DEPOSIT PAID</span></div>
+      <div class="row"><div class="t">16:00</div><div class="who"><b>Sarah K.</b><span>Box braids · day 1 of 2</span><span class="bal">Balance to collect: £60</span><div class="btns"><a class="wa">💬 WhatsApp</a><a class="vw">View</a></div></div><span class="pill unpaid">BANK TRANSFER DUE</span></div>
+    </div>
+
+    <h3>2 · Needs you today</h3>
+    <div class="box">
+      <div class="todo"><span><span class="n">1</span>Custom request waiting for a quote</span><a>Open ›</a></div>
+      <span class="sub" style="margin-top:-4px;padding-bottom:6px">Blessing A. · bridal cornrow updo · sent 2 days ago</span>
+      <div class="todo"><span><span class="n">1</span>Review waiting for approval</span><a>Open ›</a></div>
+      <div class="todo"><span><span class="n">1</span>Bank transfer not yet received</span><a>Open ›</a></div>
+      <div class="todo"><span><span class="n">1</span>Shop order to post</span><a>Open ›</a></div>
+    </div>
+
+    <h3>3 · Since yesterday morning</h3>
+    <div class="box">
+      <div class="low"><span>New bookings</span><b>2</b></div>
+      <div class="low"><span>Deposits paid</span><b>£60</b></div>
+      <div class="low"><span>Shop orders</span><b>1 · £24</b></div>
+      <div class="low"><span>Cancellations</span><b>0</b></div>
+    </div>
+
+    <h3>4 · Week ahead</h3>
+    <div class="box">
+      <div class="week">
+        <div class="d"><small>Fri</small><div class="bar"><i style="height:75%"></i></div><b>3</b></div>
+        <div class="d"><small>Sat</small><div class="bar"><i style="height:100%"></i></div><b>4</b></div>
+        <div class="d"><small>Sun</small><div class="bar"><i class="zero"></i></div><b>0</b></div>
+        <div class="d"><small>Mon</small><div class="bar"><i style="height:25%"></i></div><b>1</b></div>
+        <div class="d"><small>Tue</small><div class="bar"><i class="zero"></i></div><b>0</b></div>
+        <div class="d"><small>Wed</small><div class="bar"><i style="height:50%"></i></div><b>2</b></div>
+        <div class="d"><small>Thu</small><div class="bar"><i style="height:25%"></i></div><b>1</b></div>
+      </div>
+      <div class="free">Free days: Sun, Tue. A good time to post on Instagram.</div>
+    </div>
+
+    <h3>5 · Low stock</h3>
+    <div class="box">
+      <div class="low"><span>Pre-stretched braiding hair · colour 1B</span><b class="r">2 left</b></div>
+      <div class="low"><span>Edge control · 100ml</span><b class="r">1 left</b></div>
+    </div>
+
+    <div class="cta"><a>Open admin panel</a></div>
+  </div>
+  <div class="footer">BraidedbyAGB · Farnborough, Hampshire, UK</div>
+</div>
+</body></html>
