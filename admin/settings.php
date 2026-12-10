@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'save_settings') {
         $fields = [
             'site_name', 'site_email', 'whatsapp_number', 'site_address',
-            'deposit_percent', 'booking_buffer_hours', 'day_start_time', 'day_end_time', 'early_start_time', 'long_day_start', 'long_day_end', 'two_day_fee',
+            'deposit_percent', 'booking_buffer_hours', 'gap_between_mins', 'day_start_time', 'day_end_time', 'early_start_time', 'long_day_start', 'long_day_end', 'two_day_fee',
             'bank_account_name', 'bank_sort_code', 'bank_account_number',
             'bank_transfer_hold_hours', 'instagram_url', 'tiktok_url', 'facebook_url', 'meta_pixel_id',
             'smtp_host', 'smtp_user', 'smtp_port', 'smtp_from_name',
@@ -267,6 +267,10 @@ $isError = str_starts_with($msg, 'ERROR:');
           <div class="admin-form-group">
             <label class="admin-label">Booking Buffer (hours notice required)</label>
             <input class="admin-input" type="number" name="booking_buffer_hours" value="<?= htmlspecialchars($g('booking_buffer_hours','2')) ?>" min="0" max="72">
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Break between appointments (minutes)</label>
+            <input class="admin-input" type="number" name="gap_between_mins" value="<?= htmlspecialchars((string)gapBetweenMins()) ?>" min="0" max="240" step="15">
           </div>
         </div>
         <?php $bh = businessHours(); ?>

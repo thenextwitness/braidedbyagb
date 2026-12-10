@@ -175,9 +175,18 @@ function loadBlockedSlots(string $date): array {
  * that falls inside the window — exact, not sampled.
  *
  * @param array $bookings rows of ['start'=>ts,'end'=>ts] (from loadDayBookings)
+ *
+ * Break between appointments (owner rule, 10 Dec 2026): every appointment is
+ * followed by gapBetweenMins() of rest, so each existing booking and the new
+ * window are both stretched by the gap before testing overlap. Two bookings
+ * therefore need at least that gap between one finishing and the next starting.
+ * The gap never pushes a booking past closing time (only overlap uses it).
  */
 function peakConcurrency(array $bookings, int $startTs, int $durMins): int {
-    $endTs = $startTs + $durMins * 60;
+    $gap   = gapBetweenMins() * 60;
+    $endTs = $startTs + $durMins * 60 + $gap;
+    foreach ($bookings as &$bk) { $bk['end'] += $gap; }
+    unset($bk);
 
     $instants = [$startTs];
     foreach ($bookings as $b) {
@@ -251,6 +260,12 @@ function isStylistFree(string $date, string $time, int $durMins, int $stylistId,
         if ($bs < $endTs && $startTs < $be) return false;   // overlaps
     }
     return true;
+}
+
+/** Minutes of rest required between one appointment finishing and the next starting (setting gap_between_mins, default 60). */
+function gapBetweenMins(): int {
+    $v = (int) getSetting('gap_between_mins', '60');
+    return max(0, min(240, $v));
 }
 
 /**
