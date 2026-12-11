@@ -71,6 +71,7 @@ $customers = $stmt->fetchAll();
 </div>
 <p style="color:var(--admin-muted);font-size:0.8rem;margin-bottom:14px">
   Clients whose last appointment was <?= $lapseDays ?>+ days ago with nothing booked since. Tick clients and press <strong>Message selected</strong> to email or WhatsApp them all at once.
+  <strong>Select all</strong> leaves out anyone contacted in the last 30 days (marked in the "Last messaged" column), so nobody gets two messages close together. You can still tick them by hand.
 </p>
 <?php if (empty($lapsed)): ?>
   <div class="table-empty"><div class="table-empty-icon">🎉</div><p>Everyone has been in recently.</p></div>
@@ -87,9 +88,13 @@ $customers = $stmt->fetchAll();
       $wa    = waClientLink($c['phone'], "Hi {$first}! It's been a little while 💕 I'd love to see you again. Here are my available times: " . rtrim(SITE_URL, '/') . '/booking');
       $sent  = !empty($c['winback_sent_at']) && $c['winback_sent_at'] >= $c['last_visit'];
       $recent = !empty($c['last_messaged']) && strtotime($c['last_messaged']) > strtotime('-14 days');
+      // Contacted in the last 30 days (batch message or automatic "we miss you"):
+      // left out of "Select all" so nobody gets two messages close together.
+      $wbRecent  = $sent && strtotime($c['winback_sent_at']) > strtotime('-30 days');
+      $contacted = $wbRecent || (!empty($c['last_messaged']) && strtotime($c['last_messaged']) > strtotime('-30 days'));
     ?>
     <tr>
-      <td><input type="checkbox" name="ids[]" value="<?= (int)$c['id'] ?>" class="selOne" data-email="<?= ((int)$c['email_optin'] && !empty($c['email'])) ? 1 : 0 ?>" style="accent-color:var(--admin-primary);width:16px;height:16px"></td>
+      <td><input type="checkbox" name="ids[]" value="<?= (int)$c['id'] ?>" class="selOne" data-recent="<?= $contacted ? 1 : 0 ?>" data-email="<?= ((int)$c['email_optin'] && !empty($c['email'])) ? 1 : 0 ?>" style="accent-color:var(--admin-primary);width:16px;height:16px"></td>
       <td><a href="/admin/customers/<?= (int)$c['id'] ?>" style="font-weight:700;color:var(--admin-text);text-decoration:none"><?= htmlspecialchars($c['name']) ?></a>
           <div class="td-muted" style="font-size:0.72rem"><?= htmlspecialchars((string)$c['phone']) ?></div></td>
       <td><?= formatDate($c['last_visit'], 'j M Y') ?><div class="td-muted" style="font-size:0.72rem"><?= $days ?> days ago</div></td>
@@ -103,6 +108,7 @@ $customers = $stmt->fetchAll();
       <td style="font-size:0.75rem">
         <?php if ($recent): ?><span class="status-badge status-pending">Messaged <?= date('j M', strtotime($c['last_messaged'])) ?></span>
         <?php elseif (!empty($c['last_messaged'])): ?><span class="td-muted">Batch, <?= date('j M Y', strtotime($c['last_messaged'])) ?></span>
+        <?php elseif ($wbRecent): ?><span class="status-badge status-pending">"We miss you" email <?= date('j M', strtotime($c['winback_sent_at'])) ?></span>
         <?php elseif ($sent): ?><span class="td-muted">"We miss you" auto-email, <?= date('j M', strtotime($c['winback_sent_at'])) ?></span>
         <?php else: ?><span class="td-muted">—</span><?php endif; ?>
       </td>
@@ -126,10 +132,12 @@ $customers = $stmt->fetchAll();
     document.getElementById('selBar').style.display = on.length ? 'flex' : 'none';
     document.getElementById('selCount').textContent = on.length + ' selected';
     document.getElementById('selInfo').textContent = em + ' can be emailed' + (on.length - em ? ' · ' + (on.length - em) + ' cannot be emailed offers (turned off or not asked; they can still be messaged on WhatsApp)' : '');
-    all.checked = on.length === boxes.length && boxes.length > 0;
+    const fresh = boxes.filter(b => b.dataset.recent !== '1');
+    all.checked = fresh.length > 0 && fresh.every(b => b.checked);
   }
   boxes.forEach(b => b.addEventListener('change', upd));
-  all.addEventListener('change', () => { boxes.forEach(b => b.checked = all.checked); upd(); });
+  // Select all skips anyone contacted in the last 30 days.
+  all.addEventListener('change', () => { boxes.forEach(b => b.checked = all.checked && b.dataset.recent !== '1'); upd(); });
 })();
 </script>
 <?php endif; ?>
