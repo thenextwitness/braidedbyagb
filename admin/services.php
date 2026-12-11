@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$error) {
                 $rebookRaw = trim((string)($_POST['rebook_weeks'] ?? ''));
                 $rebookWeeks = $rebookRaw === '' ? null : max(0, min(52, (int)$rebookRaw));
-                $db->prepare("UPDATE services SET name=?,description=?,duration_mins=?,price_from=?,category=?,prep_notes=?,image_url=?,is_new=?,is_active=?,rebook_weeks=? WHERE id=?")
+                $db->prepare("UPDATE services SET name=?,description=?,duration_mins=?,price_from=?,category=?,prep_notes=?,image_url=?,is_new=?,is_active=?,rebook_weeks=?,offers_extensions=? WHERE id=?")
                    ->execute([
                        sanitize($_POST['name']),
                        sanitize($_POST['description'] ?? ''),
@@ -96,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                        isset($_POST['is_new'])    ? 1 : 0,
                        isset($_POST['is_active']) ? 1 : 0,
                        $rebookWeeks,
+                       isset($_POST['offers_extensions']) ? 1 : 0,
                        $id,
                    ]);
                 $msg = 'Service updated.';

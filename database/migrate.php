@@ -2048,6 +2048,22 @@ step('bookings extension request columns',
         ADD INDEX idx_ext_token (ext_token)"),
     $report);
 
+// Owner 11 Dec 2026: only styles that use extensions ask the extensions question.
+step('services.offers_extensions column',
+    fn() => columnExists($db, $dbName, 'services', 'offers_extensions'),
+    fn() => $db->exec("ALTER TABLE services ADD COLUMN offers_extensions TINYINT(1) NOT NULL DEFAULT 1"),
+    $report);
+// One-time starting values (owner can change each style in Admin → Services):
+// locs, retwists, starter locs, men's braids, natural-hair twists, takedown,
+// wash / blow-dry / treatments don't use extensions.
+step('services: extensions off for styles that don\'t use them (one-time)',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key='ext_services_set_2026_12'")->fetchColumn() > 0,
+    function () use ($db) {
+        $db->exec("UPDATE services SET offers_extensions = 0 WHERE id IN (32,35,41,47,52,54,57,60,62,63,66,67,68)");
+        $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('ext_services_set_2026_12', '1')");
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

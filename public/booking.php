@@ -94,6 +94,12 @@ $svcFacts = function (array $svc, array $variants): array {
     return ['from' => $prices ? min($prices) : (float)$svc['price_from'], 'time' => $time];
 };
 
+// Which styles ask about extensions (Admin → Services). Separate query so the
+// page never breaks if the column isn't there yet.
+$extMap = [];
+try { foreach ($db->query("SELECT id, offers_extensions FROM services")->fetchAll() as $r) $extMap[(int)$r['id']] = (int)$r['offers_extensions']; }
+catch (Throwable $e) { $extMap = []; }
+
 // Build JS-friendly services object
 $servicesJs = [];
 $cardFacts  = [];
@@ -112,6 +118,7 @@ foreach ($services as $svc) {
         'description' => $svc['description'],
         'image'       => (string)($svc['image_url'] ?? ''),
         'category'    => (string)($svc['category'] ?? ''),
+        'ext'         => (int)($extMap[(int)$svc['id']] ?? 1),
         'from'        => $cardFacts[$svc['id']]['from'],
         'time'        => $cardFacts[$svc['id']]['time'],
         'reviews'     => $svcReviews[(int)$svc['id']] ?? [],
@@ -889,6 +896,11 @@ function freshDraft() {
 // ── Extensions request (step 4) ──────────────────────────
 function renderExtCard() {
   if (!draft.ext) draft.ext = { req: false, colours: [], notes: '' };
+  // Only styles that use extensions ask (Admin → Services → "Ask about extensions").
+  const svc = SERVICES[draft.serviceId];
+  const offered = !svc || Number(svc.ext) !== 0;
+  document.getElementById('ext-card').style.display = offered ? '' : 'none';
+  if (!offered) { draft.ext = { req: false, colours: [], notes: '' }; return; }
   document.getElementById('ext-no').classList.toggle('on', !draft.ext.req);
   document.getElementById('ext-yes').classList.toggle('on', !!draft.ext.req);
   document.getElementById('ext-details').style.display = draft.ext.req ? '' : 'none';

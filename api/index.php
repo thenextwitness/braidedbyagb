@@ -318,6 +318,11 @@ switch ($endpoint) {
             ");
 
             $accepted = []; $createdRefs = []; $createdIds = []; $wholeDay = [];
+            // Styles that don't use extensions never take an extensions request.
+            $extOffered = function (int $sid) use ($db): bool {
+                try { $q = $db->prepare("SELECT offers_extensions FROM services WHERE id = ?"); $q->execute([$sid]); $v = $q->fetchColumn(); return $v === false || (int)$v === 1; }
+                catch (Throwable $e) { return true; }
+            };
             foreach ($items as $idx => $it) {
                 $serviceId = (int)$it['service_id'];
                 $variantId = !empty($it['variant_id']) ? (int)$it['variant_id'] : null;
@@ -369,6 +374,7 @@ switch ($endpoint) {
                     }
                 }
 
+                if (!empty($it['ext_requested']) && !$extOffered($serviceId)) $it['ext_requested'] = 0;
                 $guest = trim((string)($it['guest_name'] ?? ''));
                 if ($guest === '' || strcasecmp($guest, 'myself') === 0) $guest = null;
                 else $guest = sanitize($guest);

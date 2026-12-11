@@ -155,6 +155,10 @@ $addons   = $addonsByService[$svc['id']] ?? [];
             <input type="checkbox" name="is_new" <?= $svc['is_new'] ? 'checked' : '' ?> style="accent-color:var(--admin-primary)">
             Show "New" badge
           </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.8rem">
+            <input type="checkbox" name="offers_extensions" <?= (int)($svc['offers_extensions'] ?? 1) ? 'checked' : '' ?> style="accent-color:var(--admin-primary)">
+            Ask about extensions when booking
+          </label>
         </div>
 
         <div style="display:flex;gap:8px">
