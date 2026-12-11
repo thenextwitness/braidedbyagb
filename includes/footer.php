@@ -6,21 +6,6 @@
 ?>
 <footer class="site-footer">
 
-  <!-- Top footer bar -->
-  <div class="footer-cta-bar">
-    <div class="container">
-      <div class="footer-cta-inner">
-        <div class="footer-cta-text">
-          <span class="font-accent">"Get the Look You Deserve!"</span>
-        </div>
-        <div class="footer-cta-action">
-          <a href="tel:<?= waNumberLocal() ?>" class="footer-phone"><?= waNumberDisplay() ?></a>
-          <a href="/booking" class="btn btn-gold">Book Your Appointment!</a>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Main footer -->
   <div class="footer-main">
     <div class="container">
