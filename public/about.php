@@ -82,26 +82,25 @@ require_once __DIR__ . '/../includes/helpers.php';
   <!-- Brand Values -->
   <section class="section" style="background:var(--color-bg-light)">
     <div class="container">
-      <div class="section-header text-center" data-animate="fadeUp">
-        <p class="section-label" style="justify-content:center"><span>What We Stand For</span></p>
-        <h2 class="section-title">Our Values</h2>
-      </div>
-      <div class="about-values-grid" style="margin-top:var(--space-10)" data-animate="stagger">
-        <?php
-        $values = [
-          ['icon'=>'✦', 'title'=>'Authentic', 'desc'=>'Deep cultural understanding and respect for African hair braiding traditions. Every style is crafted with knowledge, not just technique.'],
-          ['icon'=>'💜', 'title'=>'Specialist', 'desc'=>'We don\'t do everything — we do one thing exceptionally well. African hair braiding is our sole focus and our highest skill.'],
-          ['icon'=>'✨', 'title'=>'Premium', 'desc'=>'From the products we use to the care we take, every detail is chosen with your hair\'s health and beauty as the priority.'],
-          ['icon'=>'🤝', 'title'=>'Welcoming', 'desc'=>'A warm, safe and inclusive space where every client is treated with kindness, patience and professionalism.'],
-        ];
-        foreach ($values as $i => $v):
-        ?>
-        <div class="about-value-card" data-delay="<?= $i*100 ?>">
-          <div class="about-value-icon"><?= $v['icon'] ?></div>
-          <h3 class="about-value-title"><?= $v['title'] ?></h3>
-          <p class="about-value-desc"><?= $v['desc'] ?></p>
-        </div>
-        <?php endforeach; ?>
+      <style>
+        .values-box{max-width:720px;margin:0 auto;background:linear-gradient(145deg,#3D0028 0%,#5E0A45 55%,#7A0050 100%);border-radius:var(--border-radius-xl);padding:var(--space-10) var(--space-8);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(122,0,80,.18)}
+        .values-box .vb-label{font-family:var(--font-primary);font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.8);margin:0 0 var(--space-2)}
+        .values-box .vb-title{font-family:var(--font-accent);font-style:italic;font-weight:600;font-size:2.2rem;line-height:1.1;color:var(--color-gold);margin:0 0 var(--space-6)}
+        .values-box .vb-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5) var(--space-6)}
+        .values-box .vb-list li{margin:0}
+        .values-box .vb-name{display:block;font-family:var(--font-accent);font-style:italic;font-weight:600;font-size:1.45rem;line-height:1.2;color:var(--color-gold)}
+        .values-box .vb-text{display:block;font-size:var(--text-sm);line-height:1.5;color:rgba(255,255,255,.82);margin-top:2px}
+        @media (max-width:600px){.values-box{padding:var(--space-8) var(--space-5)}.values-box .vb-list{gap:var(--space-5) var(--space-4)}}
+      </style>
+      <div class="values-box" data-animate="fadeUp">
+        <p class="vb-label">What we stand for</p>
+        <h2 class="vb-title">"Our Values"</h2>
+        <ul class="vb-list">
+          <li><span class="vb-name">Authentic</span><span class="vb-text">Rooted in African braiding tradition.</span></li>
+          <li><span class="vb-name">Specialist</span><span class="vb-text">Braiding is all we do, and we do it well.</span></li>
+          <li><span class="vb-name">Premium</span><span class="vb-text">Quality products, healthy hair first.</span></li>
+          <li><span class="vb-name">Welcoming</span><span class="vb-text">A warm, safe space for every client.</span></li>
+        </ul>
       </div>
     </div>
   </section>
