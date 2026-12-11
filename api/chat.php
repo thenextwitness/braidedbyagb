@@ -187,13 +187,13 @@ if (has('^(hi|hello|hey|hiya|good (morning|afternoon|evening)|howdy|sup|yo)\b', 
 
 // DEPOSIT
 } elseif (has('\b(deposit|upfront|secure|down.?payment)\b', $q)) {
-    $reply = "A {$deposit}% non-refundable deposit is required to secure your booking.\n\nPaid by card (Stripe) or bank transfer when you book online. The remaining balance is paid on the day in cash or bank transfer.\n\nIf you need to rearrange, please give at least {$cancel} hours notice.";
+    $reply = "A {$deposit}% non-refundable deposit is required to secure your booking.\n\nPaid online when you book (card, Apple Pay, PayPal, Klarna, Clearpay or bank transfer). The remaining balance is paid on the day in cash or bank transfer only.\n\nIf you need to rearrange, please give at least {$cancel} hours notice.";
     $qr = ['Cancellation policy?', 'How do I book?', 'Payment methods?'];
 
 // PAYMENT
 } elseif (has('\b(pay|payment|card|cash|bank.?transfer|stripe|paypal)\b', $q)) {
     $bank = ($bankSort && $bankAcc) ? "\n\nBank details:\n- {$bankName}\n- Sort code: {$bankSort}\n- Account: {$bankAcc}" : '';
-    $reply = "We accept:\n\nDeposit at booking:\n- Card via Stripe\n- Bank transfer (must arrive within {$bankHrs} hours){$bank}\n\nBalance on the day:\n- Cash\n- Bank transfer\n\nNo PayPal or Clearpay, sorry!";
+    $reply = "We accept:\n\nDeposit at booking (online):\n- Card or Apple Pay\n- PayPal, Klarna or Clearpay (these spread the full price)\n- Bank transfer (must arrive within {$bankHrs} hours){$bank}\n\nBalance on the day: cash or bank transfer only.";
     $qr = ["What's the deposit?", 'How do I book?'];
 
 // CANCELLATION
