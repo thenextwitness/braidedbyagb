@@ -592,3 +592,15 @@
 .pm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .pm-chip { border-radius: 6px; padding: 3px 8px; font: 700 11px Arial, Helvetica, sans-serif; color: #0A0A0A; }
 .pm-chip.kl { background: #FFB3C7; } .pm-chip.cp { background: #B2FCE4; } .pm-chip.pp { background: #FFC439; color: #003087; }
+
+/* Keep every booking step inside the phone screen (owner, 11 Dec 2026: clients could
+   not see Fri/Sat on the calendar). A grid column of plain 1fr grows to fit its widest
+   unwrappable child (the long Continue button), pushing the calendar off-screen. */
+.booking-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+.booking-main { min-width: 0; }
+.booking-step .btn { white-space: normal; min-width: 0; }
+@media (max-width: 1024px) { .booking-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .booking-step .btn-lg { padding: 14px 16px; font-size: 0.78rem; letter-spacing: 0.06em; line-height: 1.3; }
+  .booking-step .btn-outline-primary { flex: 0 0 auto; padding: 14px 16px; }
+}
