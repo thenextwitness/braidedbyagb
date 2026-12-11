@@ -5,7 +5,8 @@
 // ============================================================
 $currentPage = basename($_SERVER['PHP_SELF'], '.php');
 ?>
-<style>/* deep plum header (owner, 12 Dec 2026) */.site-header,.site-header.scrolled{background:#3D0028}
+<style>/* deep plum header (owner, 12 Dec 2026) */.site-header,.site-header.scrolled{background:#7A0050}
+/* light lilac page tops, like the homepage (owner approved 12 Dec 2026, docs/mockups/2026-12-light-tops.png) */.page-hero-bg{background:linear-gradient(160deg,#FBEFF8 0%,#F0D6F5 100%)}.page-hero-bg::before{display:none}.page-hero-title{color:#7A0050}.page-hero-subtitle{color:#5a3a52;font-weight:400}.page-hero .section-label{color:#9A6B00!important}.page-hero .section-label::before,.page-hero .section-label::after{background:#9A6B00}
 /* stop the page being wider than the phone (pushed the menu button off-screen) */html,body{overflow-x:clip;max-width:100%}</style>
 <header class="site-header" id="site-header">
   <div class="header-inner">
