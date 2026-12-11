@@ -592,7 +592,7 @@ $isError = str_starts_with($msg, 'ERROR:');
           ];
           $colorDefaults = [
             'brand_color_primary'      => '#CC1A8A',
-            'brand_color_primary_dark' => '#A8146E',
+            'brand_color_primary_dark' => '#7A0050',
             'brand_color_deep_purple'  => '#7A0050',
             'brand_color_gold'         => '#F0C030',
             'brand_color_bg'           => '#F0D6F5',

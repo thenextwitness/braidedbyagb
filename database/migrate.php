@@ -2120,6 +2120,13 @@ step('erase shop: products, orders, product reviews (one-time)',
     },
     $report);
 
+// Owner (12 Dec 2026): remove #A8146E from the site; use #7A0050 instead.
+// Only touches the saved brand colour setting, never customer data.
+step('brand colour: primary dark #A8146E -> #7A0050',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key LIKE 'brand_color_%' AND UPPER(setting_value) = '#A8146E'")->fetchColumn() === 0,
+    fn() => $db->exec("UPDATE settings SET setting_value = '#7A0050' WHERE setting_key LIKE 'brand_color_%' AND UPPER(setting_value) = '#A8146E'"),
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================
