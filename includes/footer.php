@@ -71,7 +71,6 @@
           <h4 class="footer-col-title">Quick Links</h4>
           <ul class="footer-links">
             <li><a href="/booking">Book an Appointment</a></li>
-            <?php if (shopEnabled()): ?><li><a href="/shop">Shop Extensions</a></li><?php endif; ?>
             <li><a href="/app">My Account</a></li>
             <li><a href="/about">About Us</a></li>
             <li><a href="/contact">Contact</a></li>

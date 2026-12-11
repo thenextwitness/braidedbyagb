@@ -34,12 +34,10 @@ $params = $search ? ["%$search%", "%$search%", "%$search%"] : [];
 $stmt = $db->prepare("
     SELECT c.*,
            COUNT(DISTINCT b.id) as total_bookings,
-           COUNT(DISTINCT o.id) as total_orders,
-           COALESCE(SUM(b.total_price),0) + COALESCE(SUM(o.total),0) as lifetime_value,
+           COALESCE(SUM(b.total_price),0) as lifetime_value,
            MAX(b.booked_date) as last_booking
     FROM customers c
     LEFT JOIN bookings b ON b.customer_id = c.id AND b.status NOT IN ('cancelled','late_cancelled','no_show')
-    LEFT JOIN orders   o ON o.customer_id = c.id AND o.status != 'cancelled'
     $where
     GROUP BY c.id
     ORDER BY c.created_at DESC
@@ -161,7 +159,6 @@ $customers = $stmt->fetchAll();
         <th>Customer</th>
         <th>Phone</th>
         <th>Bookings</th>
-        <th>Orders</th>
         <th>Lifetime Value</th>
         <th>Last Booking</th>
         <th>Joined</th>
@@ -191,7 +188,6 @@ $customers = $stmt->fetchAll();
       </td>
       <td><?= htmlspecialchars($c['phone'] ?? '—') ?></td>
       <td><span class="admin-badge"><?= (int)$c['total_bookings'] ?></span></td>
-      <td><span class="admin-badge"><?= (int)$c['total_orders'] ?></span></td>
       <td style="font-weight:700;color:var(--admin-primary)">
         £<?= number_format((float)$c['lifetime_value'], 2) ?>
       </td>

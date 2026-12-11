@@ -400,7 +400,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
 <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 
 <script src="/assets/js/main.js"></script>
-<script src="/assets/js/cart.js"></script>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <script>
 const ham=document.getElementById('spHamburger'),menu=document.getElementById('spMobileMenu');

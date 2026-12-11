@@ -565,7 +565,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
         </div>
 
 
-        <!-- STEP 4: Pipeline — Product Recommendation -->
+        <!-- STEP 4: Extras (extensions request) -->
         <div class="booking-step" id="step-4">
           <div class="booking-step-header">
             <span class="step-number">4</span>
@@ -591,17 +591,6 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
               <textarea class="form-control" id="ext-notes" rows="2" maxlength="500" placeholder="e.g. bum length, 1B with 27 peekaboo" oninput="draft.ext.notes = this.value"></textarea>
               <div class="ext-note">💳 I'll confirm the extension cost after you book. It must be <strong>paid in full before your appointment</strong>. You'll get a payment link by email.</div>
             </div>
-          </div>
-
-          <div id="pipeline-loading" style="text-align:center;padding:var(--space-10)">
-            <div class="spinner"></div>
-            <p style="color:var(--color-text-muted);margin-top:var(--space-4)">Finding the perfect products for your style...</p>
-          </div>
-
-          <div id="pipeline-recommendations" style="display:none"></div>
-
-          <div id="pipeline-none" style="display:none;text-align:center;padding:var(--space-8)">
-            <p style="color:var(--color-text-muted)">No product recommendations for this service.</p>
           </div>
 
           <div style="display:flex;gap:var(--space-4);margin-top:var(--space-6)">
@@ -855,7 +844,6 @@ const DEPOSIT_PCT = <?= $depositPct ?>;
 // Long styles (owner-approved 23 Nov 2026): longer than the normal day = one long day or two days in a row.
 const NORMAL_DAY_MINS = <?= (int) normalDayMins() ?>;
 const TWO_DAY_FEE     = <?= json_encode(twoDayFee()) ?>;
-const SHOP_ON         = <?= shopEnabled() ? 'true' : 'false' ?>;   // product suggestions only while the shop is on
 // Bank holidays (England & Wales) for this year and the next two, and the fee added on them.
 const BANK_HOLIDAYS    = <?= json_encode((function () { $y = (int)date('Y'); return ukBankHolidays($y) + ukBankHolidays($y + 1) + ukBankHolidays($y + 2); })()) ?>;
 const BANK_HOLIDAY_FEE = <?= json_encode(bankHolidayFee()) ?>;
@@ -889,7 +877,6 @@ function freshDraft() {
     isLong: false, twoDay: false, twoDayFee: 0, day2Date: '',
     addons: [], date: '', time: '', guestName: '', notes: '',
     mediaConsent: 'none',
-    pipelineProducts: [],
     ext: { req: false, colours: [], notes: '' },
   };
 }
@@ -940,11 +927,7 @@ function goToStep(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (n === 2) initCalendar();
   if (n === 3) showStep3PayerState();
-  if (n === 4) {
-    renderExtCard();
-    if (SHOP_ON) loadPipelineRecommendations();
-    else ['pipeline-loading','pipeline-recommendations','pipeline-none'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-  }
+  if (n === 4) renderExtCard();
   if (n === 5) renderPaymentStep();
 }
 
@@ -1443,86 +1426,8 @@ function validateStep3() {
   draft.mediaConsent = document.querySelector('input[name="media-consent"]:checked')?.value || 'none';
   // Nothing to ask in Extras (no shop, style doesn't use extensions): straight to the cart.
   const svc4 = SERVICES[draft.serviceId];
-  if (!SHOP_ON && svc4 && Number(svc4.ext) === 0) { draft.ext = { req: false, colours: [], notes: '' }; addToCart(); return; }
+  if (svc4 && Number(svc4.ext) === 0) { draft.ext = { req: false, colours: [], notes: '' }; addToCart(); return; }
   goToStep(4);
-}
-
-// ── Pipeline recommendations ─────────────────────────────
-async function loadPipelineRecommendations() {
-  if (!draft.serviceId) return;
-  document.getElementById('pipeline-loading').style.display       = 'block';
-  document.getElementById('pipeline-recommendations').style.display = 'none';
-  document.getElementById('pipeline-none').style.display           = 'none';
-
-  try {
-    const res  = await fetch(`/api/pipeline?service_id=${draft.serviceId}`);
-    const data = await res.json();
-
-    document.getElementById('pipeline-loading').style.display = 'none';
-
-    if (!data.products || data.products.length === 0) {
-      document.getElementById('pipeline-none').style.display = 'block';
-      return;
-    }
-
-    const container = document.getElementById('pipeline-recommendations');
-    container.innerHTML = '';
-
-    data.products.forEach(product => {
-      const isAdded = draft.pipelineProducts.some(p => p.id === product.id);
-      const div = document.createElement('div');
-      div.className = 'pipeline-recommendation';
-      div.innerHTML = `
-        <div class="pipeline-rec-inner">
-          ${product.image_url
-            ? `<img src="${product.image_url}" alt="${product.name}" class="pipeline-rec-img">`
-            : `<div class="pipeline-rec-img-placeholder">🛍️</div>`
-          }
-          <div class="pipeline-rec-info">
-            <p class="pipeline-rec-label">${product.display_label || 'Recommended for your style'}</p>
-            <h4 class="rec-product-name">${product.name}</h4>
-            ${product.description ? `<p class="pipeline-rec-desc">${product.description}</p>` : ''}
-            ${product.free_gift ? `<span class="badge badge-gold">🎁 Free Gift Included</span>` : ''}
-            <p class="rec-product-price">£${parseFloat(product.price).toFixed(2)}</p>
-          </div>
-          <div class="pipeline-rec-action">
-            <button class="btn ${isAdded ? 'btn-outline-primary' : 'btn-primary'} pipeline-add-btn"
-                    data-product-id="${product.id}"
-                    data-product-name="${product.name}"
-                    data-product-price="${product.price}"
-                    onclick="togglePipelineProduct(this, ${JSON.stringify(product).replace(/"/g, '&quot;')})">
-              ${isAdded ? '✓ Added' : 'Add to Order'}
-            </button>
-            <a href="/shop/${product.slug}" target="_blank"
-               style="font-size:var(--text-xs);color:var(--color-text-muted);text-decoration:underline;display:block;margin-top:var(--space-2)">
-              View details
-            </a>
-          </div>
-        </div>`;
-      container.appendChild(div);
-    });
-
-    container.style.display = 'block';
-  } catch(e) {
-    document.getElementById('pipeline-loading').style.display = 'none';
-    document.getElementById('pipeline-none').style.display    = 'block';
-  }
-}
-
-function togglePipelineProduct(btn, product) {
-  const idx = draft.pipelineProducts.findIndex(p => p.id === product.id);
-  if (idx > -1) {
-    draft.pipelineProducts.splice(idx, 1);
-    btn.textContent = 'Add to Order';
-    btn.className   = btn.className.replace('btn-outline-primary', 'btn-primary');
-    showToast(`"${product.name}" removed`, 'default');
-  } else {
-    draft.pipelineProducts.push(product);
-    btn.textContent = '✓ Added';
-    btn.className   = btn.className.replace('btn-primary', 'btn-outline-primary');
-    showToast(`"${product.name}" added to your order! 🛍️`, 'success');
-  }
-  updateSummary();
 }
 
 // ── Cart management ──────────────────────────────────────
@@ -1585,9 +1490,8 @@ function removeCartItem(idx) {
 function itemTotal(it) {
   const base   = parseFloat(it.servicePrice) || 0;
   const addons = (it.addons || []).reduce((s, a) => s + parseFloat(a.price), 0);
-  const prods  = (it.pipelineProducts || []).reduce((s, p) => s + parseFloat(p.price), 0);
   const twoDay = it.twoDay ? (parseFloat(it.twoDayFee) || 0) : 0;
-  return base + addons + prods + twoDay + bankHolidayFeeFor(it);
+  return base + addons + twoDay + bankHolidayFeeFor(it);
 }
 function getDeposit(total) {
   return Math.round(total * (DEPOSIT_PCT / 100) * 100) / 100;
@@ -1750,9 +1654,7 @@ function renderPaymentStep() {
   cart.forEach((it, idx) => {
     const t = itemTotal(it);
     const d = itemDeposit(it);
-    const extras = []
-      .concat((it.addons || []).map(a => a.name))
-      .concat((it.pipelineProducts || []).map(p => p.name));
+    const extras = (it.addons || []).map(a => a.name);
     const extrasHtml = extras.length
       ? `<div class="summary-row"><span class="label" style="font-size:var(--text-xs)">+ ${extras.join(', ')}</span><span class="value"></span></div>` : '';
     rows += `
@@ -1975,7 +1877,6 @@ function buildCartItems() {
     guest_name:        it.guestName,
     notes:             it.notes,
     addons:            (it.addons || []).map(a => a.id),
-    pipeline_products: (it.pipelineProducts || []).map(p => ({ id: p.id, price: p.price })),
     media_consent:     it.mediaConsent || 'none',
     two_day:           it.twoDay ? 1 : 0,
     ext_requested:     it.ext && it.ext.req ? 1 : 0,

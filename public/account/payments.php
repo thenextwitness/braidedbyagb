@@ -11,18 +11,17 @@ requireClient();
 $db  = getDB();
 $cid = currentClientId();
 
-// Successful payments tied to this client's bookings or orders.
+// Successful payments tied to this client's bookings.
 $rows = $db->prepare("
     SELECT p.amount, p.type, p.method, p.status, p.created_at, p.confirmed_at,
-           b.booking_ref, o.order_ref
+           b.booking_ref
     FROM payments p
-    LEFT JOIN bookings b ON b.id = p.booking_id
-    LEFT JOIN orders   o ON o.id = p.order_id
-    WHERE (b.customer_id = ? OR o.customer_id = ?)
+    JOIN bookings b ON b.id = p.booking_id
+    WHERE b.customer_id = ?
       AND p.status = 'succeeded'
     ORDER BY p.created_at DESC
 ");
-$rows->execute([$cid, $cid]);
+$rows->execute([$cid]);
 $payments = $rows->fetchAll();
 
 function paymentMethodLabel(string $m): string {
@@ -48,8 +47,8 @@ require_once __DIR__ . '/../../includes/account-head.php';
     <div class="account-list">
       <?php foreach ($payments as $p):
         $when = date('D j M Y', strtotime($p['confirmed_at'] ?: $p['created_at']));
-        $ref  = $p['booking_ref'] ?: $p['order_ref'] ?: '';
-        $forWhat = $p['booking_ref'] ? 'Appointment' : ($p['order_ref'] ? 'Shop order' : 'Payment');
+        $ref  = $p['booking_ref'] ?: '';
+        $forWhat = 'Appointment';
         $typeLabel = ucfirst((string)$p['type']); ?>
         <div class="account-row">
           <div>

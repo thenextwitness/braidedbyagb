@@ -187,46 +187,6 @@ try {
 }
 
 // ─────────────────────────────────────────────────────────
-// 4. POST-DELIVERY PRODUCT REVIEW REQUESTS
-// ─────────────────────────────────────────────────────────
-try {
-    $productDelay  = (int)getSetting('product_review_delay_days', '2');
-    $productCutoff = (clone $now)->modify("-{$productDelay} days")->format('Y-m-d H:i:s');
-
-    $stmt = $db->prepare("
-        SELECT o.*, c.name as c_name, c.email as c_email
-        FROM orders o
-        JOIN customers c ON c.id = o.customer_id
-        WHERE o.status IN ('delivered','collected')
-          AND o.review_request_sent = 0
-          AND o.updated_at <= ?
-    ");
-    $stmt->execute([$productCutoff]);
-    foreach ($stmt->fetchAll() as $o) {
-        $token     = generateToken(64);
-        $expiresAt = (clone $now)->modify('+7 days')->format('Y-m-d H:i:s');
-        $db->prepare("
-            INSERT INTO review_requests (customer_id, order_id, review_type, token, sent_at, expires_at)
-            VALUES (?, ?, 'product', ?, NOW(), ?)
-        ")->execute([$o['customer_id'], $o['id'], $token, $expiresAt]);
-
-        $firstProduct = $db->prepare("SELECT p.name FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=? LIMIT 1");
-        $firstProduct->execute([$o['id']]);
-        $productName = $firstProduct->fetchColumn() ?: 'your recent order';
-
-        $customer    = ['name' => $o['c_name'], 'email' => $o['c_email']];
-        $fakeBooking = ['booking_ref' => $o['order_ref']];
-        $fakeService = ['name' => $productName];
-        if (emailReviewRequest($fakeBooking, $customer, $fakeService, $token)) {
-            $db->prepare("UPDATE orders SET review_request_sent = 1 WHERE id = ?")->execute([$o['id']]);
-            cronLog("[product-review] Request → {$o['c_email']} ({$o['order_ref']})");
-        }
-    }
-} catch (Exception $e) {
-    cronLog('[ERROR] Product review requests: ' . $e->getMessage());
-}
-
-// ─────────────────────────────────────────────────────────
 // 5. AUTO-CANCEL UNPAID BANK TRANSFERS
 // ─────────────────────────────────────────────────────────
 try {
@@ -289,55 +249,6 @@ try {
     }
 } catch (Exception $e) {
     cronLog('[ERROR] Auto-cancel (stripe): ' . $e->getMessage());
-}
-
-// ─────────────────────────────────────────────────────────
-// 6. LOW STOCK ALERTS (max once per 3 days per variant)
-// ─────────────────────────────────────────────────────────
-try {
-    $stmt = $db->prepare("
-        SELECT p.name as product_name, pv.colour, pv.size,
-               pv.stock_qty, pv.low_stock_alert, pv.id as variant_id
-        FROM product_variants pv
-        JOIN products p ON p.id = pv.product_id
-        WHERE pv.stock_qty <= pv.low_stock_alert
-          AND p.is_active = 1
-          AND (pv.low_stock_alerted_at IS NULL
-               OR pv.low_stock_alerted_at < DATE_SUB(NOW(), INTERVAL 3 DAY))
-    ");
-    $stmt->execute();
-    $lowStock = $stmt->fetchAll();
-
-    if (!empty($lowStock)) {
-        $rows = '';
-        $ids  = [];
-        foreach ($lowStock as $item) {
-            $variant = trim(($item['colour'] ?? '') . ' ' . ($item['size'] ?? ''));
-            $rows   .= "<tr><td>{$item['product_name']}</td><td>{$variant}</td>"
-                     . "<td style='color:#8B0000;font-weight:700'>{$item['stock_qty']} remaining</td></tr>";
-            $ids[]   = (int)$item['variant_id'];
-        }
-        $adminUrl = ADMIN_URL;
-        $content  = "<h2>Low Stock Alert ⚠️</h2>"
-                  . "<p>The following products are running low:</p>"
-                  . "<div class='detail-box'><table style='width:100%'>"
-                  . "<tr style='font-weight:700'><td>Product</td><td>Variant</td><td>Stock</td></tr>"
-                  . $rows . "</table></div>"
-                  . "<p style='text-align:center'><a href='{$adminUrl}/products' class='cta-btn'>Update Stock Levels</a></p>";
-        $mail = createMailer();
-        $mail->addAddress(SITE_EMAIL);
-        $mail->Subject = '⚠️ Low Stock Alert — BraidedbyAGB';
-        $mail->Body    = emailWrapper($content);
-        $mail->send();
-
-        // Mark alerted
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
-        $db->prepare("UPDATE product_variants SET low_stock_alerted_at = NOW() WHERE id IN ($placeholders)")
-           ->execute($ids);
-        cronLog('[low-stock] Alert sent for ' . count($lowStock) . ' variant(s)');
-    }
-} catch (Exception $e) {
-    cronLog('[ERROR] Low stock alerts: ' . $e->getMessage());
 }
 
 // ─────────────────────────────────────────────────────────
@@ -627,16 +538,6 @@ try {
     }
 } catch (Throwable $e) {
     cronLog('[ERROR] Win-back: ' . $e->getMessage());
-}
-
-// ─────────────────────────────────────────────────────────
-// 14. STOCK SWEEP — shop stock and products bought with bookings brought in
-//     line with order/booking states (self-healing).
-// ─────────────────────────────────────────────────────────
-try {
-    financeSweep($db);
-} catch (Throwable $e) {
-    cronLog('[ERROR] Stock sweep: ' . $e->getMessage());
 }
 
 // ─────────────────────────────────────────────────────────

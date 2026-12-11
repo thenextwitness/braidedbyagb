@@ -311,7 +311,6 @@ $isGroup = count($groupBookings) > 1;
       <a href="<?= waUrl() ?>" class="btn btn-primary flex-1" target="_blank" rel="noopener">
         💬 WhatsApp Us
       </a>
-      <?php if (shopEnabled()): ?><a href="/shop" class="btn btn-outline-primary flex-1">Shop Extensions</a><?php endif; ?>
     </div>
 
     <p style="text-align:center;margin-top:var(--space-6);font-size:var(--text-sm);color:var(--color-text-muted)">

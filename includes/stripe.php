@@ -156,7 +156,6 @@ function finalizeStripePayment(PDO $db, array $intent, string $confirmedBy): arr
     switch ($kind) {
         case 'cart':        return finalizeCartPayment($db, $piId, $meta, $confirmedBy);
         case 'pay-booking': return finalizePayBookingPayment($db, $piId, $meta, $confirmedBy);
-        case 'order':       return finalizeOrderPayment($db, $piId, $meta, $confirmedBy);
         case 'course':      return finalizeCoursePayment($db, $piId, $meta, $confirmedBy);
         case 'extensions':  return finalizeExtensionsPayment($db, $piId, $meta, $confirmedBy, (int)($intent['amount_received'] ?? $intent['amount'] ?? 0));
         default:
@@ -401,75 +400,4 @@ function finalizeCoursePayment(PDO $db, string $piId, array $meta, string $confi
         catch (Throwable $e) { error_log('finalizeCoursePayment post-commit: ' . $e->getMessage()); }
     }
     return ['finalized' => true, 'already' => !$transitioned, 'enrolment_id' => $enrolmentId];
-}
-
-// ── Shop order (checkout.php) ───────────────────────────────
-function finalizeOrderPayment(PDO $db, string $piId, array $meta, string $confirmedBy): array {
-    $orderId = (int) ($meta['order_id'] ?? 0);
-    if ($orderId <= 0) return ['finalized' => false, 'reason' => 'no_order_id'];
-
-    $transitioned = false;
-    $order = null;
-    $db->beginTransaction();
-    try {
-        $stmt = $db->prepare("SELECT * FROM orders WHERE id = ? FOR UPDATE");
-        $stmt->execute([$orderId]);
-        $order = $stmt->fetch();
-        if (!$order) { $db->rollBack(); return ['finalized' => false, 'reason' => 'not_found']; }
-
-        if (($order['payment_status'] ?? '') !== 'paid') {
-            $transitioned = true;
-            $db->prepare("UPDATE orders SET payment_status = 'paid', stripe_payment_id = ? WHERE id = ?")
-               ->execute([$piId, $orderId]);
-
-            // Decrement stock + increment discount usage — done here (not at order
-            // creation) so abandoned Stripe checkouts never consume stock/uses.
-            // Decrement by the specific variant (see decrementProductStock).
-            $items = $db->prepare("SELECT product_id, variant_id, quantity FROM order_items WHERE order_id = ?");
-            $items->execute([$orderId]);
-            foreach ($items->fetchAll() as $it) {
-                decrementProductStock($db, (int) $it['product_id'], $it['variant_id'] !== null ? (int) $it['variant_id'] : null, (int) $it['quantity']);
-            }
-            // Remembered so cancelling the order puts the stock back (syncOrderStock).
-            // Never allowed to fail the payment step.
-            try { $db->prepare("UPDATE orders SET stock_deducted = 1 WHERE id = ?")->execute([$orderId]); }
-            catch (Throwable $e) { error_log('finalizeOrderPayment stock flag: ' . $e->getMessage()); }
-            if (!empty($order['discount_code_id'])) {
-                $db->prepare("UPDATE discount_codes SET uses_count = uses_count + 1 WHERE id = ?")
-                   ->execute([(int) $order['discount_code_id']]);
-            }
-        }
-        $db->commit();
-    } catch (Throwable $e) {
-        if ($db->inTransaction()) $db->rollBack();
-        error_log('finalizeOrderPayment error: ' . $e->getMessage());
-        throw $e;
-    }
-
-    if ($transitioned) {
-        // Shop sale onto the books (DR Stripe / CR 4010 + 4012). Idempotent, non-fatal.
-        syncOrderExtras($db, $orderId);
-        try {
-            require_once __DIR__ . '/mailer.php';
-            $cust = $db->prepare("SELECT name, email FROM customers WHERE id = ?");
-            $cust->execute([(int) $order['customer_id']]);
-            $customer = $cust->fetch() ?: ['name' => '', 'email' => ''];
-
-            $eItems = $db->prepare("
-                SELECT p.name AS name, oi.quantity, oi.price_charged
-                FROM order_items oi
-                JOIN products p ON p.id = oi.product_id
-                WHERE oi.order_id = ?
-            ");
-            $eItems->execute([$orderId]);
-            $items = $eItems->fetchAll();
-
-            $fresh = $db->query("SELECT * FROM orders WHERE id={$orderId}")->fetch();
-            if ($customer['email']) emailOrderConfirmation($fresh, $customer, $items);
-            emailAdminNewOrder($fresh, $customer, $items);
-        } catch (Throwable $e) {
-            error_log('finalizeOrderPayment email error (non-fatal): ' . $e->getMessage());
-        }
-    }
-    return ['finalized' => true, 'already' => !$transitioned, 'ref' => $order['order_ref']];
 }

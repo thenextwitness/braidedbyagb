@@ -40,14 +40,13 @@ function clientsColumnExists(PDO $db, string $table, string $col): bool {
 function clientMoneyHistory(PDO $db, int $cid): array {
     $one = function (string $sql, array $p = []) use ($db) { $q = $db->prepare($sql); $q->execute($p); return $q->fetchColumn(); };
     $paidBk   = (float)$one("SELECT COALESCE(SUM(p.amount),0) FROM payments p JOIN bookings b ON b.id = p.booking_id WHERE b.customer_id = ? AND p.status = 'succeeded'", [$cid]);
-    $paidOrd  = (float)$one("SELECT COALESCE(SUM(total),0) FROM orders WHERE customer_id = ? AND payment_status = 'paid'", [$cid]);
     $done     = (int)$one("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status = 'completed'", [$cid]);
     $nBk      = (int)$one("SELECT COUNT(*) FROM bookings WHERE customer_id = ?", [$cid]);
     $upcoming = (int)$one("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status IN ('pending','confirmed')", [$cid]);
     $courses  = clientsTableExists($db, 'course_enrolments') ? (int)$one("SELECT COUNT(*) FROM course_enrolments WHERE customer_id = ?", [$cid]) : 0;
     return [
-        'has_money' => ($paidBk + $paidOrd) > 0.004 || $done > 0 || $courses > 0,
-        'paid'      => round($paidBk + $paidOrd, 2),
+        'has_money' => $paidBk > 0.004 || $done > 0 || $courses > 0,
+        'paid'      => round($paidBk, 2),
         'bookings'  => $nBk,
         'upcoming'  => $upcoming,
     ];
@@ -74,18 +73,7 @@ function deleteClientPermanently(PDO $db, int $cid): ?string {
             if ($opt('booking_assignments'))  $del("DELETE FROM booking_assignments WHERE booking_id = ?", [$bid]);
             $del("DELETE FROM review_requests WHERE booking_id = ?", [$bid]);
             $del("UPDATE reviews SET booking_id = NULL WHERE booking_id = ?", [$bid]);
-            $del("UPDATE orders SET booking_id = NULL WHERE booking_id = ? AND customer_id <> ?", [$bid, $cid]);
         }
-        $q = $db->prepare("SELECT id FROM orders WHERE customer_id = ?");
-        $q->execute([$cid]);
-        foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $oid) {
-            $oid = (int)$oid;
-            $del("DELETE FROM order_items WHERE order_id = ?", [$oid]);
-            $del("DELETE FROM payments WHERE order_id = ?", [$oid]);
-            $del("DELETE FROM review_requests WHERE order_id = ?", [$oid]);
-            $del("UPDATE reviews SET order_id = NULL WHERE order_id = ?", [$oid]);
-        }
-        $del("DELETE FROM orders WHERE customer_id = ?", [$cid]);
         $del("DELETE FROM bookings WHERE customer_id = ?", [$cid]);
         foreach (['customer_notes', 'review_requests', 'reviews', 'message_batch_recipients', 'trainee_profiles', 'discount_codes'] as $t) {
             if ($opt($t) && clientsColumnExists($db, $t, 'customer_id')) $del("DELETE FROM $t WHERE customer_id = ?", [$cid]);
@@ -129,7 +117,6 @@ function anonymiseClient(PDO $db, int $cid): ?string {
     try {
         $db->prepare("UPDATE customers SET " . implode(', ', $set) . " WHERE id = ?")->execute($args);
         $del("UPDATE bookings SET guest_name = NULL, client_notes = NULL, service_address = NULL WHERE customer_id = ?", [$cid]);
-        if (clientsColumnExists($db, 'orders', 'delivery_address')) $del("UPDATE orders SET delivery_address = NULL WHERE customer_id = ?", [$cid]);
         foreach (['customer_notes', 'review_requests', 'reviews'] as $t) {
             if ($opt($t)) $del("DELETE FROM $t WHERE customer_id = ?", [$cid]);
         }

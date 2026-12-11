@@ -51,11 +51,10 @@ $pages = ceil($total / $perPage);
 
 $stmt = $db->prepare("
     SELECT r.*, c.name as c_name, c.email as c_email,
-           s.name as s_name, p.name as p_name
+           s.name as s_name
     FROM reviews r
     JOIN customers c ON c.id = r.customer_id
     LEFT JOIN services s ON s.id = r.service_id
-    LEFT JOIN products p ON p.id = r.product_id
     WHERE $whereClause
     ORDER BY r.submitted_at DESC
     LIMIT $perPage OFFSET $offset
@@ -108,8 +107,6 @@ $msg = sanitize($_GET['msg'] ?? '');
           <span style="font-size:0.72rem;color:var(--admin-muted)"><?= htmlspecialchars($r['c_email']) ?></span>
           <?php if ($r['s_name']): ?>
             <span class="status-badge status-pending" style="font-size:0.6rem"><?= htmlspecialchars($r['s_name']) ?></span>
-          <?php elseif ($r['p_name']): ?>
-            <span class="status-badge status-pending" style="font-size:0.6rem"><?= htmlspecialchars($r['p_name']) ?></span>
           <?php endif; ?>
           <?php if ($r['is_featured']): ?>
             <span class="status-badge status-confirmed" style="font-size:0.6rem">⭐ Featured</span>

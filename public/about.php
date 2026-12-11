@@ -119,7 +119,7 @@ require_once __DIR__ . '/../includes/helpers.php';
               ['icon'=>'🏠', 'title'=>'Private Studio', 'text'=>'A relaxed, one-on-one experience in a comfortable private home studio setting.'],
               ['icon'=>'⏱', 'title'=>'Respect for Your Time', 'text'=>'We run on schedule. Your appointment starts on time, every time.'],
               ['icon'=>'📱', 'title'=>'Easy Booking', 'text'=>'Book online in minutes. Pay your deposit securely. Receive reminders automatically.'],
-              ['icon'=>'💅', 'title'=>'Quality Products', 'text'=>'We only use premium hair products and extensions, available for you to purchase directly.'],
+              ['icon'=>'💅', 'title'=>'Quality Products', 'text'=>'We only use premium hair products and extensions.'],
             ];
             foreach ($reasons as $r):
             ?>

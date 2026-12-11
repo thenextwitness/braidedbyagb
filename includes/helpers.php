@@ -89,13 +89,6 @@ function generateBookingRef(): string {
     return 'AGB' . $year . str_pad($next, 5, '0', STR_PAD_LEFT) . $suffix;
 }
 
-function generateOrderRef(): string {
-    $db   = getDB();
-    $stmt = $db->query("SELECT COUNT(*) FROM orders");
-    $count = (int)$stmt->fetchColumn() + 1;
-    return 'AGB-ORD-' . str_pad($count, 4, '0', STR_PAD_LEFT);
-}
-
 function csrfToken(): string {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = generateToken(32);
@@ -309,18 +302,17 @@ function deleteServicePermanently(PDO $db, int $id): ?string {
 
 // ── Server-side prices (anti-tampering) ───────────────────
 // Checkout pages send their totals so the Stripe Payment Element can show the
-// amount, but money is NEVER taken from what the browser claims: cart-intent and
-// order-intent re-price every item here from the database and refuse requests
+// amount, but money is NEVER taken from what the browser claims: cart-intent
+// re-prices every item here from the database and refuse requests
 // whose numbers don't match.
 
 /**
  * Authoritative price of ONE booking cart item. Mirrors the booking page:
  * base (the chosen option's price, else the service's "from" price) + that
- * service's active add-ons + its linked pipeline products. Deposit uses the
+ * service's active add-ons (+ two-day and bank holiday fees). Deposit uses the
  * page's exact rounding (Math.round(total × pct/100 × 100) / 100).
- * Returns ['total','deposit','products' => [productId => price]] or null when the
- * item points at something not bookable (unknown/inactive service, option,
- * add-on or product) — i.e. a stale or tampered request.
+ * Returns ['total','deposit',…] or null when the item points at something not
+ * bookable (unknown/inactive service, option or add-on): a stale or tampered request.
  */
 function serverBookingItemPrice(PDO $db, array $it): ?array {
     $sid = (int)($it['service_id'] ?? 0);
@@ -346,20 +338,6 @@ function serverBookingItemPrice(PDO $db, array $it): ?array {
         $rows = $q->fetchAll(PDO::FETCH_COLUMN);
         if (count($rows) !== count($addonIds)) return null;   // an add-on that isn't this service's
         foreach ($rows as $p) $total += (float)$p;
-    }
-
-    $products = [];
-    foreach ((array)($it['pipeline_products'] ?? []) as $p) {
-        $pid = (int)(is_array($p) ? ($p['id'] ?? 0) : $p);
-        if ($pid <= 0 || isset($products[$pid])) continue;
-        $q = $db->prepare("SELECT p.price FROM service_product_links spl
-                           JOIN products p ON p.id = spl.product_id
-                           WHERE spl.service_id = ? AND spl.product_id = ? AND spl.is_active = 1 AND p.is_active = 1");
-        $q->execute([$sid, $pid]);
-        $price = $q->fetchColumn();
-        if ($price === false) return null;                    // not offered with this service
-        $products[$pid] = (float)$price;
-        $total += (float)$price;
     }
 
     // Two days in a row for a long style: a fixed fee, part of the price (so it
@@ -388,21 +366,7 @@ function serverBookingItemPrice(PDO $db, array $it): ?array {
 
     $pct     = (int)getSetting('deposit_percent', '30');
     $deposit = round($total * ($pct / 100) * 100) / 100;
-    return ['total' => round($total, 2), 'deposit' => $deposit, 'products' => $products, 'two_day_fee' => $twoDayFee, 'bank_holiday_fee' => $bhFee];
-}
-
-/** Shop unit price (products.price), or null if the product isn't on sale. */
-function serverProductPrice(PDO $db, int $productId, ?int $variantId = null): ?float {
-    $q = $db->prepare("SELECT price FROM products WHERE id = ? AND is_active = 1");
-    $q->execute([$productId]);
-    $price = $q->fetchColumn();
-    if ($price === false) return null;
-    if ($variantId) {
-        $v = $db->prepare("SELECT 1 FROM product_variants WHERE id = ? AND product_id = ?");
-        $v->execute([$variantId, $productId]);
-        if (!$v->fetchColumn()) return null;                  // colour doesn't belong to it
-    }
-    return (float)$price;
+    return ['total' => round($total, 2), 'deposit' => $deposit, 'two_day_fee' => $twoDayFee, 'bank_holiday_fee' => $bhFee];
 }
 
 // ── Rebooking ──────────────────────────────────────────────
@@ -426,13 +390,6 @@ function rebookUrl(PDO $db, int $bookingId, bool $absolute = false): string {
     if ($addons)                    $params['addons']  = implode(',', $addons);
     $path = '/booking/' . rawurlencode($row['slug']) . ($params ? '?' . http_build_query($params) : '');
     return $absolute ? rtrim(SITE_URL, '/') . $path : $path;
-}
-
-// ── Online shop switch (owner, 11 Dec 2026: shop removed from the website).
-// Off unless the setting shop_enabled = '1'. Nothing is deleted: products and
-// past orders stay in the database and admin; turning it on brings it back.
-function shopEnabled(): bool {
-    return getSetting('shop_enabled', '0') === '1';
 }
 
 // ── Extensions the client asks the owner to provide (owner-approved 11 Dec 2026,
@@ -675,32 +632,6 @@ function salonAddress(): string {
 }
 
 /**
- * decrementProductStock — reduce stock for a purchased line item.
- *
- * Stock lives only on product_variants.stock_qty, so it must be decremented by
- * the specific variant id. Passing a variant id targets exactly that variant.
- * When no variant is recorded (variant_id NULL) we fall back to the product,
- * which is only unambiguous for single-variant products — a customer always
- * picks a variant for a multi-variant product, so NULL never occurs there.
- *
- * @param int      $productId Product id (fallback target when $variantId is null)
- * @param int|null $variantId Chosen variant id, or null
- * @param int      $qty       Quantity purchased
- */
-function decrementProductStock(PDO $db, int $productId, ?int $variantId, int $qty): void {
-    if ($qty < 1) return;
-    if ($variantId) {
-        $db->prepare("UPDATE product_variants SET stock_qty = GREATEST(0, stock_qty - ?) WHERE id = ?")
-           ->execute([$qty, $variantId]);
-    } elseif ($only = stockVariantFor($db, $productId, null)) {
-        // No colour/size chosen: only safe when the product has exactly one variant
-        // (it used to take the quantity off EVERY variant of the product).
-        $db->prepare("UPDATE product_variants SET stock_qty = GREATEST(0, stock_qty - ?) WHERE id = ?")
-           ->execute([$qty, $only]);
-    }
-}
-
-/**
  * isSlotAvailable — duration-aware overlap check.
  *
  * Returns false if:
@@ -716,31 +647,12 @@ function decrementProductStock(PDO $db, int $productId, ?int $variantId, int $qt
 // truth for availability), which is required at the foot of this file. It keeps
 // the same signature plus an optional 4th arg to exclude a booking (reschedule).
 
-// ── Pipeline helpers ──────────────────────────────────────
-function getLinkedProducts(int $serviceId): array {
-    $db   = getDB();
-    $stmt = $db->prepare("
-        SELECT p.*, spl.display_label, spl.display_order,
-               pv.colour, pv.stock_qty, pv.id as variant_id
-        FROM service_product_links spl
-        JOIN products p ON p.id = spl.product_id
-        LEFT JOIN product_variants pv ON pv.product_id = p.id
-        WHERE spl.service_id = ?
-          AND spl.is_active = 1
-          AND p.is_active = 1
-        ORDER BY spl.display_order ASC
-    ");
-    $stmt->execute([$serviceId]);
-    return $stmt->fetchAll();
-}
-
 // ── Review helpers ────────────────────────────────────────
 function getAverageRating(?int $serviceId = null, ?int $productId = null): array {
     $db   = getDB();
     $where = "status = 'approved'";
     $params = [];
     if ($serviceId)  { $where .= " AND service_id = ?"; $params[] = $serviceId; }
-    if ($productId)  { $where .= " AND product_id = ?"; $params[] = $productId; }
     $stmt = $db->prepare("
         SELECT AVG(rating) as avg, COUNT(*) as total
         FROM reviews WHERE $where
@@ -883,8 +795,6 @@ require_once __DIR__ . '/scheduling.php';
 require_once __DIR__ . '/bookings.php';
 
 
-// ── Shop stock + products bought with bookings ──
-require_once __DIR__ . '/finance.php';
 
 // ── Batch messages to clients (email + WhatsApp queue) ──
 require_once __DIR__ . '/messaging.php';

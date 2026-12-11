@@ -127,6 +127,14 @@ const RETIRED_STEPS = [
     'WhatsApp assistant: wa_messages table',
     'WhatsApp assistant: wa_ai_turns table',
     'WhatsApp assistant: wa_holds table',
+    // Shop removed and erased (owner, 11 Dec 2026)
+    'orders.review_request_sent column',
+    'orders.from_pipeline column',
+    'product_variants.low_stock_alerted_at column',
+    'delete test order: Tolulope Agboola £1,500 (owner request, one-time)',
+    'orders.stock_deducted column',
+    'orders: existing booking-product orders marked legacy for stock (one-time)',
+    "orders.status allows 'refunded'",
 ];
 
 function step(string $label, callable $alreadyApplied, callable $apply, array &$report): void {
@@ -2061,6 +2069,54 @@ step('services: extensions off for styles that don\'t use them (one-time)',
     function () use ($db) {
         $db->exec("UPDATE services SET offers_extensions = 0 WHERE id IN (32,35,41,47,52,54,57,60,62,63,66,67,68)");
         $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('ext_services_set_2026_12', '1')");
+    },
+    $report);
+
+// Owner 11 Dec 2026: "Erase everything I mentioned completely". The whole shop
+// (products, stock, product suggestions, orders, product reviews) is removed
+// from the code and its records erased permanently; the owner chose "Erase
+// without a copy" after being told HMRC expects sales records kept 5 years.
+// The server backs the database up before this runs. Bookings, booking
+// payments, clients and service reviews are NOT touched. One-time (marker).
+step('erase shop: products, orders, product reviews (one-time)',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key='shop_erased_2026_12'")->fetchColumn() > 0,
+    function () use ($db, $dbName) {
+        $shop = ['order_items', 'orders', 'service_product_links', 'product_variants', 'products'];
+        // Product photos under uploads/products.
+        $root = realpath(__DIR__ . '/../uploads/products');
+        if ($root) {
+            foreach ([['products', 'image_url'], ['product_variants', 'image_url']] as [$t, $c]) {
+                if (!columnExists($db, $dbName, $t, $c)) continue;
+                foreach ($db->query("SELECT `$c` FROM `$t` WHERE `$c` LIKE '/uploads/products/%'")->fetchAll(PDO::FETCH_COLUMN) as $u) {
+                    $name = basename((string)$u);
+                    if (preg_match('/^[A-Za-z0-9]+\.(jpe?g|png|webp|gif)$/', $name) && is_file($root . '/' . $name)) @unlink($root . '/' . $name);
+                }
+            }
+        }
+        // Records in kept tables that belong to the shop.
+        if (columnExists($db, $dbName, 'payments', 'order_id')) $db->exec("DELETE FROM payments WHERE order_id IS NOT NULL AND booking_id IS NULL");
+        if (columnExists($db, $dbName, 'review_requests', 'order_id')) $db->exec("DELETE FROM review_requests WHERE order_id IS NOT NULL");
+        if (columnExists($db, $dbName, 'review_requests', 'review_type')) $db->exec("DELETE FROM review_requests WHERE review_type = 'product'");
+        if (columnExists($db, $dbName, 'reviews', 'product_id')) $db->exec("DELETE FROM reviews WHERE product_id IS NOT NULL");
+        if (columnExists($db, $dbName, 'reviews', 'review_type')) $db->exec("DELETE FROM reviews WHERE review_type = 'product'");
+        foreach ([['payments', 'order_id'], ['reviews', 'order_id'], ['review_requests', 'order_id']] as [$t, $c]) {
+            if (columnExists($db, $dbName, $t, $c)) $db->exec("UPDATE `$t` SET `$c` = NULL WHERE `$c` IS NOT NULL");
+        }
+        // Foreign keys from kept tables to the shop tables, so nothing points at a dropped table.
+        $in = implode(',', array_fill(0, count($shop), '?'));
+        $q = $db->prepare("SELECT DISTINCT TABLE_NAME, CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+                           WHERE TABLE_SCHEMA = ? AND REFERENCED_TABLE_NAME IN ($in) AND TABLE_NAME NOT IN ($in)");
+        $q->execute(array_merge([$dbName], $shop, $shop));
+        foreach ($q->fetchAll() as $fk) $db->exec("ALTER TABLE `{$fk['TABLE_NAME']}` DROP FOREIGN KEY `{$fk['CONSTRAINT_NAME']}`");
+
+        $db->exec("SET FOREIGN_KEY_CHECKS = 0");
+        try {
+            foreach ($shop as $t) if (tableExists($db, $dbName, $t)) $db->exec("DROP TABLE `$t`");
+        } finally {
+            $db->exec("SET FOREIGN_KEY_CHECKS = 1");
+        }
+        $db->exec("DELETE FROM settings WHERE setting_key IN ('shop_enabled','product_review_delay_days','low_stock_alert_default')");
+        $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('shop_erased_2026_12', '1')");
     },
     $report);
 

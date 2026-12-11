@@ -17,14 +17,13 @@ if (!function_exists('getSetting')) {
     require_once __DIR__ . '/helpers.php';
 }
 
-/** Products bought with a booking follow it (finance.php). Self-healing; the scheduler re-checks it too. */
+/** Hook kept for callers; nothing follows a booking's status any more (shop erased 11 Dec 2026). */
 function bookingStatusFollowOns(PDO $db, int $bookingId): void {
-    if (function_exists('syncBookingExtras')) syncBookingExtras($db, $bookingId);
 }
 
 /**
  * The single hook every status-changing path calls AFTER writing bookings.status:
- * stylist earnings (earned only once completed) and products bought with the booking.
+ * stylist earnings (earned only once completed).
  */
 function onBookingStatusChanged(PDO $db, int $bookingId, string $newStatus): void {
     $s = $db->prepare("SELECT id FROM bookings WHERE id = ?");

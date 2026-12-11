@@ -301,7 +301,7 @@ $optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubsc
       <p style="font-size:0.78rem;color:var(--admin-muted);margin:0">This client's personal details have been removed. Their bookings and payments are kept for your accounts.</p>
     <?php elseif (!$money['has_money']): ?>
       <p style="font-size:0.78rem;color:var(--admin-muted);margin-bottom:10px">
-        <strong>🗑 Delete client</strong><br>Permanently deletes this client and everything linked to them: bookings, orders, notes, reviews, points, messages. This cannot be undone.<?= $money['upcoming'] ? ' <strong>Cancel their upcoming booking first.</strong>' : '' ?>
+        <strong>🗑 Delete client</strong><br>Permanently deletes this client and everything linked to them: bookings, notes, reviews, points, messages. This cannot be undone.<?= $money['upcoming'] ? ' <strong>Cancel their upcoming booking first.</strong>' : '' ?>
       </p>
       <form method="POST" onsubmit="return confirm('DELETE <?= $cNameJs ?>?\n\nThis permanently removes this client and everything linked to them. This cannot be undone.')">
         <input type="hidden" name="action" value="delete">

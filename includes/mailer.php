@@ -651,144 +651,6 @@ HTML;
     }
 }
 
-// ── 8. Order Confirmation ─────────────────────────────────
-function emailOrderConfirmation(array $order, array $customer, array $items): bool {
-    try {
-        $mail = createMailer();
-        $mail->addAddress($customer['email'], $customer['name']);
-        $mail->Subject = 'Order Confirmed — BraidedbyAGB';
-        $name  = sanitize($customer['name']);
-        $ref   = sanitize($order['order_ref']);
-        $total = formatPrice((float)$order['total']);
-        $delivery = $order['delivery_type'] === 'local_pickup'
-            ? 'Local Pickup (Farnborough)'
-            : 'UK Standard Delivery';
-        $itemsHtml = '';
-        foreach ($items as $item) {
-            $pName    = sanitize($item['name']);
-            $colour   = isset($item['colour']) ? ' — ' . sanitize($item['colour']) : '';
-            $qty      = (int)$item['quantity'];
-            $price    = formatPrice((float)$item['price_charged']);
-            $itemsHtml .= "<tr><td>{$pName}{$colour} × {$qty}</td><td style='text-align:right'>{$price}</td></tr>";
-        }
-        $content = <<<HTML
-<h2>Thank you for your order! 🛍️</h2>
-<p>Hi {$name}, your order has been received and is being prepared.</p>
-<div class="detail-box">
-  <table>
-    <tr><td>Order Reference:</td><td><strong>{$ref}</strong></td></tr>
-    <tr><td>Delivery:</td><td>{$delivery}</td></tr>
-    <tr><td>Total:</td><td><strong>{$total}</strong></td></tr>
-  </table>
-  <div class="divider"></div>
-  <table style="width:100%">
-    {$itemsHtml}
-  </table>
-</div>
-<p>We'll send you another email as soon as your order is on its way. If you have any questions, WhatsApp us on {{WA_DISPLAY}}.</p>
-HTML;
-        $mail->Body = emailWrapper($content);
-        return $mail->send();
-    } catch (Exception $e) {
-        error_log('Email error (orderConfirmation): ' . $e->getMessage());
-        return false;
-    }
-}
-
-// ── 8b. Admin Alert: New Shop Order ───────────────────────
-// Mirrors emailAdminNewBooking but for shop orders (previously orders had no
-// admin alert). $items may use either order_items keys (name/quantity/price_charged)
-// or the checkout cart keys (name/quantity/price) — handled defensively.
-function emailAdminNewOrder(array $order, array $customer, array $items): bool {
-    try {
-        $mail = createMailer();
-        $mail->addAddress(SITE_EMAIL, SITE_NAME . ' Admin');
-        $mail->Subject = '🛍️ New Shop Order — ' . ($order['order_ref'] ?? '');
-        $name   = sanitize($customer['name'] ?? '');
-        $email  = sanitize($customer['email'] ?? '');
-        $ref    = sanitize($order['order_ref'] ?? '');
-        $total  = formatPrice((float)($order['total'] ?? 0));
-        $method = ucfirst(str_replace('_', ' ', (string)($order['payment_method'] ?? '')));
-        $payStatus = ($order['payment_status'] ?? '') === 'paid' ? 'Paid ✓' : 'Pending';
-        $delivery = ($order['delivery_type'] ?? '') === 'local_pickup' ? 'Local Pickup' : 'Delivery';
-        $itemsHtml = '';
-        foreach ($items as $item) {
-            $pName = sanitize($item['name'] ?? ('Product #' . ($item['productId'] ?? $item['product_id'] ?? '')));
-            $qty   = (int)($item['quantity'] ?? 1);
-            $price = formatPrice((float)($item['price_charged'] ?? $item['price'] ?? 0));
-            $itemsHtml .= "<tr><td>{$pName} × {$qty}</td><td style='text-align:right'>{$price}</td></tr>";
-        }
-        $adminUrl = ADMIN_URL;
-        $content = <<<HTML
-<h2>New Shop Order Received 🛍️</h2>
-<div class="detail-box">
-  <table>
-    <tr><td>Order Ref:</td><td><strong>{$ref}</strong></td></tr>
-    <tr><td>Customer:</td><td>{$name}</td></tr>
-    <tr><td>Email:</td><td>{$email}</td></tr>
-    <tr><td>Fulfilment:</td><td>{$delivery}</td></tr>
-    <tr><td>Payment:</td><td>{$method} — {$payStatus}</td></tr>
-    <tr><td>Total:</td><td><strong>{$total}</strong></td></tr>
-  </table>
-  <div class="divider"></div>
-  <table style="width:100%">{$itemsHtml}</table>
-</div>
-<p style="text-align:center;margin-top:20px;">
-  <a href="{$adminUrl}/orders" class="cta-btn">Review in Admin Portal</a>
-</p>
-HTML;
-        $mail->Body = emailWrapper($content);
-        return $mail->send();
-    } catch (Exception $e) {
-        error_log('Email error (adminNewOrder): ' . $e->getMessage());
-        return false;
-    }
-}
-
-// ── 9. Order Dispatched ───────────────────────────────────
-function emailOrderDispatched(array $order, array $customer, string $trackingNumber = ''): bool {
-    try {
-        $mail = createMailer();
-        $mail->addAddress($customer['email'], $customer['name']);
-        $mail->Subject = 'Your Order is on its Way! 📦 — BraidedbyAGB';
-        $name = sanitize($customer['name']);
-        $ref  = sanitize($order['order_ref']);
-
-        // Build tracking block if a tracking number was provided.
-        // Falls back to order.tracking_number column if the parameter is blank.
-        $tracking = trim($trackingNumber);
-        if ($tracking === '' && !empty($order['tracking_number'])) {
-            $tracking = trim((string)$order['tracking_number']);
-        }
-        $trackingBlock = '';
-        if ($tracking !== '') {
-            $safeTrack = sanitize($tracking);
-            $trackingBlock = <<<HTML
-<div class="detail-box">
-  <table>
-    <tr><td>Order Reference:</td><td><strong>{$ref}</strong></td></tr>
-    <tr><td>Tracking Number:</td><td><strong style="font-family:monospace">{$safeTrack}</strong></td></tr>
-  </table>
-  <p style="margin:12px 0 0;font-size:13px;color:#6B5575;">Use the tracking number above with your delivery provider to follow your order's progress.</p>
-</div>
-HTML;
-        }
-
-        $content = <<<HTML
-<h2>Your order is on its way! 📦</h2>
-<p>Hi {$name}, great news — your BraidedbyAGB order <strong>{$ref}</strong> has been dispatched!</p>
-{$trackingBlock}
-<p>Please allow 2–5 working days for UK standard delivery. If you have any questions, WhatsApp us on {{WA_DISPLAY}}.</p>
-<p>Enjoy your hair products, and don't forget to tag us in your finished looks on Instagram — <strong>@BraidedbyAGB</strong> 💜</p>
-HTML;
-        $mail->Body = emailWrapper($content);
-        return $mail->send();
-    } catch (Exception $e) {
-        error_log('Email error (orderDispatched): ' . $e->getMessage());
-        return false;
-    }
-}
-
 // ── 10. Admin New Booking Alert ───────────────────────────
 // (kept in position 10 — new admin notification functions added below at 11–13)
 function emailAdminNewBooking(array $booking, array $customer, array $service): bool {
@@ -932,10 +794,6 @@ function emailAdminDailyBrief(PDO $db, string $date): bool {
             $n = (int)$s->fetchColumn();
             if ($n) $todo[] = [$n, $n === 1 ? 'Bank transfer not yet received' : 'Bank transfers not yet received', "{$adminUrl}/bookings", ''];
         }
-        if ($s = $q("SELECT COUNT(*) FROM orders WHERE status IN ('pending','processing') AND payment_status = 'paid'")) {
-            $n = (int)$s->fetchColumn();
-            if ($n) $todo[] = [$n, $n === 1 ? 'Shop order to post or get ready' : 'Shop orders to post or get ready', "{$adminUrl}/orders", ''];
-        }
         $needsYou = array_sum(array_column($todo, 0));
         $todoRows = '';
         foreach ($todo as [$n, $label, $link, $sub]) {
@@ -953,10 +811,6 @@ function emailAdminDailyBrief(PDO $db, string $date): bool {
         if ($s = $q("SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id IS NOT NULL AND type = 'deposit' AND status = 'succeeded'
                      AND COALESCE(confirmed_at, created_at) >= ? AND COALESCE(confirmed_at, created_at) < ?", [$sinceTs, $date . ' 07:30:00'])) {
             $since[] = ['Deposits paid', $money($s->fetchColumn())];
-        }
-        if ($s = $q("SELECT COUNT(*), COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND created_at < ? AND payment_status = 'paid'", [$sinceTs, $date . ' 07:30:00'])) {
-            [$n, $sum] = $s->fetch(PDO::FETCH_NUM);
-            $since[] = ['Shop orders', (int)$n ? (int)$n . ' · ' . $money($sum) : '0'];
         }
         if ($s = $q("SELECT COUNT(*) FROM bookings WHERE status IN ('cancelled','late_cancelled') AND updated_at >= ? AND updated_at < ?", [$sinceTs, $date . ' 07:30:00'])) {
             $since[] = ['Cancellations', (string)(int)$s->fetchColumn()];
@@ -993,16 +847,6 @@ function emailAdminDailyBrief(PDO $db, string $date): bool {
             ? "<div style='font-size:13px;color:#065f46;font-weight:700;padding:6px 0 8px'>Free days: " . implode(', ', $free) . ". A good time to post on Instagram.</div>"
             : "<div style='font-size:13px;color:#065f46;font-weight:700;padding:6px 0 8px'>Every day this week has bookings. 🎉</div>";
 
-        // ── 5. Low stock ───────────────────────────────────────
-        $lowRows = '';
-        if (shopEnabled() && $s = $q("SELECT p.name, pv.colour, pv.size, pv.stock_qty FROM product_variants pv JOIN products p ON p.id = pv.product_id
-                     WHERE pv.stock_qty <= pv.low_stock_alert AND p.is_active = 1 ORDER BY pv.stock_qty ASC, p.name LIMIT 12")) {
-            foreach ($s->fetchAll() as $r) {
-                $v = trim(($r['colour'] ?? '') . ' ' . ($r['size'] ?? ''));
-                $lowRows .= $line($e($r['name']) . ($v !== '' ? ' · ' . $e($v) : ''), (int)$r['stock_qty'] <= 0 ? 'Sold out' : (int)$r['stock_qty'] . ' left', 'color:#b42318');
-            }
-        }
-
         // ── Assemble ───────────────────────────────────────────
         $dayName   = date('l', strtotime($date));
         $dateLabel = date('l j F Y', strtotime($date));
@@ -1019,7 +863,6 @@ function emailAdminDailyBrief(PDO $db, string $date): bool {
         if ($todoRows)  $html .= $h3('2 · Needs you today') . $boxOpen . $todoRows . "</div>";
         if ($sinceRows) $html .= $h3('3 · Since yesterday morning') . $boxOpen . $sinceRows . "</div>";
         $html .= $h3('4 · Week ahead') . $boxOpen . "<table role='presentation' style='width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed'>{$cells}</table>{$freeLine}</div>";
-        if ($lowRows)   $html .= $h3('5 · Low stock') . $boxOpen . $lowRows . "</div>";
         $html .= "<p style='text-align:center;margin-top:22px'><a href='{$adminUrl}' class='cta-btn'>Open admin panel</a></p>";
 
         $mail = createMailer();

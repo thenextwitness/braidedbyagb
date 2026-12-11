@@ -40,12 +40,10 @@ try {
 // ── Sidebar badge counts ──────────────────────────────────
 try {
     $pendingBookings = (int)$db->query("SELECT COUNT(*) FROM bookings WHERE status='pending'")->fetchColumn();
-    $pendingOrders   = (int)$db->query("SELECT COUNT(*) FROM orders   WHERE status='pending'")->fetchColumn();
     $pendingReviews  = (int)$db->query("SELECT COUNT(*) FROM reviews  WHERE status='pending'")->fetchColumn();
     $pendingCustomReq = (int)$db->query("SELECT COUNT(*) FROM custom_requests WHERE status='new'")->fetchColumn();
-    $lowStock        = (int)$db->query("SELECT COUNT(DISTINCT product_id) FROM product_variants WHERE stock_qty <= low_stock_alert AND stock_qty > 0")->fetchColumn();
 } catch (Exception $e) {
-    $pendingBookings = $pendingOrders = $pendingReviews = $lowStock = 0;
+    $pendingBookings = $pendingReviews = 0;
 }
 ?>
 <!DOCTYPE html>
@@ -104,25 +102,6 @@ try {
         </a>
         <a href="/admin/gallery" class="admin-nav-link <?= $currentPage === 'gallery' ? 'active' : '' ?>">
           <span class="nav-icon">🖼️</span> Gallery
-        </a>
-      </div>
-
-      <div class="admin-nav-section">
-        <p class="admin-nav-label">Shop</p>
-        <a href="/admin/orders" class="admin-nav-link <?= $currentPage === 'orders' ? 'active' : '' ?>">
-          <span class="nav-icon">📦</span> Orders
-          <?php if ($pendingOrders > 0): ?>
-            <span class="admin-badge"><?= $pendingOrders ?></span>
-          <?php endif; ?>
-        </a>
-        <a href="/admin/products" class="admin-nav-link <?= $currentPage === 'products' ? 'active' : '' ?>">
-          <span class="nav-icon">🛍️</span> Products
-          <?php if ($lowStock > 0): ?>
-            <span class="admin-badge admin-badge-warning"><?= $lowStock ?> low</span>
-          <?php endif; ?>
-        </a>
-        <a href="/admin/pipeline" class="admin-nav-link <?= $currentPage === 'pipeline' ? 'active' : '' ?>">
-          <span class="nav-icon">🔗</span> Pipeline
         </a>
       </div>
 

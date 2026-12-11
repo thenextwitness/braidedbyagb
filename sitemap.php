@@ -27,11 +27,6 @@ try {
     $services = $db->query("SELECT slug, updated_at FROM services WHERE is_active=1 ORDER BY display_order ASC")->fetchAll();
 } catch(Exception $e) { $services = []; }
 
-// Dynamic: products
-try {
-    $products = shopEnabled() ? $db->query("SELECT slug, updated_at FROM products WHERE is_active=1 ORDER BY display_order ASC")->fetchAll() : [];
-} catch(Exception $e) { $products = []; }
-
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
@@ -50,16 +45,6 @@ foreach ($services as $svc) {
     echo "    <lastmod>{$lastmod}</lastmod>\n";
     echo "    <changefreq>monthly</changefreq>\n";
     echo "    <priority>0.8</priority>\n";
-    echo "  </url>\n";
-}
-
-foreach ($products as $prod) {
-    $lastmod = $prod['updated_at'] ? date('Y-m-d', strtotime($prod['updated_at'])) : date('Y-m-d');
-    echo "  <url>\n";
-    echo "    <loc>{$base}/shop/" . htmlspecialchars($prod['slug']) . "</loc>\n";
-    echo "    <lastmod>{$lastmod}</lastmod>\n";
-    echo "    <changefreq>monthly</changefreq>\n";
-    echo "    <priority>0.7</priority>\n";
     echo "  </url>\n";
 }
 

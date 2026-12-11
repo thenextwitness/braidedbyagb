@@ -25,7 +25,7 @@ $endpoint = sanitize($_GET['endpoint'] ?? '');
 // payment had happened (confirm-*), charged any amount it sent (create-*-intent)
 // or let anyone overwrite a booking's receipt; pay-booking marked a deposit paid from
 // an unverified ID. Nothing calls them any more; the
-// live checkout uses cart-intent / order-intent + Stripe-verified finalize.
+// live checkout uses cart-intent + Stripe-verified finalize.
 // Answer 410 so a stale page fails loudly instead of creating a fake "paid" record.
 if (in_array($endpoint, ['confirm-booking', 'confirm-cart', 'confirm-order',
                          'create-payment-intent', 'create-order-payment-intent',
@@ -90,13 +90,6 @@ switch ($endpoint) {
         ");
         $stmt->execute([$serviceId]);
         jsonResponse(['addons' => $stmt->fetchAll()]);
-        break;
-
-    // ── PIPELINE ──────────────────────────────────────────
-    case 'pipeline':
-        $serviceId = (int)($_GET['service_id'] ?? 0);
-        if (!$serviceId) jsonResponse(['products' => []]);
-        jsonResponse(['products' => getLinkedProducts($serviceId)]);
         break;
 
     // ── VALIDATE DISCOUNT ─────────────────────────────────
@@ -192,7 +185,6 @@ switch ($endpoint) {
                 error_log('cart-intent price mismatch on item ' . $idx . ': client ' . json_encode([$it['total'] ?? null, $it['deposit'] ?? null]) . ' server ' . json_encode($sp));
                 jsonResponse(['error' => 'Prices have changed since you opened this page. Please refresh and try again.'], 409);
             }
-            $items[$idx]['server_products']    = $sp['products'];
             $items[$idx]['server_two_day_fee'] = (float)($sp['two_day_fee'] ?? 0);
             $items[$idx]['server_bh_fee']      = (float)($sp['bank_holiday_fee'] ?? 0);
         }
@@ -414,16 +406,6 @@ switch ($endpoint) {
                 if (!empty($it['addons']) && is_array($it['addons'])) {
                     foreach ($it['addons'] as $a) $insAddon->execute([$bookingId, (int)$a]);
                 }
-                if (!empty($it['server_products'])) {
-                    $oRef   = generateOrderRef();
-                    $pTotal = array_sum($it['server_products']);   // database prices, not the browser's
-                    $db->prepare("INSERT INTO orders (order_ref, customer_id, booking_id, subtotal, total, status, delivery_type, payment_method, from_pipeline) VALUES (?,?,?,?,?,'pending','shipping',?,1)")
-                       ->execute([$oRef, $customerId, $bookingId, $pTotal, $pTotal, $method]);
-                    $orderId = (int)$db->lastInsertId();
-                    $isP = $db->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_charged) VALUES (?,?,1,?)");
-                    foreach ($it['server_products'] as $prodId => $prodPrice) $isP->execute([$orderId, (int)$prodId, (float)$prodPrice]);
-                }
-
                 $insPayment->execute([$bookingId, $piId, $itDeposit, $method]);
 
                 foreach ($daysToCheck as $dChk) {
@@ -473,143 +455,6 @@ switch ($endpoint) {
             error_log('cart-intent (bank) email error (non-fatal): ' . $e->getMessage());
         }
         jsonResponse(['success' => true, 'group_ref' => $groupRef, 'refs' => $createdRefs]);
-        break;
-
-    // ── ORDER INTENT (pending-first shop order + Payment Element) ─────
-    // Replaces create-order-payment-intent + confirm-order. Writes the order as
-    // PENDING, then for Stripe creates a PaymentIntent (automatic_payment_methods)
-    // and returns its client_secret. Stock decrement, discount usage and
-    // confirmation emails happen in finalize on payment success, so abandoned
-    // card checkouts never consume stock. Bank transfer keeps prior behaviour.
-    case 'order-intent':
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(['error' => 'Method not allowed'], 405);
-        $data = json_decode(file_get_contents('php://input'), true) ?? [];
-        foreach (['items','name','email','phone','payment_method','total'] as $f) {
-            if (empty($data[$f])) jsonResponse(['error' => 'Missing: ' . $f], 400);
-        }
-        $method = $data['payment_method'];
-        if (!in_array($method, ['stripe', 'bank_transfer'], true)) jsonResponse(['error' => 'Invalid payment method'], 400);
-        if ($method === 'stripe' && !stripeConfigured()) {
-            jsonResponse(['error' => 'Card payment is not configured. Please use bank transfer.'], 500);
-        }
-
-        $db = getDB();
-        // Anti-tampering: every product must be on sale at exactly the database
-        // price, in a positive whole quantity (a negative quantity would have
-        // reduced the bill). Prices are then pinned to the database value.
-        if (!is_array($data['items'])) jsonResponse(['error' => 'Your basket is empty'], 400);
-        foreach ($data['items'] as $i => $item) {
-            $pid = (int)($item['productId'] ?? 0);
-            $vid = !empty($item['variantId']) ? (int)$item['variantId'] : null;
-            $qty = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 99]]);
-            $real = $pid > 0 ? serverProductPrice($db, $pid, $vid) : null;
-            if ($qty === false || $real === null || abs((float)($item['price'] ?? -1) - $real) > 0.005) {
-                error_log('order-intent price/qty mismatch on item ' . $i . ': ' . json_encode($item) . ' real ' . json_encode($real));
-                jsonResponse(['error' => 'Your basket is out of date. Please refresh and try again.'], 409);
-            }
-            $data['items'][$i]['price']    = $real;
-            $data['items'][$i]['quantity'] = $qty;
-        }
-        $db->beginTransaction();
-        try {
-            // NULL optin: a shop order must never change an email preference.
-            $customerId = findOrCreateCustomer(
-                $db,
-                sanitize($data['name']),
-                sanitizeEmail($data['email']),
-                sanitize($data['phone'])
-            );
-
-            $discountAmount = 0; $discountCodeId = null;
-            if (!empty($data['discount_code'])) {
-                $dStmt = $db->prepare("SELECT * FROM discount_codes WHERE code=? AND is_active=1 AND (uses_limit IS NULL OR uses_count < uses_limit) AND (expiry_date IS NULL OR expiry_date >= CURDATE())");
-                $dStmt->execute([strtoupper($data['discount_code'])]);
-                $dc = $dStmt->fetch();
-                if ($dc) {
-                    $sub            = array_reduce($data['items'], fn($s,$i) => $s + $i['price'] * $i['quantity'], 0);
-                    $discountAmount = $dc['type'] === 'percent' ? $sub * ($dc['value'] / 100) : min((float)$dc['value'], $sub);
-                    $discountCodeId = $dc['id'];
-                }
-            }
-
-            $sub      = array_reduce($data['items'], fn($s,$i) => $s + $i['price'] * $i['quantity'], 0);
-            $shipping = $data['delivery_type'] === 'local_pickup' ? 0 : ($sub >= 50 ? 0 : 3.99);
-            $total    = max(0, $sub - $discountAmount) + $shipping;
-            $ref      = generateOrderRef();
-
-            $stmt = $db->prepare("
-                INSERT INTO orders
-                    (order_ref, customer_id, subtotal, discount_amount, discount_code_id, shipping_cost,
-                     total, status, delivery_type, delivery_address, payment_method, payment_status, stripe_payment_id)
-                VALUES (?,?,?,?,?,?,?,'pending',?,?,?, 'pending', '')
-            ");
-            $stmt->execute([
-                $ref, $customerId, $sub, $discountAmount, $discountCodeId, $shipping, $total,
-                $data['delivery_type'], sanitize($data['delivery_address'] ?? ''), $method,
-            ]);
-            $orderId = (int)$db->lastInsertId();
-
-            $iStmt = $db->prepare("INSERT INTO order_items (order_id, product_id, variant_id, quantity, price_charged) VALUES (?,?,?,?,?)");
-            foreach ($data['items'] as $item) {
-                $iStmt->execute([$orderId, (int)$item['productId'], $item['variantId'] ? (int)$item['variantId'] : null, (int)$item['quantity'], (float)$item['price']]);
-            }
-
-            // Bank transfer: reserve stock + discount usage now, acknowledge now
-            // (mirrors previous confirm-order behaviour; payment stays pending).
-            if ($method === 'bank_transfer') {
-                foreach ($data['items'] as $item) {
-                    decrementProductStock($db, (int)$item['productId'], !empty($item['variantId']) ? (int)$item['variantId'] : null, (int)$item['quantity']);
-                }
-                if ($discountCodeId) $db->prepare("UPDATE discount_codes SET uses_count = uses_count + 1 WHERE id=?")->execute([$discountCodeId]);
-                // Remembered so cancelling the order puts the stock back (syncOrderStock).
-                // Never allowed to fail the order.
-                try { $db->prepare("UPDATE orders SET stock_deducted = 1 WHERE id = ?")->execute([$orderId]); }
-                catch (Throwable $e) { error_log('order-intent stock flag: ' . $e->getMessage()); }
-            }
-
-            $db->commit();
-        } catch (Exception $e) {
-            if ($db->inTransaction()) $db->rollBack();
-            error_log('order-intent error: ' . $e->getMessage());
-            jsonResponse(['error' => 'Order could not be saved. Please try again or contact us.'], 500);
-        }
-
-        if ($method === 'stripe') {
-            $totalPence = (int) round($total * 100);
-            if ($totalPence < 30) jsonResponse(['error' => 'Order total is too small to charge by card.'], 400);
-            try {
-                $intent = stripeCreatePaymentIntent($totalPence, 'gbp', [
-                    'kind'      => 'order',
-                    'order_id'  => $orderId,
-                    'order_ref' => $ref,
-                    'source'    => 'braidedbyagb_shop',
-                ], 'order_' . $orderId);
-                $cs  = $intent['client_secret'] ?? null;
-                $pid = $intent['id'] ?? null;
-                if (!$cs || !$pid) throw new RuntimeException('No client secret');
-                $db->prepare("UPDATE orders SET stripe_payment_id=? WHERE id=?")->execute([$pid, $orderId]);
-                jsonResponse(['success' => true, 'client_secret' => $cs, 'ref' => $ref]);
-            } catch (Throwable $e) {
-                error_log('order-intent PI error: ' . $e->getMessage());
-                // Void the unpaid pending order so it doesn't linger.
-                $db->prepare("UPDATE orders SET status='cancelled' WHERE id=? AND payment_status='pending'")->execute([$orderId]);
-                jsonResponse(['error' => 'Payment could not be initiated. Please try again.'], 500);
-            }
-        }
-
-        // Bank transfer — acknowledge immediately (unchanged behaviour).
-        try {
-            if (is_readable(__DIR__ . '/../includes/mailer.php')) {
-                require_once __DIR__ . '/../includes/mailer.php';
-                $customer = ['name' => sanitize($data['name']), 'email' => sanitizeEmail($data['email'])];
-                $orderRow = $db->query("SELECT * FROM orders WHERE id={$orderId}")->fetch();
-                emailOrderConfirmation($orderRow, $customer, $data['items']);
-                emailAdminNewOrder($orderRow, $customer, $data['items']);
-            }
-        } catch (Throwable $e) {
-            error_log('order-intent (bank) email error (non-fatal): ' . $e->getMessage());
-        }
-        jsonResponse(['success' => true, 'ref' => $ref]);
         break;
 
     // ── PAY-BOOKING INTENT (deposit link, pay.php + Payment Element) ──

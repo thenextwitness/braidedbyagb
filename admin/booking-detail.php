@@ -37,9 +37,6 @@ $payments = $db->prepare("SELECT * FROM payments WHERE booking_id=? ORDER BY cre
 $payments->execute([$bookingId]);
 $payments = $payments->fetchAll();
 
-$pipelineOrder = $db->prepare("SELECT o.*, GROUP_CONCAT(p.name SEPARATOR ', ') as products FROM orders o JOIN order_items oi ON oi.order_id=o.id JOIN products p ON p.id=oi.product_id WHERE o.booking_id=? AND o.from_pipeline=1 GROUP BY o.id");
-$pipelineOrder->execute([$bookingId]);
-$pipelineOrder = $pipelineOrder->fetch();
 
 // Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -816,21 +813,9 @@ function rebookWeeks(w) {
     <?php endif; ?>
   </div>
 
-  <!-- Pipeline / notes -->
+  <!-- Notes -->
   <div class="detail-card">
-    <div class="detail-card-title">🔗 Pipeline Order & Notes</div>
-    <?php if ($pipelineOrder): ?>
-    <div style="background:#faf8fd;border:1px solid var(--admin-border);border-radius:var(--admin-radius);padding:10px 14px;margin-bottom:12px;font-size:0.8rem">
-      <strong>Pipeline order placed:</strong> <?= htmlspecialchars($pipelineOrder['products']) ?><br>
-      <span style="color:var(--admin-muted)">£<?= number_format($pipelineOrder['total'],2) ?> ·
-      <span class="status-badge status-<?= $pipelineOrder['status'] ?>"><?= ucfirst($pipelineOrder['status']) ?></span>
-      </span>
-      <a href="/admin/orders/<?= $pipelineOrder['id'] ?>" class="btn-admin btn-admin-outline btn-admin-sm" style="margin-top:6px;display:inline-block">View order</a>
-    </div>
-    <?php else: ?>
-    <p style="font-size:0.78rem;color:var(--admin-muted);margin-bottom:12px">No pipeline order for this booking.</p>
-    <?php endif; ?>
-
+    <div class="detail-card-title">📝 Notes</div>
     <form method="POST">
       <input type="hidden" name="action" value="update_notes">
       <div class="admin-form-group">

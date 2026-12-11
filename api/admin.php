@@ -771,7 +771,7 @@ switch ($endpoint) {
         // ── DELETE customer ───────────────────────────────────
         // Blocked if customer has any pending or confirmed bookings.
         // All completed/cancelled booking history, notes, loyalty records,
-        // orders, and payments are permanently removed.
+        // and payments are permanently removed.
         if ($method === 'DELETE' && $id) {
             // Guard: refuse deletion if active bookings exist
             $activeStmt = $db->prepare("SELECT COUNT(*) FROM bookings WHERE customer_id=? AND status IN ('pending','confirmed')");
@@ -800,14 +800,6 @@ switch ($endpoint) {
                 }
                 $db->prepare("DELETE FROM bookings WHERE customer_id=?")->execute([$id]);
 
-                // 2. Order-linked records
-                $orderIds = $db->prepare("SELECT id FROM orders WHERE customer_id=?");
-                $orderIds->execute([$id]);
-                foreach ($orderIds->fetchAll(PDO::FETCH_COLUMN) as $oid) {
-                    $db->prepare("DELETE FROM order_items WHERE order_id=?")->execute([$oid]);
-                }
-                $db->prepare("DELETE FROM orders WHERE customer_id=?")->execute([$id]);
-
                 // 3. Customer-linked records
                 $db->prepare("DELETE FROM customer_notes WHERE customer_id=?")->execute([$id]);
 
@@ -827,62 +819,6 @@ switch ($endpoint) {
 
         http_response_code(405); echo json_encode(['error' => 'Method not allowed']); exit;
 
-    // ── ORDERS ───────────────────────────────────────────────
-    // GET  /api/admin/orders[?status=&page=]
-    // GET  /api/admin/orders/{id}
-    // POST /api/admin/orders/{id}/status  { "status": "dispatched" }
-    case 'orders':
-        requireAuth();
-        $db = getDB();
-        if ($method === 'GET' && !$id) {
-            $status = sanitize($_GET['status'] ?? '');
-            $page   = max(1, (int)($_GET['page'] ?? 1));
-            $per    = 20; $offset = ($page - 1) * $per;
-            $where  = ['1=1']; $params = [];
-            if ($status) { $where[] = 'o.status=?'; $params[] = $status; }
-            $wc = implode(' AND ', $where);
-            $cstmt = $db->prepare("SELECT COUNT(*) FROM orders o WHERE $wc");
-            $cstmt->execute($params); $total = (int)$cstmt->fetchColumn();
-            $stmt  = $db->prepare("SELECT o.*, c.name as c_name, c.email as c_email FROM orders o JOIN customers c ON c.id=o.customer_id WHERE $wc ORDER BY o.created_at DESC LIMIT $per OFFSET $offset");
-            $stmt->execute($params);
-            echo json_encode(['orders' => $stmt->fetchAll(), 'total' => $total]);
-            exit;
-        }
-        if ($method === 'GET' && $id) {
-            $ostmt = $db->prepare("SELECT o.*, c.name as c_name, c.email as c_email FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=?");
-            $ostmt->execute([$id]); $order = $ostmt->fetch();
-            if (!$order) { http_response_code(404); echo json_encode(['error' => 'Not found']); exit; }
-            $istmt = $db->prepare("SELECT oi.*, p.name FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=?");
-            $istmt->execute([$id]); $order['items'] = $istmt->fetchAll();
-            echo json_encode($order); exit;
-        }
-        if ($method === 'POST' && $id && $action === 'status') {
-            $newStatus = sanitize($body['status'] ?? '');
-            $allowed   = ['pending','processing','dispatched','delivered','cancelled','refunded'];
-            if (!in_array($newStatus, $allowed)) { http_response_code(400); echo json_encode(['error' => 'Invalid status']); exit; }
-            $db->prepare("UPDATE orders SET status=? WHERE id=?")->execute([$newStatus, $id]);
-            syncOrderExtras($db, (int)$id);   // books + stock follow the status
-            if ($newStatus === 'dispatched') {
-                // Optional tracking number from mobile app
-                $trackingNumber = trim(sanitize($body['tracking_number'] ?? ''));
-                if ($trackingNumber !== '') {
-                    try {
-                        $db->prepare("UPDATE orders SET tracking_number=?, dispatched_at=NOW() WHERE id=?")->execute([$trackingNumber, $id]);
-                    } catch (Throwable $e) { error_log('Admin API set tracking: ' . $e->getMessage()); }
-                }
-                try {
-                    require_once __DIR__ . '/../includes/mailer.php';
-                    $o = $db->query("SELECT o.*, c.name as c_name, c.email as c_email FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=$id")->fetch();
-                    if ($o) emailOrderDispatched($o, ['name' => $o['c_name'], 'email' => $o['c_email']], $trackingNumber);
-                } catch (Throwable $e) { error_log('Admin API dispatch email: ' . $e->getMessage()); }
-            }
-            echo json_encode(['success' => true]); exit;
-        }
-        http_response_code(405); echo json_encode(['error' => 'Method not allowed']); exit;
-
-    // ── SETTINGS ─────────────────────────────────────────────
-    // GET  /api/admin/settings
-    // POST /api/admin/settings  { "key": "...", "value": "..." }
     case 'settings':
         requireAuth();
         $db = getDB();
@@ -1348,11 +1284,10 @@ switch ($endpoint) {
                 SELECT r.id, r.rating, r.review_text, r.status, r.submitted_at,
                        c.name as c_name,
                        s.name as s_name,
-                       p.name as p_name
+                       NULL as p_name
                 FROM reviews r
                 JOIN customers c ON c.id=r.customer_id
                 LEFT JOIN services s ON s.id=r.service_id
-                LEFT JOIN products p ON p.id=r.product_id
                 WHERE $wc
                 ORDER BY r.submitted_at DESC
                 LIMIT 50
