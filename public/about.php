@@ -19,7 +19,7 @@ require_once __DIR__ . '/../includes/helpers.php';
   <meta property="og:url" content="https://braidedbyagb.co.uk/about">
   <meta property="og:title" content="About — BraidedbyAGB · African Hair Braiding Specialist">
   <meta property="og:description" content="The story behind BraidedbyAGB — a passionate African hair braiding specialist in Farnborough, UK.">
-  <meta property="og:image" content="https://braidedbyagb.co.uk/assets/images/founder.png">
+  <meta property="og:image" content="https://braidedbyagb.co.uk/assets/images/founder-glory.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
@@ -49,11 +49,14 @@ require_once __DIR__ . '/../includes/helpers.php';
     <div class="container">
       <div class="about-story-grid">
         <div data-animate="fadeLeft">
-          <div class="founder-img-frame" style="max-width:480px">
-            <img src="/assets/images/founder.png"
-                 alt="BraidedbyAGB founder"
-                 class="founder-img"
-                 onerror="this.parentElement.classList.add('no-img')">
+          <!-- Same photo + arch frame as the homepage (owner-approved 11 Dec 2026) -->
+          <style>
+            .about-arch{position:relative;width:min(340px,80vw);margin:0 auto 14px}
+            .about-arch::before{content:'';position:absolute;inset:14px -14px -14px 14px;border:2px solid #F0C030;border-radius:170px 170px 16px 16px}
+            .about-arch img{position:relative;display:block;width:100%;aspect-ratio:640/794;object-fit:cover;object-position:50% 0;border-radius:170px 170px 16px 16px;box-shadow:0 18px 44px rgba(122,0,80,.18)}
+          </style>
+          <div class="about-arch">
+            <img src="/assets/images/founder-glory.jpg" alt="Glory, founder and lead stylist of BraidedbyAGB" width="640" height="794">
           </div>
         </div>
         <div class="about-story-text" data-animate="fadeRight">
