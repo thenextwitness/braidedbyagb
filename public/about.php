@@ -34,7 +34,7 @@ require_once __DIR__ . '/../includes/helpers.php';
 <main class="page-content">
 
   <section class="page-hero">
-    <div class="page-hero-bg"></div>
+    <div class="page-hero-bg" style="background:linear-gradient(145deg,#3D0028 0%,#5E0A45 55%,#7A0050 100%)"></div>
     <div class="container">
       <div class="page-hero-content" data-animate="fadeUp">
         <p class="section-label" style="justify-content:center;color:var(--color-gold)"><span>Our Story</span></p>
