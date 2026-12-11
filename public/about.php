@@ -52,7 +52,6 @@ require_once __DIR__ . '/../includes/helpers.php';
           <!-- Same photo + arch frame as the homepage (owner-approved 11 Dec 2026) -->
           <style>
             .about-arch{position:relative;width:min(340px,80vw);margin:0 auto 14px}
-            .about-arch::before{content:'';position:absolute;inset:-10px;border:2px solid #F0C030;border-radius:180px 180px 26px 26px}
             .about-arch img{position:relative;display:block;width:100%;aspect-ratio:640/794;object-fit:cover;object-position:50% 0;border-radius:170px 170px 16px 16px;box-shadow:0 18px 44px rgba(122,0,80,.18)}
           </style>
           <div class="about-arch">
