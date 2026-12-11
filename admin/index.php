@@ -54,10 +54,10 @@ $tpSaved = ($_GET['target'] ?? '') === 'saved';
   .tgt{background:#fff;border:1px solid var(--admin-border,#e5dff0);border-radius:14px;padding:18px 22px;margin-bottom:20px}
   .tgt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   .tgt-t{font-family:Montserrat,sans-serif;font-weight:800;color:#4B0082;font-size:16px}
-  .tgt-edit{font-size:12px;color:#7A0050;font-weight:700;margin-left:10px;cursor:pointer;list-style:none;display:inline}
+  .tgt-edit{font-size:12px;color:#CC1A8A;font-weight:700;margin-left:10px;cursor:pointer;list-style:none;display:inline}
   .tgt-edit::-webkit-details-marker{display:none}
   .tgt-days{background:#F9EEF9;color:#800080;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700}
-  .tgt-big{font-family:Montserrat,sans-serif;font-weight:800;font-size:40px;color:#7A0050;line-height:1}
+  .tgt-big{font-family:Montserrat,sans-serif;font-weight:800;font-size:40px;color:#CC1A8A;line-height:1}
   .tgt-big small{font-size:16px;color:#4B0082}
   .tgt-sub{font-size:14px;color:#4B0082;font-weight:700;margin:6px 0 12px}
   .tgt-bar{height:14px;background:#F1E6F4;border-radius:8px;overflow:hidden}
@@ -136,7 +136,7 @@ try { $vs = visitStats($db, $visDays); } catch (Throwable $e) { $vs = null; }
   .vis-src{display:grid;grid-template-columns:110px minmax(0,1fr) 38px;align-items:center;gap:8px;font-size:13px;margin-bottom:7px}
   .vis-src .lab{font-weight:700;color:#2b1d38}
   .vis-track{height:12px;background:#F1E6F4;border-radius:7px;overflow:hidden}
-  .vis-fill{height:100%;background:linear-gradient(90deg,#800080,#7A0050);border-radius:7px}
+  .vis-fill{height:100%;background:linear-gradient(90deg,#800080,#CC1A8A);border-radius:7px}
   .vis-fill.ad{background:linear-gradient(90deg,#B8941F,#D4AF37)}
   .vis-src .n{text-align:right;font-weight:700;color:#4B0082}
   .vis-bk{grid-column:2/4;font-size:11.5px;color:#1a7f4b;font-weight:700;margin-top:-4px}

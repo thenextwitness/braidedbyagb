@@ -231,7 +231,7 @@ $duration = formatDuration((int)$svc['duration_mins']);
       color: var(--color-primary);
       margin-bottom: 14px;
       padding-bottom: 8px;
-      border-bottom: 2px solid rgba(122,0,80,0.12);
+      border-bottom: 2px solid rgba(204,26,138,0.12);
     }
 
     /* ── Variants table ── */

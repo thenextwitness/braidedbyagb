@@ -237,7 +237,7 @@ fun CustomerDetailScreen(customerId: Int, navController: NavController) {
 
             when {
                 isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Color(0xFF7A0050))
+                    CircularProgressIndicator(color = Color(0xFFCC1A8A))
                 }
                 error != null && customer == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(error ?: "Error", color = Color(0xFFDC2626))
@@ -278,7 +278,7 @@ fun CustomerDetailScreen(customerId: Int, navController: NavController) {
                                 Column(Modifier.padding(16.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Box(
-                                            Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF7A0050)),
+                                            Modifier.size(52.dp).clip(CircleShape).background(Color(0xFFCC1A8A)),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(c.name.firstOrNull()?.uppercaseChar()?.toString() ?: "?", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
@@ -296,7 +296,7 @@ fun CustomerDetailScreen(customerId: Int, navController: NavController) {
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             c.tags.split(",").filter { it.isNotBlank() }.forEach { tag ->
                                                 Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFFAF5FF)) {
-                                                    Text(tag.trim(), modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7A0050))
+                                                    Text(tag.trim(), modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFCC1A8A))
                                                 }
                                             }
                                         }
@@ -308,7 +308,7 @@ fun CustomerDetailScreen(customerId: Int, navController: NavController) {
                         // Metrics
                         item {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                MetricTile(Modifier.weight(1f), "LTV", "£%.2f".format(c.ltv), Color(0xFF7A0050))
+                                MetricTile(Modifier.weight(1f), "LTV", "£%.2f".format(c.ltv), Color(0xFFCC1A8A))
                                 MetricTile(Modifier.weight(1f), "Completed", "${c.completedCount}", Color(0xFF16A34A))
                                 MetricTile(Modifier.weight(1f), "Points", "${c.loyaltyPoints} pts", Color(0xFFCA8A04))
                             }
@@ -321,7 +321,7 @@ fun CustomerDetailScreen(customerId: Int, navController: NavController) {
                                     onClick = { showNoteDialog = true },
                                     modifier = Modifier.weight(1f),
                                     enabled = isOnline,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7A0050))
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFCC1A8A))
                                 ) { Text("+ Note", fontSize = 13.sp) }
                                 Button(
                                     onClick = { showPointsDialog = true },

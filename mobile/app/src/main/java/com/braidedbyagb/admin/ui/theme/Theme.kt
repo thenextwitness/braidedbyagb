@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 // BraidedbyAGB brand colours
-val Primary       = Color(0xFF7A0050)   // hot pink/magenta — buttons, accents
-val PrimaryDark   = Color(0xFF7A0050)   // hover / dark variant
+val Primary       = Color(0xFFCC1A8A)   // hot pink/magenta — buttons, accents
+val PrimaryDark   = Color(0xFFA8146E)   // hover / dark variant
 val Gold          = Color(0xFFF0C030)   // loyalty points
 val ScreenBg      = Color(0xFFF5F0F8)   // light lavender page background
 val TextMain      = Color(0xFF2A0020)   // dark purple body text

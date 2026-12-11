@@ -316,7 +316,7 @@ $optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubsc
       </p>
       <form method="POST" onsubmit="return confirm('Remove <?= $cNameJs ?>\'s personal details?\n\nTheir bookings and payments stay for your accounts. This cannot be undone.')">
         <input type="hidden" name="action" value="anonymise">
-        <button class="btn-admin btn-admin-sm" style="background:#fff;color:#7A0050;border:2px solid #7A0050;width:100%;font-weight:700">Remove Personal Details</button>
+        <button class="btn-admin btn-admin-sm" style="background:#fff;color:#7A0050;border:2px solid #CC1A8A;width:100%;font-weight:700">Remove Personal Details</button>
       </form>
     <?php endif; ?>
   </div>

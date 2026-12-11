@@ -12,7 +12,7 @@ if (!defined('AGB_HEAD_META')) {
     define('AGB_HEAD_META', 1);
 ?>
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#7A0050">
+<meta name="theme-color" content="#CC1A8A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

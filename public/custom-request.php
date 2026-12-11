@@ -192,7 +192,7 @@ $pageTitle = 'Custom Style Request';
     .cr-input:focus, .cr-select:focus, .cr-textarea:focus {
       border-color: var(--color-primary);
       background: #fff;
-      box-shadow: 0 0 0 3px rgba(122,0,80,0.1);
+      box-shadow: 0 0 0 3px rgba(204,26,138,0.1);
     }
     .cr-textarea { resize: vertical; min-height: 120px; }
     .cr-upload-zone {

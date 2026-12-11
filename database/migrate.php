@@ -2134,6 +2134,16 @@ step('brand colour: primary #CC1A8A -> #7A0050',
     fn() => $db->exec("UPDATE settings SET setting_value = '#7A0050' WHERE setting_key LIKE 'brand_%' AND UPPER(setting_value) = '#CC1A8A'"),
     $report);
 
+// Owner (12 Dec 2026): colours back to how they were before today. Undo the two
+// brand-setting changes above (only rows those steps changed to #7A0050).
+step('brand colours restored: primary #CC1A8A, primary dark #A8146E',
+    fn() => (int)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key IN ('brand_color_primary','brand_color_primary_dark') AND UPPER(setting_value) = '#7A0050'")->fetchColumn() === 0,
+    function() use ($db) {
+        $db->exec("UPDATE settings SET setting_value = '#CC1A8A' WHERE setting_key = 'brand_color_primary' AND UPPER(setting_value) = '#7A0050'");
+        $db->exec("UPDATE settings SET setting_value = '#A8146E' WHERE setting_key = 'brand_color_primary_dark' AND UPPER(setting_value) = '#7A0050'");
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

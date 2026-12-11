@@ -1,6 +1,6 @@
 /* ============================================================
    BraidedbyAGB — Customer account / auth pages
-   Uses the brand tokens from brand.css (--color-primary #7A0050,
+   Uses the brand tokens from brand.css (--color-primary #CC1A8A,
    --color-deep-purple #7A0050, --color-gold #F0C030).
    ============================================================ */
 
@@ -43,8 +43,8 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .auth-input:focus {
-  outline: none; border-color: var(--color-primary, #7A0050);
-  box-shadow: 0 0 0 3px rgba(122,0,80, 0.12);
+  outline: none; border-color: var(--color-primary, #CC1A8A);
+  box-shadow: 0 0 0 3px rgba(204, 26, 138, 0.12);
 }
 .auth-code-input {
   text-align: center; letter-spacing: 12px; font-size: 1.7rem;
@@ -54,7 +54,7 @@
 .auth-btn {
   width: 100%; box-sizing: border-box; cursor: pointer;
   padding: 14px 18px; font-size: 1rem; font-weight: 700;
-  color: #fff; background: var(--color-primary, #7A0050);
+  color: #fff; background: var(--color-primary, #CC1A8A);
   border: none; border-radius: 10px; margin-top: 4px;
   transition: filter 0.15s, transform 0.05s;
 }
@@ -63,7 +63,7 @@
 .auth-btn.secondary { background: #F3E9F7; color: var(--color-deep-purple, #7A0050); }
 
 .auth-alt { text-align: center; margin-top: 18px; font-size: 0.9rem; }
-.auth-alt a, .auth-link { color: var(--color-primary, #7A0050); text-decoration: none; font-weight: 600; cursor: pointer; }
+.auth-alt a, .auth-link { color: var(--color-primary, #CC1A8A); text-decoration: none; font-weight: 600; cursor: pointer; }
 .auth-alt a:hover, .auth-link:hover { text-decoration: underline; }
 
 .auth-msg { border-radius: 10px; padding: 12px 15px; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.45; }
@@ -80,7 +80,7 @@
   background: #FCFAFE; cursor: pointer; font-size: 1rem; font-weight: 700;
   color: var(--color-deep-purple, #7A0050);
 }
-.role-choice button:hover { border-color: var(--color-primary, #7A0050); }
+.role-choice button:hover { border-color: var(--color-primary, #CC1A8A); }
 
 /* ── Account dashboard ───────────────────────────────────── */
 .account-head { margin-bottom: 28px; }
@@ -95,7 +95,7 @@
   padding: 9px 16px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
   color: #6B5575; background: #F3E9F7; text-decoration: none;
 }
-.account-tab.active { background: var(--color-primary, #7A0050); color: #fff; }
+.account-tab.active { background: var(--color-primary, #CC1A8A); color: #fff; }
 
 .account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
 .account-card {
@@ -121,4 +121,4 @@
 
 .account-empty { text-align: center; color: #8A7595; padding: 40px 16px; }
 
-.account-signout { color: var(--color-primary, #7A0050); font-weight: 600; text-decoration: none; }
+.account-signout { color: var(--color-primary, #CC1A8A); font-weight: 600; text-decoration: none; }

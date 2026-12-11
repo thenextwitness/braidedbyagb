@@ -93,7 +93,7 @@ fun CustomersScreen(onCustomerClick: (Int) -> Unit = {}) {
         Spacer(Modifier.height(8.dp))
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Color(0xFF7A0050))
+                CircularProgressIndicator(color = Color(0xFFCC1A8A))
             }
             error != null && customers.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(error!!, color = Color(0xFFDC2626))
@@ -130,7 +130,7 @@ private fun CustomerCard(customer: Customer, onClick: () -> Unit) {
                 Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF7A0050)),
+                    .background(Color(0xFFCC1A8A)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -176,7 +176,7 @@ private fun CustomerCard(customer: Customer, onClick: () -> Unit) {
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF7A0050)
+                                    color = Color(0xFFCC1A8A)
                                 )
                             }
                         }
