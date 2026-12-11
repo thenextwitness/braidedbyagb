@@ -557,3 +557,6 @@ main { background: linear-gradient(180deg, #F6E4F8 0%, #FBF4FB 30%, #FFFFFF 60%,
 .logo-text { display: flex; flex-direction: column; line-height: 1; }
 .logo-brand { font-family: var(--font-primary); font-size: 1.2rem; font-weight: 900; color: #fff; letter-spacing: 0.02em; }
 .logo-tagline { font-family: var(--font-primary); font-size: 0.55rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-gold); margin-top: 3px; }
+
+/* Menu "Book Now": dark text on gold, like the main Book Appointment button */
+.sp-mobile-menu a.btn-gold { color: #2A0020; }
