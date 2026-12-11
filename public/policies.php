@@ -84,10 +84,9 @@ require_once __DIR__ . '/../includes/helpers.php';
             <h2 class="policy-section-title">📅 Cancellation Policy</h2>
             <p>We understand that life happens. However, late cancellations affect other clients and our scheduling significantly.</p>
             <div class="policy-highlight">
-              <strong>Cancellations must be made at least 48 hours before your appointment.</strong> Cancellations made within 48 hours of the appointment will result in the deposit being forfeited.
+              <strong>Deposits are never refunded.</strong> Cancel or reschedule with <strong>48+ hours' notice</strong> and your deposit can be moved to a new appointment within 30 days. Within 48 hours, the deposit is lost.
             </div>
-            <p>To cancel your appointment, please WhatsApp us on <a href="<?= waUrl() ?>"><?= waNumberDisplay() ?></a> with your booking reference number.</p>
-            <p>If you cancel with more than 48 hours' notice and wish to rebook, your deposit will be transferred to a new appointment within 30 days.</p>
+            <p>To cancel or reschedule, please WhatsApp us on <a href="<?= waUrl() ?>"><?= waNumberDisplay() ?></a> with your booking reference number.</p>
           </div>
 
           <div class="policy-section" id="late-arrival">

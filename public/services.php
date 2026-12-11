@@ -173,7 +173,7 @@ foreach ($grouped as $catName => $rows) {
           <span class="policy-icon">📅</span>
           <div>
             <h5>48-Hour Cancellation</h5>
-            <p>Cancellations must be made at least 48 hours in advance.</p>
+            <p>With 48+ hours' notice your deposit can move to a new date.</p>
           </div>
         </div>
         <div class="policy-reminder-item">

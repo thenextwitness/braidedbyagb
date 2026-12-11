@@ -369,7 +369,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
     <p class="sp-lead">At BraidedbyAGB, your time and ours are valuable. Please read and respect our policies for a smooth experience.</p>
     <div class="sp-policy-grid">
       <div class="sp-policy-card"><div class="sp-policy-icon">📅</div><h4>Booking &amp; Deposit</h4><p>Book on the website (contact us if your style isn't listed). A non-refundable deposit secures your slot.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">⏰</div><h4>Cancellations</h4><p>Please give at least 48 hours notice to cancel or reschedule. Cancellations with less than 48 hours notice will forfeit the deposit.</p></div>
+      <div class="sp-policy-card"><div class="sp-policy-icon">⏰</div><h4>Cancellations</h4><p>Deposits are never refunded. With 48+ hours' notice your deposit can move to a new appointment within 30 days; within 48 hours it is lost.</p></div>
       <div class="sp-policy-card"><div class="sp-policy-icon">🕐</div><h4>Late Arrivals</h4><p>Please arrive on time. 20+ mins late: £20 fee. 30+ mins late: may be cancelled or rescheduled.</p></div>
       <div class="sp-policy-card"><div class="sp-policy-icon">💇</div><h4>Hair Preparation</h4><p>Please arrive with clean, detangled, and fully dry hair. Hair requiring washing or detangling may incur an additional charge.</p></div>
       <div class="sp-policy-card"><div class="sp-policy-icon">✨</div><h4>Extensions</h4><p>Prices are labour only. Need extensions provided? Request them when you book and pay for them upfront.</p></div>

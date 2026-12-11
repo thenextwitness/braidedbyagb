@@ -198,7 +198,7 @@ if (has('^(hi|hello|hey|hiya|good (morning|afternoon|evening)|howdy|sup|yo)\b', 
 
 // CANCELLATION
 } elseif (has('\b(cancel|cancellation|reschedul|rearrange|change.*date|postpone)\b', $q)) {
-    $reply = "Cancellation policy:\n\n- Cancel at least {$cancel} hours before your appointment\n- Deposits are non-refundable\n- To cancel or reschedule, WhatsApp us on {$phone}\n\nThe sooner you let us know, the better!";
+    $reply = "Cancellation policy:\n\n- Deposits are never refunded\n- With at least {$cancel} hours' notice, your deposit can move to a new appointment within 30 days\n- Within {$cancel} hours, the deposit is lost\n- To cancel or reschedule, WhatsApp us on {$phone}\n\nThe sooner you let us know, the better!";
     $wa = true;
     $qr = ['How do I contact you?', 'How do I rebook?'];
 
