@@ -257,7 +257,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
 
 <main class="page-content" style="background:var(--color-bg-light)">
 
-  <section class="page-hero bg-light" style="padding:115px 0 100px">
+  <section class="page-hero bg-light" style="padding:50px 0 100px">
     <div class="page-hero-bg" style="background:linear-gradient(145deg,#3D0028 0%,#5E0A45 55%,#7A0050 100%)"></div>
     <div class="container">
       <div class="page-hero-content">
