@@ -59,7 +59,7 @@
 .sp-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 .sp-mobile-menu {
   display: none; flex-direction: column; gap: 4px;
-  background: var(--color-deep-purple); padding: 16px 24px 20px;
+  background: #3D0028; padding: 16px 24px 20px; /* matches the bar (owner, 12 Dec 2026) */
   border-top: 1px solid rgba(255,255,255,0.1);
 }
 .sp-mobile-menu.open { display: flex; }
