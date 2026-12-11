@@ -110,7 +110,7 @@ require_once __DIR__ . '/../includes/helpers.php';
   <!-- Why choose us -->
   <section class="section" style="background:var(--color-white)">
     <div class="container">
-      <div class="about-story-grid">
+      <div style="max-width:720px;margin:0 auto">
         <div class="about-story-text" data-animate="fadeLeft">
           <p class="section-label"><span>Why Choose BraidedbyAGB</span></p>
           <h2 class="section-title">Flawless Artistry,<br>Every Time</h2>
@@ -134,15 +134,6 @@ require_once __DIR__ . '/../includes/helpers.php';
               </div>
             </div>
             <?php endforeach; ?>
-          </div>
-        </div>
-        <div data-animate="fadeRight">
-          <div style="background:var(--gradient-hero);border-radius:var(--border-radius-xl);padding:var(--space-12);color:white;text-align:center">
-            <p class="font-accent" style="font-size:2rem;color:var(--color-gold);display:block;margin-bottom:var(--space-4)">"Get the Look<br>You Deserve!"</p>
-            <p style="color:rgba(255,255,255,0.75);line-height:1.7;margin-bottom:var(--space-8)">Specializing in flawless, long-lasting braids — authentic African hair braiding designs just for you.</p>
-            <a href="/booking" class="btn btn-gold btn-lg">Book Now</a>
-            <p style="margin-top:var(--space-5);font-family:var(--font-primary);font-weight:800;font-size:1.2rem"><?= waNumberDisplay() ?></p>
-            <p style="font-size:var(--text-sm);color:rgba(255,255,255,0.5);margin-top:var(--space-1)">Farnborough, Hampshire, UK</p>
           </div>
         </div>
       </div>
