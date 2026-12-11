@@ -514,3 +514,27 @@
   .sp-studio-grid { gap: 20px; }
 }
 .sp-founder2-body > p.sp-founder2-more { margin-top: 16px; }
+
+/* ── One flowing page + short homepage (owner-approved 12 Dec 2026, docs/mockups/2026-12-homepage-one-flow.png, 2026-12-homepage-short.png) ── */
+main { background: linear-gradient(180deg, #F6E4F8 0%, #FBF4FB 30%, #FFFFFF 60%, #FBF4FB 85%, #F6E4F8 100%); }
+.sp-about, .sp-testimonials, .sp-quick { background: transparent; }
+.sp-hero { border-radius: 0 0 28px 28px; }
+.sp-section + .sp-section::before { content: '\2726'; display: block; text-align: center; color: #D9A515; font-size: 15px; margin: -24px 0 34px; }
+.sp-quick .sp-container { max-width: 760px; text-align: center; }
+.sp-quick .sp-label { justify-content: center; }
+.sp-qgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+.sp-qgrid a {
+  display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--color-border);
+  border-radius: 14px; padding: 15px 14px; font-family: var(--font-primary); font-weight: 800; font-size: 0.9rem;
+  color: var(--color-deep-purple); text-decoration: none; text-align: left; transition: border-color .2s, box-shadow .2s;
+}
+.sp-qgrid a:hover { border-color: var(--color-primary); box-shadow: 0 8px 22px rgba(122,0,80,.1); }
+.sp-qgrid a i { font-style: normal; font-size: 1.25rem; }
+.sp-qgrid a small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.76rem; color: var(--color-text-muted); margin-top: 2px; }
+.sp-quick-book { margin-top: 22px; }
+@media (max-width: 900px) { .sp-qgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  .sp-section { padding: 36px 0; }
+  .sp-section + .sp-section::before { margin: -14px 0 26px; }
+  .sp-quick-book { width: 100%; justify-content: center; }
+}

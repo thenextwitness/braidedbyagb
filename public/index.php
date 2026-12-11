@@ -18,49 +18,6 @@ function getServiceStyle(string $slug): array {
     foreach ($map as $k => $s) { if (stripos($slug,$k)!==false) return $s; }
     static $i=0; $f=[['grad'=>'linear-gradient(145deg,#4B0082,#800080)','tag'=>'Style'],['grad'=>'linear-gradient(145deg,#2d0050,#800080)','tag'=>'Style'],['grad'=>'linear-gradient(145deg,#500050,#9400D3)','tag'=>'Style']]; return $f[($i++)%3];
 }
-$formSent = false; $formError = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
-    if (!verifyCsrf($_POST['csrf_token'] ?? '')) {
-        $formError = 'Security error. Please refresh and try again.';
-    } elseif (!verifyRecaptcha($_POST['g-recaptcha-response'] ?? '')) {
-        $formError = 'Please complete the reCAPTCHA verification.';
-    } else {
-        $name    = sanitize($_POST['contact_name']    ?? '');
-        $email   = sanitizeEmail($_POST['contact_email'] ?? '');
-        $phone   = sanitize($_POST['contact_phone']   ?? '');
-        $message = sanitize($_POST['contact_message'] ?? '');
-        if (!$name || !$email || !$message) {
-            $formError = 'Please fill in your name, email and message.';
-        } elseif (!validateEmail($email)) {
-            $formError = 'Please enter a valid email address.';
-        } elseif (isSalesPitch($name, $email, $message)) {
-            error_log('Homepage enquiry filtered as sales pitch from ' . $email);
-            $formSent = true;
-        } else {
-            try {
-                require_once __DIR__ . '/../includes/mailer.php';
-                $mail = createMailer();
-                $mail->addAddress(SITE_EMAIL);
-                $mail->Subject = 'Website Enquiry from ' . $name;
-                $mail->Body = emailWrapper("
-                    <h2>New Homepage Enquiry</h2>
-                    <div class='detail-box'>
-                      <table>
-                        <tr><td>Name:</td><td>{$name}</td></tr>
-                        <tr><td>Email:</td><td>{$email}</td></tr>
-                        <tr><td>Phone:</td><td>" . ($phone ?: 'Not provided') . "</td></tr>
-                        <tr><td>Message:</td><td>{$message}</td></tr>
-                      </table>
-                    </div>
-                ");
-                $mail->send();
-                $formSent = true;
-            } catch (Exception $e) {
-                $formError = 'Message could not be sent. Please WhatsApp or call us directly on ' . waNumberDisplay() . '.';
-            }
-        }
-    }
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -130,12 +87,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
   <div class="sp-nav-inner">
     <a href="/" class="sp-logo"><img src="/assets/images/braidedbyagblogo.png" alt="BraidedbyAGB"></a>
     <nav class="sp-nav-links" id="spNavLinks">
-      <a href="#about">About</a>
+      <a href="/about">About</a>
       <a href="/booking">Services</a>
       <a href="/gallery">Gallery</a>
-      <a href="#testimonials">Testimonials</a>
-      <a href="#policy">Policy</a>
-      <a href="#contact">Contact</a>
+      <a href="#testimonials">Reviews</a>
+      <a href="/policies">Policy</a>
+      <a href="/contact">Contact</a>
     </nav>
     <a href="/booking" class="btn btn-gold sp-book-btn">Book Now</a>
     <button class="sp-hamburger" id="spHamburger" aria-label="Menu">
@@ -143,12 +100,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
     </button>
   </div>
   <div class="sp-mobile-menu" id="spMobileMenu">
-    <a href="#about">About</a>
+    <a href="/about">About</a>
     <a href="/booking">Services</a>
     <a href="/gallery">Gallery</a>
-    <a href="#testimonials">Testimonials</a>
-    <a href="#policy">Policy</a>
-    <a href="#contact">Contact</a>
+    <a href="#testimonials">Reviews</a>
+    <a href="/policies">Policy</a>
+    <a href="/contact">Contact</a>
     <a href="/booking" class="btn btn-gold" style="margin-top:8px;width:100%;justify-content:center;">Book Now</a>
   </div>
 </header>
@@ -169,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
       <a href="/booking" class="btn btn-gold btn-lg">Book Appointment</a>
     </div>
     <div class="sp-hero-links">
-      <a href="#policy">Booking policy ›</a>
+      <a href="/policies">Booking policy ›</a>
       <a href="#" data-agb-install>📲 Install our app</a>
     </div>
   </div>
@@ -198,22 +155,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
         <div class="sp-chips"><span>Neat, detailed braids</span><span>One client at a time</span><span>Long-lasting styles</span></div>
         <p class="sp-founder2-more"><a href="/about" class="sp-textlink">Read my story ›</a></p>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- STUDIO (owner-approved photo of the salon; docs/mockups/2026-11-studio-section.png) -->
-<section class="sp-section sp-studio" id="studio">
-  <div class="sp-container">
-    <div class="sp-studio-grid">
-      <div class="sp-studio-body">
-        <p class="sp-label dark">The Studio</p>
-        <h2 class="sp-title dark">Your space for the day</h2>
-        <p>Bright, calm and comfortable, with a proper styling chair made for longer styles.</p>
-      </div>
-      <figure class="sp-studio-photo">
-        <img src="/assets/images/studio.jpg" alt="Inside the BraidedbyAGB studio in Farnborough: styling chair and mirrors" loading="lazy" width="1178" height="2048">
-      </figure>
     </div>
   </div>
 </section>
@@ -287,67 +228,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
 })();
 </script>
 
-<!-- CONTACT -->
-<section class="sp-section sp-contact" id="contact">
+<!-- FIND OUT MORE (owner-approved 12 Dec 2026, docs/mockups/2026-12-homepage-short.png):
+     studio deleted; contact + policy summary live on /contact and /policies. -->
+<section class="sp-section sp-quick">
   <div class="sp-container">
-    <p class="sp-label dark">Contact</p>
-    <h2 class="sp-title dark">Got a question?</h2>
-    <div class="sp-contact2">
-      <div class="sp-contact-info">
-        <div class="sp-cbtns">
-          <a href="<?= waUrl() ?>" target="_blank" rel="noopener" class="sp-cb"><i>💬</i>WhatsApp</a>
-          <a href="tel:<?= waNumberLocal() ?>" class="sp-cb"><i>📞</i>Call</a>
-          <?php [$emU, $emD] = explode('@', 'hello@braidedbyagb.co.uk', 2); ?>
-          <a href="/contact" class="sp-cb" id="spEmailBtn" data-u="<?= htmlspecialchars(strrev($emU)) ?>" data-d="<?= htmlspecialchars(strrev($emD)) ?>"><i>✉️</i>Email</a>
-        </div>
-        <p class="sp-addr">📍 <?= htmlspecialchars(salonAddress()) ?></p>
-        <p class="sp-soc"><?php $socBits = [];
-          foreach (socialLinks() as $sl) $socBits[] = '<a href="' . htmlspecialchars($sl['url']) . '" target="_blank" rel="noopener">' . htmlspecialchars($sl['label']) . '</a>';
-          echo implode(' · ', $socBits); ?></p>
-      </div>
-      <details class="sp-form-toggle"<?= ($formSent || $formError) ? ' open' : '' ?>>
-        <summary>✍️ Prefer to write? Send us a message</summary>
-      <div class="sp-contact-form-wrap">
-        <?php if ($formSent): ?>
-          <div class="sp-form-success"><span>✓</span><h4>Message Sent!</h4><p>Thank you, we'll be in touch within 24 hours.</p></div>
-        <?php else: ?>
-          <?php if ($formError): ?><div class="sp-form-error"><?= htmlspecialchars($formError) ?></div><?php endif; ?>
-          <form method="POST" class="sp-form">
-            <input type="hidden" name="contact_submit" value="1">
-            <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Leave this empty<input type="text" name="hp_site" value="" tabindex="-1" autocomplete="off"></label></div>
-            <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-            <div class="sp-field"><label>Full Name</label><input type="text" name="contact_name" placeholder="Your full name" required></div>
-            <div class="sp-field"><label>Email</label><input type="email" name="contact_email" placeholder="your@email.com" required></div>
-            <div class="sp-field"><label>Phone <span>(optional)</span></label><input type="tel" name="contact_phone" placeholder="07700 000000"></div>
-            <div class="sp-field"><label>Message</label><textarea name="contact_message" rows="5" placeholder="How can we help you?" required></textarea></div>
-            <div class="sp-field"><div class="g-recaptcha" data-sitekey="<?= RECAPTCHA_SITE_KEY ?>"></div></div>
-            <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">Send Message</button>
-          </form>
-        <?php endif; ?>
-      </div>
-      </details>
+    <p class="sp-label dark">Find out more</p>
+    <div class="sp-qgrid">
+      <a href="/about"><i>💜</i><span>About<small>My story</small></span></a>
+      <a href="/gallery"><i>📸</i><span>Gallery<small>Styles I've done</small></span></a>
+      <a href="/contact"><i>💬</i><span>Contact<small>WhatsApp, call, email</small></span></a>
+      <a href="/policies"><i>📋</i><span>Policy<small>Deposits &amp; late fees</small></span></a>
     </div>
-  </div>
-</section>
-<script>
-(function(){var a=document.getElementById('spEmailBtn');if(!a)return;function r(s){return s.split('').reverse().join('')}
-a.href='mai'+'lto:'+r(a.getAttribute('data-u')||'')+String.fromCharCode(64)+r(a.getAttribute('data-d')||'');})();
-</script>
-
-<!-- POLICY -->
-<section class="sp-section sp-policy" id="policy">
-  <div class="sp-container">
-    <p class="sp-label">Before you book</p>
-    <h2 class="sp-title">Booking policy in short</h2>
-    <ul class="sp-policy-list">
-      <li><span>📅</span><div><strong>Deposit</strong> secures your slot and is non-refundable. Book on the website (contact us if your style isn't listed).</div></li>
-      <li><span>⏰</span><div><strong>48+ hours' notice</strong> moves your deposit to a new date within 30 days. Within 48 hours it is lost.</div></li>
-      <li><span>🕐</span><div><strong>20+ mins late:</strong> £20 fee. 30+ mins: may be cancelled or rescheduled.</div></li>
-      <li><span>💇</span><div><strong>Hair</strong> clean, detangled and fully dry.</div></li>
-      <li><span>✨</span><div><strong>Prices are labour only.</strong> Extensions: request when you book and pay upfront.</div></li>
-      <li><span>💳</span><div><strong>Balance on the day:</strong> cash or bank transfer only.</div></li>
-    </ul>
-    <div style="text-align:center;margin-top:32px"><a href="/policies" class="btn btn-outline">Read Full Policy</a></div>
+    <a href="/booking" class="btn btn-gold btn-lg sp-quick-book">Book Appointment</a>
   </div>
 </section>
 
@@ -371,13 +263,10 @@ a.href='mai'+'lto:'+r(a.getAttribute('data-u')||'')+String.fromCharCode(64)+r(a.
 <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 
 <script src="/assets/js/main.js"></script>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <script>
 const ham=document.getElementById('spHamburger'),menu=document.getElementById('spMobileMenu');
 if(ham&&menu){ham.addEventListener('click',()=>{ham.classList.toggle('open');menu.classList.toggle('open');});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{ham.classList.remove('open');menu.classList.remove('open');}));}
 document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}});});
-const spForm=document.querySelector('.sp-form');
-if(spForm){spForm.addEventListener('submit',function(e){if(typeof grecaptcha==='undefined'||grecaptcha.getResponse().length===0){e.preventDefault();alert('Please tick the “I’m not a robot” box to continue.');}});}
 </script>
 </body>
 </html>
