@@ -5,7 +5,8 @@
 // ============================================================
 $currentPage = basename($_SERVER['PHP_SELF'], '.php');
 ?>
-<style>/* deep plum header (owner, 12 Dec 2026) */.site-header,.site-header.scrolled{background:#3D0028}</style>
+<style>/* deep plum header (owner, 12 Dec 2026) */.site-header,.site-header.scrolled{background:#3D0028}
+/* stop the page being wider than the phone (pushed the menu button off-screen) */html,body{overflow-x:clip;max-width:100%}</style>
 <header class="site-header" id="site-header">
   <div class="header-inner">
 
@@ -74,3 +75,17 @@ $currentPage = basename($_SERVER['PHP_SELF'], '.php');
     </div>
   </nav>
 </header>
+<script>
+/* Menu button works on every page, with or without main.js. Runs first and
+   stops main.js's own handler so the menu doesn't open and close in one tap. */
+(function () {
+  var t = document.getElementById('mobileToggle'), n = document.getElementById('mobileNav');
+  if (!t || !n) return;
+  function set(open) {
+    t.classList.toggle('open', open); n.classList.toggle('open', open);
+    t.setAttribute('aria-expanded', open); n.setAttribute('aria-hidden', !open);
+  }
+  t.addEventListener('click', function (e) { e.stopImmediatePropagation(); set(!n.classList.contains('open')); });
+  n.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+})();
+</script>
