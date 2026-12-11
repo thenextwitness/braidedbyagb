@@ -162,52 +162,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
     <div class="sp-hero-overlay"></div>
   </div>
   <div class="sp-hero-content">
-    <p class="sp-hero-eyebrow">Premium Hair Studio</p>
+    <p class="sp-hero-eyebrow">Premium Hair Studio · Farnborough</p>
     <h1 class="sp-hero-title">Precision.<br>Artistry.<br><em>Confidence.</em></h1>
-    <p class="sp-hero-body">Welcome to BraidedbyAGB — your destination for authentic African braiding and protective styles. Expert technique, a warm private studio, and styles crafted to celebrate you.</p>
+    <p class="sp-hero-body">Authentic African braiding and protective styles, one client at a time in a private studio.</p>
     <div class="sp-hero-btns">
       <a href="/booking" class="btn btn-gold btn-lg">Book Appointment</a>
-      <a href="#policy" class="btn btn-outline btn-lg">View Policy</a>
     </div>
-    <a href="#" data-agb-install style="display:inline-flex;align-items:center;gap:6px;margin-top:18px;color:#F0C030;font-weight:700;text-decoration:none;font-size:0.92rem">
-      📲 Install our app for one-tap booking
-    </a>
+    <div class="sp-hero-links">
+      <a href="#policy">Booking policy ›</a>
+      <a href="#" data-agb-install>📲 Install our app</a>
+    </div>
   </div>
   <div class="sp-hero-aside">
     <img src="/assets/images/homeimg.png" alt="BraidedbyAGB styles" onerror="this.parentElement.classList.add('no-img')">
   </div>
 </section>
 
-<!-- ABOUT -->
+<!-- ABOUT (owner-approved 11 Dec 2026, docs/mockups/2026-12-homepage-declutter.png + founder-options.png) -->
 <section class="sp-section sp-about" id="about">
   <div class="sp-container">
-    <p class="sp-label dark">Our Founder</p>
-    <h2 class="sp-title dark">Meet the creative mind<br>behind BraidedbyAGB</h2>
-    <div class="sp-founder-grid">
-      <div class="sp-founder-img">
-        <img src="/assets/images/founder.png" alt="Founder" onerror="this.parentElement.classList.add('no-img')">
-        
+    <div class="sp-founder2">
+      <div class="sp-founder2-head">
+        <p class="sp-label dark">Meet your stylist</p>
+        <h2 class="sp-title dark">The hands behind<br>BraidedbyAGB</h2>
       </div>
-      <div class="sp-founder-body">
-        <h3>Glory</h3>
-        <p class="sp-founder-role">Founder &amp; Lead Stylist · Farnborough, Hampshire</p>
-        <p>I founded Braidedbyagb from a deep love of African hair culture and a passion for making every client feel seen, celebrated and beautiful. I am based in Farnborough and every appointment is a one-to-one experience. No rush, no compromises, just flawless braids crafted with care.</p>
-        <p>BraidedbyAGB is a luxury African hair braiding studio offering refined protective styles and bespoke braiding. With a focus on clean partings, healthy hair, and elegant finishes, every client receives a personalised experience crafted with precision and care.</p>
-        <p style="margin-top:14px">Each appointment is a relaxed, one-to-one experience designed to leave you feeling confident, polished, and celebrated — with every service delivered in excellence.</p>
-        <div class="sp-usps">
-          <div class="sp-usp">
-            <span>✓</span>
-            <div><strong>Authentic Craftsmanship</strong><em>Neat, detailed braids with a luxury finish rooted in African tradition</em></div>
-          </div>
-          <div class="sp-usp">
-            <span>✓</span>
-            <div><strong>Client-Centred Experience</strong><em>Thoughtfully tailored styles in a warm, private studio just for you</em></div>
-          </div>
-          <div class="sp-usp">
-            <span>✓</span>
-            <div><strong>Long-Lasting Results</strong><em>Premium techniques and quality extensions that go the distance</em></div>
-          </div>
+      <div class="sp-founder2-media">
+        <div class="sp-founder2-photo"><img src="/assets/images/founder-glory.jpg" alt="Glory, founder and lead stylist of BraidedbyAGB" width="640" height="794" loading="lazy"></div>
+        <div class="sp-founder2-quote">
+          <q>Your hair is your crown. I'm just here to make sure it shines.</q>
+          <div class="sp-founder2-who">Glory<span>Founder &amp; Lead Stylist</span></div>
         </div>
+      </div>
+      <div class="sp-founder2-body">
+        <p>I started BraidedbyAGB from a love of African hair culture. Every appointment is one-to-one in my Farnborough studio: no rush, clean partings, healthy hair and a finish you'll love.</p>
+        <div class="sp-chips"><span>Neat, detailed braids</span><span>One client at a time</span><span>Long-lasting styles</span></div>
       </div>
     </div>
   </div>
@@ -219,14 +207,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
     <div class="sp-studio-grid">
       <div class="sp-studio-body">
         <p class="sp-label dark">The Studio</p>
-        <h2 class="sp-title dark">Step inside your space<br>for the day</h2>
-        <p>Your appointment takes place in our private studio in Farnborough: bright, calm and set up for comfort, because great braids take time.</p>
-        <div class="sp-studio-points">
-          <div class="sp-studio-point"><span>✦</span><div><strong>One client at a time</strong><em>A relaxed one-to-one appointment, never rushed</em></div></div>
-          <div class="sp-studio-point"><span>✦</span><div><strong>Comfortable styling chair</strong><em>Made for longer styles, with plenty of light and mirrors</em></div></div>
-          <div class="sp-studio-point"><span>✦</span><div><strong>Clean, bright and welcoming</strong><em>A fresh, tidy space where you can sit back and relax</em></div></div>
-        </div>
-        <a href="/booking" class="btn btn-primary btn-lg sp-studio-btn">Book Your Appointment</a>
+        <h2 class="sp-title dark">Your space for the day</h2>
+        <p>Bright, calm and comfortable, with a proper styling chair made for longer styles.</p>
       </div>
       <figure class="sp-studio-photo">
         <img src="/assets/images/studio.jpg" alt="Inside the BraidedbyAGB studio in Farnborough: styling chair and mirrors" loading="lazy" width="1178" height="2048">
@@ -240,9 +222,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
 <!-- TESTIMONIALS -->
 <section class="sp-section sp-testimonials" id="testimonials">
   <div class="sp-container">
-    <p class="sp-label dark">Testimonials</p>
-    <h2 class="sp-title dark">What Our Clients Say</h2>
-    <p class="sp-lead dark">Don't just take our word for it. Here's what our satisfied clients have to say about their experience with us.</p>
+    <p class="sp-label dark">Reviews</p>
+    <h2 class="sp-title dark">What clients say</h2>
     <div class="sp-reviews-carousel" data-reviews-carousel>
       <div class="sp-reviews-track" data-track>
         <?php foreach ($displayReviews as $r):
@@ -264,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
         <button type="button" class="sp-carousel-btn" data-next aria-label="Next testimonials">&rsaquo;</button>
       </div>
     </div>
-    <div style="text-align:center;margin-top:40px"><a href="/review" class="btn btn-gold">Leave a Review ★</a></div>
+    <div style="text-align:center;margin-top:18px"><a href="/review" class="sp-textlink">Leave a review ★</a></div>
   </div>
 </section>
 <script>
@@ -308,37 +289,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
 <!-- CONTACT -->
 <section class="sp-section sp-contact" id="contact">
   <div class="sp-container">
-    <p class="sp-label dark">Contact Us</p>
-    <h2 class="sp-title dark">Have a question? We'd love<br>to hear from you.</h2>
-    <div class="sp-contact-grid">
+    <p class="sp-label dark">Contact</p>
+    <h2 class="sp-title dark">Got a question?</h2>
+    <div class="sp-contact2">
       <div class="sp-contact-info">
-        <h3>Get In Touch</h3>
-        <p>We're here to help you achieve your perfect hairstyle. Reach out and let's create something beautiful together.</p>
-        <div class="sp-contact-items">
-          <div class="sp-ci"><span>📍</span><div><strong>Location</strong><em><?= htmlspecialchars(salonAddress()) ?></em><small>Serving Hampshire &amp; Surrey</small></div></div>
-          <div class="sp-ci"><span>📞</span><div><strong>Phone / WhatsApp</strong><a href="tel:<?= waNumberLocal() ?>"><?= waNumberDisplay() ?></a></div></div>
-          <div class="sp-ci"><span>✉️</span><div><strong>Email</strong><?= protectedEmailLink() ?><small>We'll respond within 24 hours</small></div></div>
+        <div class="sp-cbtns">
+          <a href="<?= waUrl() ?>" target="_blank" rel="noopener" class="sp-cb"><i>💬</i>WhatsApp</a>
+          <a href="tel:<?= waNumberLocal() ?>" class="sp-cb"><i>📞</i>Call</a>
+          <?php [$emU, $emD] = explode('@', 'hello@braidedbyagb.co.uk', 2); ?>
+          <a href="/contact" class="sp-cb" id="spEmailBtn" data-u="<?= htmlspecialchars(strrev($emU)) ?>" data-d="<?= htmlspecialchars(strrev($emD)) ?>"><i>✉️</i>Email</a>
         </div>
-        <div class="sp-social">
-          <p>Follow Our Journey</p>
-          <div class="sp-social-row">
-            <?php // Social pages from Settings -> Social (same source as the footer and emails).
-            $spIcons = ['Instagram' => '<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>',
-                        'TikTok'    => '<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.73a8.2 8.2 0 004.79 1.52V6.81a4.85 4.85 0 01-1.02-.12z"/></svg>',
-                        'Facebook'  => '<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>'];
-            foreach (socialLinks() as $sl): ?>
-            <a href="<?= htmlspecialchars($sl['url']) ?>" target="_blank" rel="noopener" aria-label="<?= $sl['label'] ?>">
-              <?= $spIcons[$sl['label']] ?>
-              <?= $sl['label'] ?>
-            </a>
-            <?php endforeach; ?>
-            <a href="<?= waUrl() ?>" target="_blank" rel="noopener" aria-label="WhatsApp">
-              <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.134.558 4.135 1.532 5.875L0 24l6.318-1.508A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.002-1.368l-.36-.213-3.731.89.933-3.618-.234-.372A9.818 9.818 0 1112 21.818z"/></svg>
-              WhatsApp
-            </a>
-          </div>
-        </div>
+        <p class="sp-addr">📍 <?= htmlspecialchars(salonAddress()) ?></p>
+        <p class="sp-soc"><?php $socBits = [];
+          foreach (socialLinks() as $sl) $socBits[] = '<a href="' . htmlspecialchars($sl['url']) . '" target="_blank" rel="noopener">' . htmlspecialchars($sl['label']) . '</a>';
+          echo implode(' · ', $socBits); ?></p>
       </div>
+      <details class="sp-form-toggle"<?= ($formSent || $formError) ? ' open' : '' ?>>
+        <summary>✍️ Prefer to write? Send us a message</summary>
       <div class="sp-contact-form-wrap">
         <?php if ($formSent): ?>
           <div class="sp-form-success"><span>✓</span><h4>Message Sent!</h4><p>Thank you, we'll be in touch within 24 hours.</p></div>
@@ -357,25 +324,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
           </form>
         <?php endif; ?>
       </div>
+      </details>
     </div>
   </div>
 </section>
+<script>
+(function(){var a=document.getElementById('spEmailBtn');if(!a)return;function r(s){return s.split('').reverse().join('')}
+a.href='mai'+'lto:'+r(a.getAttribute('data-u')||'')+String.fromCharCode(64)+r(a.getAttribute('data-d')||'');})();
+</script>
 
 <!-- POLICY -->
 <section class="sp-section sp-policy" id="policy">
   <div class="sp-container">
-    <p class="sp-label">Booking Policy</p>
-    <h2 class="sp-title">Our Booking Policy</h2>
-    <p class="sp-lead">At BraidedbyAGB, your time and ours are valuable. Please read and respect our policies for a smooth experience.</p>
-    <div class="sp-policy-grid">
-      <div class="sp-policy-card"><div class="sp-policy-icon">📅</div><h4>Booking &amp; Deposit</h4><p>Book on the website (contact us if your style isn't listed). A non-refundable deposit secures your slot.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">⏰</div><h4>Cancellations</h4><p>Deposits are never refunded. With 48+ hours' notice your deposit can move to a new appointment within 30 days; within 48 hours it is lost.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">🕐</div><h4>Late Arrivals</h4><p>Please arrive on time. 20+ mins late: £20 fee. 30+ mins late: may be cancelled or rescheduled.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">💇</div><h4>Hair Preparation</h4><p>Please arrive with clean, detangled, and fully dry hair. Hair requiring washing or detangling may incur an additional charge.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">✨</div><h4>Extensions</h4><p>Prices are labour only. Need extensions provided? Request them when you book and pay for them upfront.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">💳</div><h4>Payment</h4><p>We accept card, PayPal, Klarna, Clearpay, bank transfer, and cash. The remaining balance is due on the day. Prices shown are starting prices — final cost confirmed at booking.</p></div>
-    </div>
-    <p class="sp-policy-note">Thank you for respecting my time and business. By booking with BraidedbyAGB, you agree to these terms. Let's keep things professional and smooth for both of us.</p>
+    <p class="sp-label">Before you book</p>
+    <h2 class="sp-title">Booking policy in short</h2>
+    <ul class="sp-policy-list">
+      <li><span>📅</span><div><strong>Deposit</strong> secures your slot and is non-refundable. Book on the website (contact us if your style isn't listed).</div></li>
+      <li><span>⏰</span><div><strong>48+ hours' notice</strong> moves your deposit to a new date within 30 days. Within 48 hours it is lost.</div></li>
+      <li><span>🕐</span><div><strong>20+ mins late:</strong> £20 fee. 30+ mins: may be cancelled or rescheduled.</div></li>
+      <li><span>💇</span><div><strong>Hair</strong> clean, detangled and fully dry.</div></li>
+      <li><span>✨</span><div><strong>Prices are labour only.</strong> Extensions: request when you book and pay upfront.</div></li>
+      <li><span>💳</span><div><strong>Balance on the day:</strong> card, PayPal, Klarna, Clearpay, bank transfer or cash.</div></li>
+    </ul>
     <div style="text-align:center;margin-top:32px"><a href="/policies" class="btn btn-outline">Read Full Policy</a></div>
   </div>
 </section>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Homepage declutter mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Lato:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2A0020;font-family:Lato,sans-serif;color:#2A0020;padding:28px 0 40px}
+.wrap{display:flex;gap:36px;justify-content:center;align-items:flex-start}
+.cap{color:#F0C030;font:800 13px Montserrat;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin-bottom:12px}
+.phone{width:390px;background:#fff;border-radius:34px;overflow:hidden;border:8px solid #111;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.notes{width:330px;color:#F6E6F3;font-size:15px;line-height:1.55}
+.notes h3{font:800 15px Montserrat;color:#F0C030;margin:22px 0 6px}
+.notes h3:first-child{margin-top:34px}
+.notes p,.notes li{color:#EBD3E6}
+.notes ul{padding-left:18px}
+.lbl{font:700 10.5px Montserrat;letter-spacing:.2em;text-transform:uppercase;color:#CC1A8A;margin-bottom:8px}
+.ttl{font:900 25px/1.12 Montserrat;color:#7A0050;letter-spacing:-.01em}
+.sec{padding:40px 22px}
+/* nav */
+.nav{background:#CC1A8A;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#fff;font:italic 600 22px 'Cormorant Garamond'}
+.nav b{font:800 11px Montserrat;letter-spacing:.12em;background:#F0C030;color:#2A0020;padding:8px 12px;border-radius:6px}
+/* hero */
+.hero{background:linear-gradient(160deg,#2A0020,#5C0038);color:#fff;padding:44px 22px 40px}
+.hero .ey{font:700 10.5px Montserrat;letter-spacing:.22em;color:#F0C030;text-transform:uppercase}
+.hero h1{font:900 38px/1.02 Montserrat;margin:14px 0 14px;letter-spacing:-.02em}
+.hero h1 em{font:italic 600 42px 'Cormorant Garamond';color:#F0C030}
+.hero p{color:#EBD3E6;font-size:16px;line-height:1.55;margin-bottom:22px}
+.btn{display:block;text-align:center;font:800 13px Montserrat;letter-spacing:.12em;text-transform:uppercase;padding:16px;border-radius:8px}
+.gold{background:linear-gradient(90deg,#F0C030,#D9A515);color:#2A0020}
+.hero .links{display:flex;justify-content:space-between;margin-top:16px;font:700 13px Lato}
+.hero .links a{color:#F0C030;text-decoration:none}
+/* founder */
+.founder{background:linear-gradient(180deg,#F0D6F5,#E9C3EE)}
+.portrait{position:relative;width:250px;margin:22px auto 0}
+.portrait:before{content:"";position:absolute;inset:12px -12px -12px 12px;border:2px solid #F0C030;border-radius:125px 125px 14px 14px}
+.portrait img{position:relative;display:block;width:250px;height:310px;object-fit:cover;object-position:50% 8%;border-radius:125px 125px 14px 14px}
+.quote{position:relative;margin:-36px 14px 0;background:#fff;border-radius:14px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(122,0,80,.14);text-align:center}
+.quote q{font:italic 600 22px/1.2 'Cormorant Garamond';color:#7A0050;quotes:"“" "”"}
+.quote .who{margin-top:10px;font:800 15px Montserrat;color:#2A0020}
+.quote .who span{display:block;font:700 10.5px Montserrat;letter-spacing:.14em;text-transform:uppercase;color:#CC1A8A;margin-top:3px}
+.founder p.body{margin-top:20px;font-size:16px;line-height:1.65;color:#5a2f52}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:#fff;border:1px solid #E8C8E8;border-radius:30px;padding:7px 12px;font:700 12.5px Lato;color:#7A0050}
+.chip:before{content:"✓ ";color:#D9A515}
+/* studio */
+.studio img{display:block;width:100%;height:220px;object-fit:cover;object-position:50% 45%;border-radius:14px;margin:16px 0 14px}
+.studio p{font-size:16px;line-height:1.6;color:#5a2f52}
+/* reviews */
+.reviews{background:#FAF0FA}
+.rev{background:#fff;border-left:4px solid #F0C030;border-radius:12px;padding:18px;margin-top:16px;box-shadow:0 6px 20px rgba(122,0,80,.08)}
+.rev .st{color:#F0C030;letter-spacing:2px}
+.rev blockquote{font:italic 15.5px/1.55 Lato;margin:8px 0 10px}
+.rev b{font:800 13px Montserrat;color:#7A0050}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:14px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#E8C8E8}.dots i:first-child{background:#CC1A8A}
+.tl{display:block;text-align:center;margin-top:14px;font:700 14px Lato;color:#CC1A8A}
+/* contact */
+.cbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.cb{background:#FAF0FA;border:1px solid #E8C8E8;border-radius:12px;padding:12px 4px;text-align:center;font:800 12px Montserrat;color:#7A0050}
+.cb i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
+.addr{margin-top:14px;font-size:14.5px;line-height:1.5;color:#5a2f52}
+.soc{margin-top:10px;font:700 13px Lato;color:#CC1A8A}
+.form-toggle{margin-top:14px;border:1px dashed #CC1A8A;border-radius:10px;padding:13px;text-align:center;font:700 14px Lato;color:#CC1A8A}
+/* policy */
+.policy{background:linear-gradient(180deg,#2A0020,#5C0038);color:#fff}
+.policy .ttl{color:#fff}.policy .lbl{color:#F0C030}
+.pl{margin-top:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 16px}
+.pl div{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14.5px;line-height:1.45;color:#EBD3E6}
+.pl div:last-child{border:0}
+.pl b{color:#fff}
+.outline{border:2px solid rgba(255,255,255,.5);color:#fff;margin-top:18px}
+.foot{background:#1a0014;color:#B090AA;font-size:12px;text-align:center;padding:18px}
+</style></head><body>
+<div class="wrap">
+<div>
+<div class="cap">After: your homepage on a phone</div>
+<div class="phone">
+  <div class="nav">BraidedbyAGB <b>BOOK</b></div>
+
+  <div class="hero">
+    <div class="ey">Premium Hair Studio · Farnborough</div>
+    <h1>Precision.<br>Artistry.<br><em>Confidence.</em></h1>
+    <p>Authentic African braiding and protective styles, one client at a time in a private studio.</p>
+    <a class="btn gold">Book Appointment</a>
+    <div class="links"><a>Booking policy ›</a><a>📲 Install our app</a></div>
+  </div>
+
+  <div class="sec founder">
+    <div class="lbl">Meet your stylist</div>
+    <div class="ttl">The hands behind<br>BraidedbyAGB</div>
+    <div class="portrait"><img src="founder-portrait-crop.jpg" alt=""></div>
+    <div class="quote">
+      <q>Your hair is your crown. I'm just here to make sure it shines.</q>
+      <div class="who">Glory<span>Founder &amp; Lead Stylist</span></div>
+    </div>
+    <p class="body">I started BraidedbyAGB from a love of African hair culture. Every appointment is one-to-one in my Farnborough studio: no rush, clean partings, healthy hair and a finish you'll love.</p>
+    <div class="chips"><span class="chip">Neat, detailed braids</span><span class="chip">One client at a time</span><span class="chip">Long-lasting styles</span></div>
+  </div>
+
+  <div class="sec studio">
+    <div class="lbl">The Studio</div>
+    <div class="ttl">Your space for the day</div>
+    <img src="../../assets/images/studio.jpg" alt="">
+    <p>Bright, calm and comfortable, with a proper styling chair made for longer styles.</p>
+  </div>
+
+  <div class="sec reviews">
+    <div class="lbl">Reviews</div>
+    <div class="ttl">What clients say</div>
+    <div class="rev"><div class="st">★★★★★</div><blockquote>"Was so grateful to be booked in last minute for my daughter. A great experience and for the first time ever she said it's not too tight, feels just right!"</blockquote><b>Lianne Simmonds</b></div>
+    <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <a class="tl">Leave a review ★</a>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Contact</div>
+    <div class="ttl">Got a question?</div>
+    <div class="cbtns"><div class="cb"><i>💬</i>WhatsApp</div><div class="cb"><i>📞</i>Call</div><div class="cb"><i>✉️</i>Email</div></div>
+    <p class="addr">📍 Unit 4 (First floor), Selnews Business Centre, Farnborough GU14 6GX</p>
+    <p class="soc">Instagram · TikTok · Facebook</p>
+    <div class="form-toggle">✍️ Prefer to write? Send us a message ▾</div>
+  </div>
+
+  <div class="sec policy">
+    <div class="lbl">Before you book</div>
+    <div class="ttl">Booking policy in short</div>
+    <div class="pl">
+      <div>📅 <span><b>Deposit</b> secures your slot and is non-refundable.</span></div>
+      <div>⏰ <span><b>48+ hours' notice</b> moves your deposit to a new date within 30 days.</span></div>
+      <div>🕐 <span><b>20+ mins late:</b> £20 fee. 30+ mins: may be cancelled.</span></div>
+      <div>💇 <span><b>Hair</b> clean, detangled and fully dry.</span></div>
+      <div>✨ <span><b>Prices are labour only.</b> Extensions: request and pay upfront.</span></div>
+      <div>💳 <span><b>Balance on the day:</b> card, Klarna, Clearpay, bank transfer or cash.</span></div>
+    </div>
+    <a class="btn outline">Read full policy</a>
+  </div>
+  <div class="foot">© 2026 BraidedbyAGB · Privacy · Policies</div>
+</div>
+</div>
+
+<div class="notes">
+  <h3>What gets shorter</h3>
+  <ul>
+    <li><b>Top:</b> one short welcome line and one main button. "View policy" and the app link become small links.</li>
+    <li><b>Founder:</b> 3 long paragraphs become one short one. The 3 ticked points become small tags.</li>
+    <li><b>Studio:</b> the very tall photo becomes a wide one, and the 3 points (already said above) go.</li>
+    <li><b>Reviews:</b> the extra intro sentence goes.</li>
+    <li><b>Contact:</b> three tap buttons (WhatsApp, Call, Email). The long form folds away until someone taps it.</li>
+    <li><b>Policy:</b> 6 big boxes become 6 one-line points. The full policy stays one tap away.</li>
+  </ul>
+  <h3>Your founder photo</h3>
+  <p>Right now the whole poster is shown, so the quote, your name and the pink shapes get cut off and repeat the text below it.</p>
+  <p>The new version shows just you, head and shoulders, in an arch frame with a gold outline. Your quote and name are written underneath as proper text, so nothing gets cut off.</p>
+  <h3>On a laptop</h3>
+  <p>Same content: your photo sits on the left with the quote and text beside it.</p>
+  <h3>Nothing is lost</h3>
+  <p>Booking, reviews, contact form and the full policy all still work.</p>
+</div>
+</div>
+</body></html>
