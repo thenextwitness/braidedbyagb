@@ -625,12 +625,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
             <input type="checkbox" id="policy-checkbox">
             <label for="policy-checkbox">
               I have read and agree to the <a href="/policies" target="_blank">BraidedbyAGB policies</a>.
-              I understand that: my <strong>deposit is non-refundable</strong>,
-              cancellations must be made at least <strong>48 hours</strong> before my appointment,
-              arriving <strong>20+ minutes</strong> late adds a <strong>£20 late fee</strong>, and at
-              <strong>30+ minutes</strong> late my appointment may be <strong>cancelled</strong> or
-              <strong>rescheduled</strong> if there is availability (with the deposit paid again).
-              Prices are <strong>labour only</strong>: if I need extensions provided, I will request them and pay for them in full upfront with my deposit.
+              Deposit non-refundable · 48 hours' notice to cancel · £20 fee if 20+ mins late · prices are labour only.
             </label>
           </div>
 

@@ -368,11 +368,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
     <h2 class="sp-title">Our Booking Policy</h2>
     <p class="sp-lead">At BraidedbyAGB, your time and ours are valuable. Please read and respect our policies for a smooth experience.</p>
     <div class="sp-policy-grid">
-      <div class="sp-policy-card"><div class="sp-policy-icon">📅</div><h4>Booking &amp; Deposit</h4><p>All appointments must be booked on the website (contact us if your service is not listed). A non-refundable deposit secures your slot and is deducted from your balance on the day.</p></div>
+      <div class="sp-policy-card"><div class="sp-policy-icon">📅</div><h4>Booking &amp; Deposit</h4><p>Book on the website (contact us if your style isn't listed). A non-refundable deposit secures your slot.</p></div>
       <div class="sp-policy-card"><div class="sp-policy-icon">⏰</div><h4>Cancellations</h4><p>Please give at least 48 hours notice to cancel or reschedule. Cancellations with less than 48 hours notice will forfeit the deposit.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">🕐</div><h4>Late Arrivals</h4><p>Please arrive on time, not too early and not too late. 20+ minutes late adds a £20 late fee. 30+ minutes late may mean your appointment is cancelled, or rescheduled if there is availability (deposit paid again).</p></div>
+      <div class="sp-policy-card"><div class="sp-policy-icon">🕐</div><h4>Late Arrivals</h4><p>Please arrive on time. 20+ mins late: £20 fee. 30+ mins late: may be cancelled or rescheduled.</p></div>
       <div class="sp-policy-card"><div class="sp-policy-icon">💇</div><h4>Hair Preparation</h4><p>Please arrive with clean, detangled, and fully dry hair. Hair requiring washing or detangling may incur an additional charge.</p></div>
-      <div class="sp-policy-card"><div class="sp-policy-icon">✨</div><h4>Extensions</h4><p>All prices are labour only. If you would like us to provide your extensions, request them when you book; the extension cost is paid in full upfront with your deposit.</p></div>
+      <div class="sp-policy-card"><div class="sp-policy-icon">✨</div><h4>Extensions</h4><p>Prices are labour only. Need extensions provided? Request them when you book and pay for them upfront.</p></div>
       <div class="sp-policy-card"><div class="sp-policy-icon">💳</div><h4>Payment</h4><p>We accept card, PayPal, Klarna, Clearpay, bank transfer, and cash. The remaining balance is due on the day. Prices shown are starting prices — final cost confirmed at booking.</p></div>
     </div>
     <p class="sp-policy-note">Thank you for respecting my time and business. By booking with BraidedbyAGB, you agree to these terms. Let's keep things professional and smooth for both of us.</p>

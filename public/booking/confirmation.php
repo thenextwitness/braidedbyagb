@@ -301,7 +301,7 @@ $isGroup = count($groupBookings) > 1;
     <!-- Policy reminder -->
     <div style="background:var(--color-bg-light);border:1px solid var(--color-border);border-radius:var(--border-radius-lg);padding:var(--space-5);margin-bottom:var(--space-6);font-size:var(--text-sm);color:var(--color-text-muted)">
       <strong style="color:var(--color-deep-purple)">Important reminders:</strong><br>
-      ⏰ Please arrive on time, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable.<br>
+      ⏰ Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again).<br>
       ❌ Cancellations must be made at least <strong>48 hours</strong> in advance.<br>
       💬 Running late? WhatsApp us immediately on <a href="<?= waUrl() ?>" style="color:var(--color-primary)"><?= waNumberDisplay() ?></a>.
     </div>
