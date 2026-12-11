@@ -1669,7 +1669,8 @@ function renderPaymentStep() {
           <div class="summary-row"><span class="label">Date</span><span class="value">${formatDateDisplay(it.date)}</span></div>
           <div class="summary-row"><span class="label">Time</span><span class="value">${formatTimeDisplay(it.time)}</span></div>
           ${extrasHtml}
-          <div class="summary-row"><span class="label">Price</span><span class="value">£${t.toFixed(2)}</span></div>
+          ${bankHolidayFeeFor(it) > 0 ? `<div class="summary-row"><span class="label">Bank holiday fee (${BANK_HOLIDAYS[it.date] || BANK_HOLIDAYS[it.day2Date] || 'bank holiday'})</span><span class="value">+£${bankHolidayFeeFor(it).toFixed(2)}</span></div>` : ''}
+          <div class="summary-row"><span class="label">Price${bankHolidayFeeFor(it) > 0 ? ' (incl. bank holiday fee)' : ''}</span><span class="value">£${t.toFixed(2)}</span></div>
           <div class="summary-row deposit"><span class="label">Deposit (${DEPOSIT_PCT}%)</span><span class="value">£${d.toFixed(2)}</span></div>
         </div>
       </div>`;
