@@ -538,3 +538,15 @@ main { background: linear-gradient(180deg, #F6E4F8 0%, #FBF4FB 30%, #FFFFFF 60%,
   .sp-section + .sp-section::before, .sp-quick::before { margin: -14px 0 26px; }
   .sp-quick-book { width: 100%; justify-content: center; }
 }
+
+/* Hero photos: owner's own work, 2x2 (owner-approved 12 Dec 2026, docs/mockups/2026-12-hero-photo-v3.png) */
+.sp-hero-work { position: relative; z-index: 1; flex-shrink: 0; width: 440px; }
+.sp-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sp-hero-grid img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+.sp-hero-work p { margin-top: 10px; text-align: center; font-style: italic; font-size: 0.9rem; color: rgba(255,255,255,.75); }
+@media (max-width: 900px) {
+  .sp-hero { padding-bottom: 36px; }
+  .sp-hero-content { padding: 56px 24px 28px; }
+  .sp-hero-work { width: 100%; padding: 0 24px; }
+  .sp-hero-grid { gap: 8px; }
+}

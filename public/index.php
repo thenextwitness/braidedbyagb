@@ -115,7 +115,6 @@ function getServiceStyle(string $slug): array {
 <!-- HERO -->
 <section class="sp-hero">
   <div class="sp-hero-bg">
-    <img src="/assets/images/homeimg.png" alt="" class="sp-hero-img" onerror="this.style.display='none'">
     <div class="sp-hero-overlay"></div>
   </div>
   <div class="sp-hero-content">
@@ -130,8 +129,15 @@ function getServiceStyle(string $slug): array {
       <a href="#" data-agb-install>📲 Install our app</a>
     </div>
   </div>
-  <div class="sp-hero-aside">
-    <img src="/assets/images/homeimg.png" alt="BraidedbyAGB styles" onerror="this.parentElement.classList.add('no-img')">
+  <!-- Owner's own work (chosen 12 Dec 2026, docs/mockups/2026-12-hero-photo-v3.png) -->
+  <div class="sp-hero-work">
+    <div class="sp-hero-grid">
+      <img src="/assets/images/hero/french-braids.jpg" alt="French braids with buns" width="640" height="800">
+      <img src="/assets/images/hero/twists.jpg" alt="Twists" width="640" height="800">
+      <img src="/assets/images/hero/french-curls.jpg" alt="Long French curls" width="640" height="800">
+      <img src="/assets/images/hero/locs.jpg" alt="Locs" width="640" height="800">
+    </div>
+    <p>Real clients · braided at the studio</p>
   </div>
 </section>
 
