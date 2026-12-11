@@ -5,6 +5,7 @@
 // ============================================================
 $currentPage = basename($_SERVER['PHP_SELF'], '.php');
 ?>
+<style>/* deep plum header (owner, 12 Dec 2026) */.site-header,.site-header.scrolled{background:#3D0028}</style>
 <header class="site-header" id="site-header">
   <div class="header-inner">
 
