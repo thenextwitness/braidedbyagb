@@ -307,8 +307,9 @@ switch ($endpoint) {
                      booked_date, booked_time, payment_method, deposit_amount, deposit_paid,
                      total_price, remaining_balance, client_notes, policy_accepted, status,
                      service_location, travel_area, travel_fee, service_address, media_consent,
-                     duration_mins, day2_date, day2_time, two_day_fee, bank_holiday_fee)
-                VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,1,'pending', ?,?,?,?,?, ?,?,?,?,?)
+                     duration_mins, day2_date, day2_time, two_day_fee, bank_holiday_fee,
+                     ext_requested, ext_colours, ext_notes)
+                VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,1,'pending', ?,?,?,?,?, ?,?,?,?,?, ?,?,?)
             ");
             $insAddon   = $db->prepare("INSERT INTO booking_addons (booking_id, addon_id, price_charged) SELECT ?, id, price FROM service_addons WHERE id=?");
             $insPayment = $db->prepare("
@@ -398,6 +399,9 @@ switch ($endpoint) {
                     $twoDay ? $time : null,
                     $twoDay ? (float)($it['server_two_day_fee'] ?? 0) : 0.0,
                     (float)($it['server_bh_fee'] ?? 0),
+                    !empty($it['ext_requested']) ? 1 : 0,
+                    !empty($it['ext_requested']) ? (extColoursLabel($it['ext_colours'] ?? []) ?: null) : null,
+                    !empty($it['ext_requested']) ? (mb_substr(trim(sanitize((string)($it['ext_notes'] ?? ''))), 0, 500) ?: null) : null,
                 ]);
                 $bookingId = (int)$db->lastInsertId();
 
@@ -654,6 +658,40 @@ switch ($endpoint) {
         } catch (Throwable $e) {
             error_log('pay-booking-intent PI error: ' . $e->getMessage());
             jsonResponse(['error' => 'Payment could not be initiated. Please try again.'], 500);
+        }
+        break;
+
+    // ── PAY-EXTENSIONS INTENT (pay.php?ext=…) ──────────────────────
+    // The owner priced the client's extension request; the link token finds the
+    // booking and the amount always comes from the database.
+    case 'pay-extensions-intent':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(['error' => 'Method not allowed'], 405);
+        if (!stripeConfigured()) jsonResponse(['error' => 'Card payment is not configured.'], 500);
+        $body  = json_decode(file_get_contents('php://input'), true) ?? [];
+        $token = sanitize($body['token'] ?? '');
+        if (!$token) jsonResponse(['error' => 'Missing token'], 400);
+        $db   = getDB();
+        $stmt = $db->prepare("SELECT id, booking_ref, ext_price FROM bookings
+                              WHERE ext_token = ? AND ext_requested = 1 AND ext_paid = 0 AND ext_price IS NOT NULL
+                                AND status NOT IN ('cancelled','late_cancelled','rejected') LIMIT 1");
+        $stmt->execute([$token]);
+        $bk = $stmt->fetch();
+        if (!$bk) jsonResponse(['error' => 'This payment link is invalid or has already been paid.'], 409);
+        $pence = (int) round((float)$bk['ext_price'] * 100);
+        if ($pence < 30) jsonResponse(['error' => 'Amount is invalid.'], 400);
+        try {
+            $intent = stripeCreatePaymentIntent($pence, 'gbp', [
+                'kind'        => 'extensions',
+                'booking_id'  => (int)$bk['id'],
+                'booking_ref' => $bk['booking_ref'],
+                'source'      => 'braidedbyagb_ext_link',
+            ], 'payext_' . $bk['id'] . '_' . $pence, ['card']);
+            $cs = $intent['client_secret'] ?? null;
+            if (!$cs) throw new RuntimeException('No client secret');
+            jsonResponse(['success' => true, 'client_secret' => $cs, 'ref' => $bk['booking_ref']]);
+        } catch (Throwable $e) {
+            error_log('pay-extensions-intent PI error: ' . $e->getMessage());
+            jsonResponse(['error' => 'Payment could not be started. Please try again.'], 500);
         }
         break;
 

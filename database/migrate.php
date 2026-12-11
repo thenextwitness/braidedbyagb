@@ -2031,6 +2031,23 @@ step('bookings.bank_holiday_fee column',
     fn() => $db->exec("ALTER TABLE bookings ADD COLUMN bank_holiday_fee DECIMAL(8,2) NOT NULL DEFAULT 0.00 AFTER two_day_fee"),
     $report);
 
+// Owner 11 Dec 2026: clients can ask for extensions to be provided; the owner
+// prices it after booking and the client pays it in full through a link.
+step('bookings extension request columns',
+    fn() => columnExists($db, $dbName, 'bookings', 'ext_requested'),
+    fn() => $db->exec("ALTER TABLE bookings
+        ADD COLUMN ext_requested   TINYINT(1)   NOT NULL DEFAULT 0 AFTER bank_holiday_fee,
+        ADD COLUMN ext_colours     VARCHAR(120) DEFAULT NULL AFTER ext_requested,
+        ADD COLUMN ext_notes       VARCHAR(500) DEFAULT NULL AFTER ext_colours,
+        ADD COLUMN ext_price       DECIMAL(8,2) DEFAULT NULL AFTER ext_notes,
+        ADD COLUMN ext_token       VARCHAR(64)  DEFAULT NULL AFTER ext_price,
+        ADD COLUMN ext_paid        TINYINT(1)   NOT NULL DEFAULT 0 AFTER ext_token,
+        ADD COLUMN ext_paid_at     DATETIME     DEFAULT NULL AFTER ext_paid,
+        ADD COLUMN ext_paid_method VARCHAR(20)  DEFAULT NULL AFTER ext_paid_at,
+        ADD COLUMN ext_stripe_id   VARCHAR(120) DEFAULT NULL AFTER ext_paid_method,
+        ADD INDEX idx_ext_token (ext_token)"),
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

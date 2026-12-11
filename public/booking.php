@@ -230,6 +230,18 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
       line-height: 1.55;
       margin: 0 0 var(--space-3);
     }
+    /* Extensions request (owner-approved 11 Dec 2026, docs/mockups/2026-12-extensions-request.png) */
+    .ext-card { border:2px solid var(--color-primary); border-radius:14px; padding:var(--space-4); margin-bottom:var(--space-5); background:#FFF7FC; }
+    .ext-card h4 { font-family:var(--font-primary); font-size:var(--text-md); margin:0 0 4px; color:var(--color-text); }
+    .ext-opts { display:flex; gap:8px; margin-top:10px; }
+    .ext-opt { flex:1; border:2px solid var(--color-border,#E8D8EE); border-radius:10px; padding:10px 6px; font-weight:700; font-size:var(--text-sm); background:#fff; cursor:pointer; color:var(--color-text); }
+    .ext-opt.on { border-color:var(--color-primary); background:var(--color-primary); color:#fff; }
+    .ext-lbl { font-weight:700; font-size:var(--text-sm); margin:14px 0 6px; }
+    .ext-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .ext-chip { display:flex; align-items:center; gap:6px; border:1.5px solid var(--color-border,#E8D8EE); border-radius:20px; padding:5px 10px 5px 5px; font-size:var(--text-xs); background:#fff; cursor:pointer; color:var(--color-text); }
+    .ext-chip i { width:16px; height:16px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.15); }
+    .ext-chip.on { border-color:var(--color-primary); background:#FCE4F3; font-weight:700; }
+    .ext-note { background:#FFF4DB; border-left:4px solid #D4A017; border-radius:8px; padding:9px 10px; font-size:var(--text-xs); margin-top:12px; line-height:1.5; }
   </style>
 <?php include __DIR__ . '/../includes/gtag.php'; ?>
 </head>
@@ -553,6 +565,27 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
             <h2 class="step-title">Complete Your Look</h2>
           </div>
 
+          <div class="ext-card" id="ext-card">
+            <h4>Extensions</h4>
+            <p style="margin:0;color:var(--color-text-muted);font-size:var(--text-sm)">Our prices are labour only. Would you like me to provide your extensions?</p>
+            <div class="ext-opts">
+              <button type="button" class="ext-opt on" id="ext-no"  onclick="setExtRequested(false)">No, I'll bring my own</button>
+              <button type="button" class="ext-opt"    id="ext-yes" onclick="setExtRequested(true)">Yes, please provide</button>
+            </div>
+            <div id="ext-details" style="display:none">
+              <p class="ext-lbl">Colour(s), pick up to 2 for a mix</p>
+              <div class="ext-chips" id="ext-chips">
+                <?php foreach (EXT_COLOURS as $ck => [$cl, $chex]):
+                  $bg = $ck === 'ombre' ? 'linear-gradient(90deg,#1d1612,#b9793a)' : ($chex ?: '#fff'); ?>
+                <button type="button" class="ext-chip" data-colour="<?= htmlspecialchars($ck) ?>" onclick="toggleExtColour(this)"><i style="background:<?= $bg ?>"></i><?= htmlspecialchars($cl) ?></button>
+                <?php endforeach; ?>
+              </div>
+              <p class="ext-lbl">Anything else? (length, texture, mix)</p>
+              <textarea class="form-control" id="ext-notes" rows="2" maxlength="500" placeholder="e.g. bum length, 1B with 27 peekaboo" oninput="draft.ext.notes = this.value"></textarea>
+              <div class="ext-note">💳 I'll confirm the extension cost after you book. It must be <strong>paid in full before your appointment</strong>. You'll get a payment link by email.</div>
+            </div>
+          </div>
+
           <div id="pipeline-loading" style="text-align:center;padding:var(--space-10)">
             <div class="spinner"></div>
             <p style="color:var(--color-text-muted);margin-top:var(--space-4)">Finding the perfect products for your style...</p>
@@ -849,7 +882,30 @@ function freshDraft() {
     addons: [], date: '', time: '', guestName: '', notes: '',
     mediaConsent: 'none',
     pipelineProducts: [],
+    ext: { req: false, colours: [], notes: '' },
   };
+}
+
+// ── Extensions request (step 4) ──────────────────────────
+function renderExtCard() {
+  if (!draft.ext) draft.ext = { req: false, colours: [], notes: '' };
+  document.getElementById('ext-no').classList.toggle('on', !draft.ext.req);
+  document.getElementById('ext-yes').classList.toggle('on', !!draft.ext.req);
+  document.getElementById('ext-details').style.display = draft.ext.req ? '' : 'none';
+  document.querySelectorAll('#ext-chips .ext-chip').forEach(c => c.classList.toggle('on', draft.ext.colours.includes(c.dataset.colour)));
+  document.getElementById('ext-notes').value = draft.ext.notes || '';
+}
+function setExtRequested(yes) { draft.ext.req = !!yes; renderExtCard(); }
+function toggleExtColour(btn) {
+  const k = btn.dataset.colour, list = draft.ext.colours, i = list.indexOf(k);
+  if (i >= 0) list.splice(i, 1);
+  else { if (list.length >= 2) list.shift(); list.push(k); }
+  renderExtCard();
+}
+function extSummary(it) {
+  if (!it.ext || !it.ext.req) return '';
+  const names = (it.ext.colours || []).map(k => { const c = document.querySelector('#ext-chips [data-colour="' + k + '"]'); return c ? c.textContent.trim() : k; });
+  return 'Extensions: ' + (names.length ? names.join(' + ') : 'colour to confirm') + ' (priced after booking)';
 }
 let draft = freshDraft();
 let cart  = [];     // committed appointments (array of draft snapshots)
@@ -871,7 +927,7 @@ function goToStep(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (n === 2) initCalendar();
   if (n === 3) showStep3PayerState();
-  if (n === 4) loadPipelineRecommendations();
+  if (n === 4) { renderExtCard(); loadPipelineRecommendations(); }
   if (n === 5) renderPaymentStep();
 }
 
@@ -1902,6 +1958,9 @@ function buildCartItems() {
     pipeline_products: (it.pipelineProducts || []).map(p => ({ id: p.id, price: p.price })),
     media_consent:     it.mediaConsent || 'none',
     two_day:           it.twoDay ? 1 : 0,
+    ext_requested:     it.ext && it.ext.req ? 1 : 0,
+    ext_colours:       it.ext && it.ext.req ? it.ext.colours : [],
+    ext_notes:         it.ext && it.ext.req ? (it.ext.notes || '') : '',
     total:             itemTotal(it),
     deposit:           itemDeposit(it)
   }));
@@ -1915,7 +1974,7 @@ function renderCartSidebar() {
     <div class="summary-row" style="align-items:flex-start;border-bottom:1px dashed var(--color-border,#E8D8EE);padding-bottom:6px;margin-bottom:6px">
       <span class="label" style="flex:1">
         <strong>${it.guestName || payer.name}</strong><br>
-        <span style="font-size:var(--text-xs);color:var(--color-text-muted)">${it.serviceName}${it.variantName ? ' — ' + it.variantName : ''}<br>${formatDateDisplay(it.date)} · ${formatTimeDisplay(it.time)}${it.twoDay && it.day2Date ? '<br>Day 2: ' + formatDateDisplay(it.day2Date) + ' · ' + formatTimeDisplay(it.time) + ' (+£' + Number(it.twoDayFee).toFixed(2) + ')' : ''}${bankHolidayFeeFor(it) > 0 ? '<br>Bank holiday fee +£' + bankHolidayFeeFor(it).toFixed(2) : ''}</span>
+        <span style="font-size:var(--text-xs);color:var(--color-text-muted)">${it.serviceName}${it.variantName ? ' — ' + it.variantName : ''}<br>${formatDateDisplay(it.date)} · ${formatTimeDisplay(it.time)}${it.twoDay && it.day2Date ? '<br>Day 2: ' + formatDateDisplay(it.day2Date) + ' · ' + formatTimeDisplay(it.time) + ' (+£' + Number(it.twoDayFee).toFixed(2) + ')' : ''}${bankHolidayFeeFor(it) > 0 ? '<br>Bank holiday fee +£' + bankHolidayFeeFor(it).toFixed(2) : ''}${extSummary(it) ? '<br>' + extSummary(it).replace(/[<>&]/g, '') : ''}</span>
       </span>
       <span class="value" style="text-align:right">
         £${itemTotal(it).toFixed(2)}<br>

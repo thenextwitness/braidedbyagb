@@ -7,6 +7,9 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
 
+// Extensions payment link (owner-approved 11 Dec 2026) shares the /pay route.
+if (isset($_GET['ext'])) { require __DIR__ . '/pay-extensions.php'; exit; }
+
 $token = sanitize($_GET['token'] ?? '');
 $error = '';
 $paid  = false;

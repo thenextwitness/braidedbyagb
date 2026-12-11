@@ -158,6 +158,7 @@ function finalizeStripePayment(PDO $db, array $intent, string $confirmedBy): arr
         case 'pay-booking': return finalizePayBookingPayment($db, $piId, $meta, $confirmedBy);
         case 'order':       return finalizeOrderPayment($db, $piId, $meta, $confirmedBy);
         case 'course':      return finalizeCoursePayment($db, $piId, $meta, $confirmedBy);
+        case 'extensions':  return finalizeExtensionsPayment($db, $piId, $meta, $confirmedBy, (int)($intent['amount_received'] ?? $intent['amount'] ?? 0));
         default:
             error_log("finalizeStripePayment: unknown/empty kind for PI {$piId}");
             return ['finalized' => false, 'reason' => 'unknown_kind', 'kind' => $kind];
@@ -239,6 +240,47 @@ function finalizeCartPayment(PDO $db, string $piId, array $meta, string $confirm
         $refs = array_column($r->fetchAll(), 'booking_ref');
     }
     return ['finalized' => true, 'already' => !$transitioned, 'group_ref' => $groupRef, 'refs' => $refs];
+}
+
+// ── Extensions link (pay.php?ext=…, owner-approved 11 Dec 2026) ──
+// Marks the extension cost paid on the booking. Refuses (logs) if the amount
+// Stripe took is not the price the owner set, so a changed price can't be
+// settled by an old payment.
+function finalizeExtensionsPayment(PDO $db, string $piId, array $meta, string $confirmedBy, int $pencePaid): array {
+    $bookingId = (int) ($meta['booking_id'] ?? 0);
+    if ($bookingId <= 0) return ['finalized' => false, 'reason' => 'no_booking_id'];
+    $transitioned = false;
+    $db->beginTransaction();
+    try {
+        $st = $db->prepare("SELECT b.*, c.name AS c_name, c.email AS c_email, s.name AS s_name
+                            FROM bookings b JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
+                            WHERE b.id = ? FOR UPDATE");
+        $st->execute([$bookingId]);
+        $bk = $st->fetch();
+        if (!$bk) { $db->rollBack(); return ['finalized' => false, 'reason' => 'not_found']; }
+        if (!$bk['ext_paid']) {
+            if ($pencePaid !== (int) round((float)$bk['ext_price'] * 100)) {
+                $db->rollBack();
+                error_log("finalizeExtensionsPayment: amount mismatch on booking {$bookingId} (PI {$piId}: {$pencePaid}p, price {$bk['ext_price']})");
+                return ['finalized' => false, 'reason' => 'amount_mismatch'];
+            }
+            $db->prepare("UPDATE bookings SET ext_paid = 1, ext_paid_at = NOW(), ext_paid_method = 'stripe', ext_stripe_id = ? WHERE id = ?")
+               ->execute([$piId, $bookingId]);
+            $transitioned = true;
+        }
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        error_log('finalizeExtensionsPayment error: ' . $e->getMessage());
+        throw $e;
+    }
+    if ($transitioned) {
+        try {
+            require_once __DIR__ . '/mailer.php';
+            emailExtensionsPaid($bk, 'card');
+        } catch (Throwable $e) { error_log('finalizeExtensionsPayment email (non-fatal): ' . $e->getMessage()); }
+    }
+    return ['finalized' => true, 'already' => !$transitioned, 'booking_id' => $bookingId];
 }
 
 // ── Pay-a-deposit link (pay.php) ────────────────────────────

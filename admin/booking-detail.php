@@ -214,6 +214,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
            ->execute([$newToken, $bookingId]);
         header("Location: /admin/bookings/$bookingId?msg=Payment+link+regenerated.&show_payment_link=1");
         exit;
+    } elseif ($action === 'ext_quote') {
+        // Extensions (owner-approved 11 Dec 2026): set the price and email the pay link.
+        $amt = round((float)str_replace(['£', ','], '', (string)($_POST['ext_price'] ?? '')), 2);
+        if (empty($bk['ext_requested']) || !empty($bk['ext_paid'])) {
+            $redir = 'Nothing to price: no unpaid extensions request on this booking.';
+        } elseif ($amt < 1 || $amt > 2000) {
+            $redir = 'Please enter the extension cost (between £1 and £2,000).';
+        } else {
+            $tok = $bk['ext_token'] ?: bin2hex(random_bytes(24));
+            $db->prepare("UPDATE bookings SET ext_price = ?, ext_token = ? WHERE id = ? AND ext_paid = 0")->execute([$amt, $tok, $bookingId]);
+            $bk['ext_price'] = $amt; $bk['ext_token'] = $tok;
+            require_once __DIR__ . '/../includes/mailer.php';
+            $sent = false;
+            try { $sent = emailExtensionsQuote($bk); } catch (Throwable $e) { error_log('ext_quote email: ' . $e->getMessage()); }
+            $redir = 'Extension cost set to ' . formatPrice($amt) . ($sent ? '. Payment link emailed to the client.' : '. The email did not send: use the WhatsApp button to send the link.');
+        }
+        header("Location: /admin/bookings/$bookingId?msg=" . urlencode($redir) . '#extensions'); exit;
+    } elseif ($action === 'ext_mark_paid') {
+        if (!empty($bk['ext_requested']) && empty($bk['ext_paid']) && (float)$bk['ext_price'] > 0) {
+            $db->prepare("UPDATE bookings SET ext_paid = 1, ext_paid_at = NOW(), ext_paid_method = 'bank_transfer' WHERE id = ? AND ext_paid = 0")->execute([$bookingId]);
+            try { require_once __DIR__ . '/../includes/mailer.php'; emailExtensionsPaid($bk, 'bank transfer'); } catch (Throwable $e) { error_log('ext_mark_paid email: ' . $e->getMessage()); }
+            $redir = 'Extensions marked paid. The client has been sent a receipt.';
+        } else {
+            $redir = 'Set the extension cost first.';
+        }
+        header("Location: /admin/bookings/$bookingId?msg=" . urlencode($redir) . '#extensions'); exit;
+    } elseif ($action === 'ext_remove') {
+        if (empty($bk['ext_paid'])) {
+            $db->prepare("UPDATE bookings SET ext_requested = 0, ext_price = NULL, ext_token = NULL WHERE id = ? AND ext_paid = 0")->execute([$bookingId]);
+            $redir = 'Extensions request removed (client brings their own).';
+        } else {
+            $redir = 'Already paid: not removed.';
+        }
+        header("Location: /admin/bookings/$bookingId?msg=" . urlencode($redir) . '#extensions'); exit;
     } elseif ($action === 'revoke_payment_link') {
         $db->prepare("UPDATE bookings SET payment_token=NULL WHERE id=?")->execute([$bookingId]);
 
@@ -473,6 +507,48 @@ function copyPayLink() {
   </p>
 </div>
 <style>#reschedulePanel.hidden{display:none}</style>
+
+<?php if (!empty($bk['ext_requested'])):
+  // ── Extensions request (owner-approved 11 Dec 2026) ──
+  $extLink = !empty($bk['ext_token']) ? rtrim(SITE_URL, '/') . '/pay?ext=' . $bk['ext_token'] : '';
+  $extFirst = trim(explode(' ', (string)$bk['c_name'])[0]) ?: 'there';
+  $extWa = $extLink ? waClientLink($bk['c_phone'] ?? '', "Hi {$extFirst}, your extensions for your appointment on " . date('D j M', strtotime($bk['booked_date'])) . " are " . formatPrice($bk['ext_price']) . ". Please pay in full before your appointment here: {$extLink}") : '';
+?>
+<div id="extensions" class="detail-card" style="margin-bottom:20px;border:2px solid var(--admin-primary)">
+  <div class="detail-card-title">🧶 Extensions requested
+    <?php if (!empty($bk['ext_paid'])): ?><span style="background:#DDF6E6;color:#16733a;border-radius:20px;padding:2px 9px;font-size:0.7rem;margin-left:6px">PAID ✓<?= $bk['ext_paid_at'] ? ' ' . date('j M', strtotime($bk['ext_paid_at'])) : '' ?></span>
+    <?php elseif ($bk['ext_price'] === null): ?><span style="background:#FFF0C7;color:#8a6000;border-radius:20px;padding:2px 9px;font-size:0.7rem;margin-left:6px">NEEDS PRICE</span>
+    <?php elseif (($bk['ext_paid_method'] ?? '') === 'bank_transfer'): ?><span style="background:#FFF0C7;color:#8a6000;border-radius:20px;padding:2px 9px;font-size:0.7rem;margin-left:6px">BANK TRANSFER SENT: CHECK</span>
+    <?php else: ?><span style="background:#FCE4F3;color:#7A0050;border-radius:20px;padding:2px 9px;font-size:0.7rem;margin-left:6px">WAITING FOR PAYMENT</span><?php endif; ?>
+  </div>
+  <div class="detail-row"><span class="dl">Colours</span><span class="dv"><strong><?= htmlspecialchars($bk['ext_colours'] ?: 'Not chosen') ?></strong></span></div>
+  <div class="detail-row"><span class="dl">Notes</span><span class="dv"><?= htmlspecialchars($bk['ext_notes'] ?: '—') ?></span></div>
+  <?php if (!empty($bk['ext_paid'])): ?>
+    <div class="detail-row"><span class="dl">Paid</span><span class="dv"><strong><?= formatPrice($bk['ext_price']) ?></strong> by <?= htmlspecialchars(str_replace('_', ' ', (string)$bk['ext_paid_method'])) ?></span></div>
+  <?php else: ?>
+    <form method="POST" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:10px">
+      <input type="hidden" name="action" value="ext_quote">
+      <div><label class="admin-label">Extension cost (£)</label>
+        <input class="admin-input" type="number" name="ext_price" min="1" max="2000" step="0.01" required style="max-width:140px" value="<?= $bk['ext_price'] !== null ? htmlspecialchars((string)$bk['ext_price']) : '' ?>"></div>
+      <button type="submit" class="btn-admin btn-admin-primary"><?= $bk['ext_price'] === null ? 'Send payment link' : 'Update price &amp; resend link' ?></button>
+    </form>
+    <?php if ($extLink): ?>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <?php if ($extWa): ?><a href="<?= htmlspecialchars($extWa) ?>" target="_blank" class="btn-admin btn-admin-outline btn-admin-sm">💬 Send link on WhatsApp</a><?php endif; ?>
+      <form method="POST" style="margin:0" onsubmit="return confirm('Mark the extensions as paid by bank transfer? The client gets a receipt.')">
+        <input type="hidden" name="action" value="ext_mark_paid">
+        <button type="submit" class="btn-admin btn-admin-outline btn-admin-sm">✓ Mark extensions paid (bank transfer)</button>
+      </form>
+    </div>
+    <p style="font-size:0.72rem;color:var(--admin-muted);margin:8px 0 0;word-break:break-all">Link: <?= htmlspecialchars($extLink) ?></p>
+    <?php endif; ?>
+    <form method="POST" style="margin:10px 0 0" onsubmit="return confirm('Remove this extensions request? (e.g. the client will bring their own)')">
+      <input type="hidden" name="action" value="ext_remove">
+      <button type="submit" style="background:none;border:none;color:var(--admin-muted);text-decoration:underline;cursor:pointer;font-size:0.75rem;padding:0">Remove request (client brings their own)</button>
+    </form>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
 
 <?php if ($bk['status'] === 'completed'):
   // ── Follow-ups for a completed appointment ──

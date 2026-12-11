@@ -428,6 +428,33 @@ function rebookUrl(PDO $db, int $bookingId, bool $absolute = false): string {
     return $absolute ? rtrim(SITE_URL, '/') . $path : $path;
 }
 
+// ── Extensions the client asks the owner to provide (owner-approved 11 Dec 2026,
+// docs/mockups/2026-12-extensions-request.png). Prices are labour only; the
+// owner prices a request after booking and the client pays it in full by link.
+const EXT_COLOURS = [
+    '1'      => ['1 Jet black',     '#0b0b0b'],
+    '1B'     => ['1B Off black',    '#1d1612'],
+    '2'      => ['2 Dark brown',    '#3b2417'],
+    '4'      => ['4 Medium brown',  '#5a3a22'],
+    '27'     => ['27 Honey blonde', '#b9793a'],
+    '30'     => ['30 Auburn',       '#8a3b1c'],
+    '350'    => ['350 Copper',      '#b5531f'],
+    '613'    => ['613 Blonde',      '#ecd9a8'],
+    'ombre'  => ['Ombre / mixed',   ''],
+    'other'  => ['Other',           ''],
+];
+
+/** Keep only known colour keys, at most 2, as their labels joined by ' + '. */
+function extColoursLabel($keys): string {
+    $out = [];
+    foreach ((array)$keys as $k) {
+        $k = (string)$k;
+        if (isset(EXT_COLOURS[$k]) && !in_array(EXT_COLOURS[$k][0], $out, true)) $out[] = EXT_COLOURS[$k][0];
+        if (count($out) >= 2) break;
+    }
+    return implode(' + ', $out);
+}
+
 /**
  * WhatsApp link to a CLIENT's number with a ready-typed message. Accepts
  * 07…, +44 7…, 44 7…, with spaces or dashes. Returns '' if there's no usable number.

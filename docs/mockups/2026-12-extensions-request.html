@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F9EEF9;font-family:Lato,Arial,sans-serif;color:#1A0014;width:1200px;padding:24px 20px;box-sizing:border-box}
+.top{font-family:Montserrat,sans-serif;color:#7A0050;font-size:22px;font-weight:800;margin:0 0 4px}
+.sub{color:#6b5566;margin:0 0 18px;font-size:14px}
+.row{display:flex;gap:20px;align-items:flex-start}
+.col{width:372px;flex:none}
+.cap{font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;color:#fff;background:#7A0050;border-radius:20px;display:inline-block;padding:5px 12px;margin-bottom:8px}
+.phone{background:#fff;border-radius:22px;border:1px solid #E8D8EE;box-shadow:0 6px 18px rgba(122,0,80,.10);overflow:hidden}
+.bar{background:#CC1A8A;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;padding:12px 16px;font-size:15px}
+.in{padding:16px}
+h2{font-family:Montserrat,sans-serif;color:#7A0050;font-size:17px;margin:0 0 4px}
+.muted{color:#7d6a78;font-size:13px;line-height:1.45}
+.card{border:2px solid #CC1A8A;border-radius:14px;padding:14px;margin:12px 0;background:#FFF7FC}
+.q{font-family:Montserrat,sans-serif;font-weight:800;font-size:14px;color:#1A0014;margin:0 0 8px}
+.opts{display:flex;gap:8px}
+.opt{flex:1;border:2px solid #E8D8EE;border-radius:10px;padding:9px 6px;text-align:center;font-weight:700;font-size:13px;background:#fff}
+.opt.on{border-color:#CC1A8A;background:#CC1A8A;color:#fff}
+.lbl{font-weight:700;font-size:13px;margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;border:1.5px solid #E8D8EE;border-radius:20px;padding:5px 9px 5px 5px;font-size:12px;background:#fff}
+.chip i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.chip.on{border-color:#CC1A8A;background:#FCE4F3;font-weight:700}
+.ta{border:1.5px solid #E8D8EE;border-radius:10px;padding:9px;font-size:13px;color:#1A0014;background:#fff;min-height:44px}
+.note{background:#FFF4DB;border-left:4px solid #D4A017;border-radius:8px;padding:9px 10px;font-size:12.5px;margin-top:12px;line-height:1.45}
+.btn{display:block;text-align:center;background:#CC1A8A;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;border-radius:12px;padding:12px;font-size:14px;margin-top:12px}
+.btn.o{background:#fff;color:#CC1A8A;border:2px solid #CC1A8A}
+.btn.g{background:#25D366}
+.pill{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:3px 9px;font-family:Montserrat,sans-serif}
+.p-amber{background:#FFF0C7;color:#8a6000}
+.p-green{background:#DDF6E6;color:#16733a}
+.dr{display:flex;justify-content:space-between;border-bottom:1px solid #f1e6ef;padding:8px 0;font-size:13px}
+.dr span:first-child{color:#7d6a78}
+.inp{border:1.5px solid #CC1A8A;border-radius:10px;padding:9px 11px;font-weight:800;font-size:16px;font-family:Montserrat,sans-serif}
+.sum{background:#F9EEF9;border-radius:10px;padding:10px 12px;margin:10px 0}
+.sum .dr{border-color:#ead7e6}
+.tot{font-family:Montserrat,sans-serif;font-weight:800;color:#7A0050;font-size:20px}
+.foot{margin-top:18px;background:#fff;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.55;border:1px solid #E8D8EE}
+.foot b{color:#7A0050}
+</style></head><body>
+<p class="top">Extensions request: how it would work</p>
+<p class="sub">1. The client asks during booking → 2. you see the request and enter the cost → 3. the client pays it in full before the appointment.</p>
+<div class="row">
+
+<div class="col">
+  <span class="cap">1 · Booking page (client)</span>
+  <div class="phone"><div class="bar">Step 4 · Complete Your Look</div><div class="in">
+    <div class="card">
+      <p class="q">Extensions</p>
+      <p class="muted" style="margin:0 0 10px">Our prices are labour only. Would you like me to provide your extensions?</p>
+      <div class="opts"><div class="opt">No, I'll bring my own</div><div class="opt on">Yes, please provide</div></div>
+      <p class="lbl">Colour(s), pick up to 2 for a mix</p>
+      <div class="chips">
+        <span class="chip"><i style="background:#0b0b0b"></i>1 Jet black</span>
+        <span class="chip on"><i style="background:#1d1612"></i>1B Off black</span>
+        <span class="chip"><i style="background:#3b2417"></i>2 Dark brown</span>
+        <span class="chip"><i style="background:#5a3a22"></i>4 Medium brown</span>
+        <span class="chip on"><i style="background:#b9793a"></i>27 Honey blonde</span>
+        <span class="chip"><i style="background:#8a3b1c"></i>30 Auburn</span>
+        <span class="chip"><i style="background:#b5531f"></i>350 Copper</span>
+        <span class="chip"><i style="background:#ecd9a8"></i>613 Blonde</span>
+        <span class="chip"><i style="background:linear-gradient(90deg,#1d1612,#b9793a)"></i>Ombre / mixed</span>
+        <span class="chip"><i style="background:#fff"></i>Other</span>
+      </div>
+      <p class="lbl">Anything else? (length, texture, mix)</p>
+      <div class="ta">Bum length please, 1B with 27 peekaboo</div>
+      <div class="note">💳 I'll confirm the extension cost after you book. It must be <b>paid in full before your appointment</b>. You'll get a payment link by email.</div>
+    </div>
+    <span class="btn">Add to Cart →</span>
+  </div></div>
+</div>
+
+<div class="col">
+  <span class="cap">2 · Your admin (booking page)</span>
+  <div class="phone"><div class="bar">Booking BAG-4821 · Amara O.</div><div class="in">
+    <div class="dr"><span>Style</span><span><b>Knotless Braids · Medium</b></span></div>
+    <div class="dr"><span>Date</span><span>Sat 9 Jan · 8:00 AM</span></div>
+    <div class="card" style="margin-top:14px">
+      <p class="q">🧶 Extensions requested <span class="pill p-amber">NEEDS PRICE</span></p>
+      <div class="dr"><span>Colours</span><span><b>1B Off black + 27 Honey blonde</b></span></div>
+      <div class="dr" style="border:0"><span>Notes</span><span style="text-align:right;max-width:190px">Bum length please, 1B with 27 peekaboo</span></div>
+      <p class="lbl">Extension cost (£)</p>
+      <div class="inp">£ 35.00</div>
+      <span class="btn">Send payment link</span>
+      <p class="muted" style="margin:8px 0 0">Emails the client a link, and gives you a WhatsApp button to send it too.</p>
+    </div>
+    <p class="muted" style="margin:10px 0 4px">After they pay:</p>
+    <div class="dr" style="border:0"><span>Extensions £35.00</span><span class="pill p-green">PAID ✓ 12 Dec</span></div>
+    <p class="muted" style="margin:6px 0 0">Unpriced requests also show in your 7:30 "Your day" email under <b>Needs you today</b>.</p>
+  </div></div>
+</div>
+
+<div class="col">
+  <span class="cap">3 · Client pays (from the link)</span>
+  <div class="phone"><div class="bar">BraidedbyAGB · Pay for extensions</div><div class="in">
+    <h2>Hi Amara, your extensions 💜</h2>
+    <p class="muted">For your Knotless Braids on <b>Sat 9 Jan, 8:00 AM</b>.</p>
+    <div class="sum">
+      <div class="dr"><span>Colours</span><span>1B + 27</span></div>
+      <div class="dr" style="border:0"><span>Extensions (paid in full)</span><span class="tot">£35.00</span></div>
+    </div>
+    <span class="btn">Pay £35.00 by card</span>
+    <span class="btn o">Pay by bank transfer instead</span>
+    <p class="muted" style="margin-top:12px">This is separate from your deposit. Your appointment balance is still paid on the day.</p>
+  </div></div>
+</div>
+</div>
+<div class="foot">
+<b>What changes:</b> the "Extensions" box appears in step 4 of booking for every style. If the client says yes, the booking is made as normal (deposit paid), and the request lands in your admin marked <b>Needs price</b>. You type the cost once and tap <b>Send payment link</b>. Bank transfers you confirm by hand as you do for deposits.
+</div>
+</body></html>

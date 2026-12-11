@@ -915,6 +915,15 @@ function emailAdminDailyBrief(PDO $db, string $date): bool {
                            "{$adminUrl}/custom-requests", (count($reqs) > 1 ? 'Oldest: ' : '') . $e($o['name']) . ' · ' . $e($desc) . ' · ' . $ago];
             }
         }
+        if ($s = $q("SELECT id, (SELECT name FROM customers WHERE id = b.customer_id) AS c_name, booked_date FROM bookings b
+                     WHERE ext_requested = 1 AND ext_price IS NULL AND status IN ('pending','confirmed') AND booked_date >= ? ORDER BY booked_date ASC", [$date])) {
+            $ex = $s->fetchAll();
+            if ($ex) {
+                $o = $ex[0];
+                $todo[] = [count($ex), count($ex) === 1 ? 'Extensions request to price' : 'Extensions requests to price',
+                           "{$adminUrl}/bookings/{$o['id']}", (count($ex) > 1 ? 'Soonest: ' : '') . $e((string)$o['c_name']) . ' · appointment ' . date('D j M', strtotime($o['booked_date']))];
+            }
+        }
         if ($s = $q("SELECT COUNT(*) FROM reviews WHERE status = 'pending'")) {
             $n = (int)$s->fetchColumn();
             if ($n) $todo[] = [$n, $n === 1 ? 'Review waiting for approval' : 'Reviews waiting for approval', "{$adminUrl}/reviews", ''];
@@ -1840,4 +1849,48 @@ HTML;
         error_log('Email error (portalPasswordChanged): ' . $e->getMessage());
         return false;
     }
+}
+// ── Extensions (owner-approved 11 Dec 2026) ───────────────
+// The owner priced the client's extension request: send them the pay link.
+// $bk needs booking_ref, booked_date, booked_time, ext_price, ext_colours,
+// ext_token, c_name, c_email, s_name.
+function emailExtensionsQuote(array $bk): bool {
+    $first  = htmlspecialchars(trim(explode(' ', (string)$bk['c_name'])[0]) ?: 'there');
+    $link   = rtrim(SITE_URL, '/') . '/pay?ext=' . rawurlencode((string)$bk['ext_token']);
+    $price  = formatPrice((float)$bk['ext_price']);
+    $when   = formatDate($bk['booked_date'], 'l j F') . ', ' . formatTime($bk['booked_time']);
+    $col    = !empty($bk['ext_colours']) ? "<tr><td>Colours</td><td>" . htmlspecialchars($bk['ext_colours']) . "</td></tr>" : '';
+    $html = emailWrapper("
+        <h2>Your extensions, {$first} 💜</h2>
+        <p>Thank you for asking me to provide your extensions for your <strong>" . htmlspecialchars($bk['s_name']) . "</strong> on <strong>{$when}</strong>.</p>
+        <div class='detail-box'><table>
+          {$col}
+          <tr><td>Extensions</td><td><strong>{$price}</strong></td></tr>
+          <tr><td>Booking</td><td>" . htmlspecialchars($bk['booking_ref']) . "</td></tr>
+        </table></div>
+        <p>Please pay this <strong>in full before your appointment</strong> so I can get your hair ready:</p>
+        <p style='text-align:center'><a href='{$link}' style='background:#CC1A8A;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;display:inline-block;font-weight:700'>Pay {$price}</a></p>
+        <p style='font-size:13px;color:#6B5575'>This is separate from your deposit. Questions? WhatsApp me on {{WA_DISPLAY}}.</p>",
+        "Your extensions: {$price} to pay before your appointment");
+    return sendMail($bk['c_email'], 'Your extensions: ' . $price . ' to pay before your appointment', $html);
+}
+
+// Extensions paid: a receipt to the client and a note to the owner.
+function emailExtensionsPaid(array $bk, string $how = 'card'): void {
+    $price = formatPrice((float)$bk['ext_price']);
+    $when  = formatDate($bk['booked_date'], 'D j M') . ', ' . formatTime($bk['booked_time']);
+    $first = htmlspecialchars(trim(explode(' ', (string)$bk['c_name'])[0]) ?: 'there');
+    try {
+        sendMail($bk['c_email'], 'Extensions paid: thank you!', emailWrapper("
+            <h2>Thank you, {$first}!</h2>
+            <p>I've received <strong>{$price}</strong> for your extensions" . (!empty($bk['ext_colours']) ? ' (' . htmlspecialchars($bk['ext_colours']) . ')' : '') . ".</p>
+            <p>See you on <strong>{$when}</strong>. Booking " . htmlspecialchars($bk['booking_ref']) . ".</p>", "Extensions paid: {$price}"));
+    } catch (Throwable $e) { error_log('emailExtensionsPaid client: ' . $e->getMessage()); }
+    try {
+        sendMail(SITE_EMAIL, 'Extensions paid (' . $how . '): ' . $price . ' · ' . $bk['c_name'], emailWrapper("
+            <h2>Extensions paid</h2>
+            <p><strong>" . htmlspecialchars($bk['c_name']) . "</strong> paid <strong>{$price}</strong> by {$how} for their extensions
+            (" . htmlspecialchars((string)($bk['ext_colours'] ?? '')) . ") for {$when}.</p>
+            <p><a href='" . ADMIN_URL . "/bookings/{$bk['id']}' style='background:#7A0050;color:#fff;padding:12px 24px;text-decoration:none;border-radius:6px;display:inline-block'>View booking</a></p>"));
+    } catch (Throwable $e) { error_log('emailExtensionsPaid owner: ' . $e->getMessage()); }
 }
