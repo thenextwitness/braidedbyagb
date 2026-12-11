@@ -196,6 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_submit'])) {
       <div class="sp-founder2-body">
         <p>I started BraidedbyAGB from a love of African hair culture. Every appointment is one-to-one in my Farnborough studio: no rush, clean partings, healthy hair and a finish you'll love.</p>
         <div class="sp-chips"><span>Neat, detailed braids</span><span>One client at a time</span><span>Long-lasting styles</span></div>
+        <p class="sp-founder2-more"><a href="/about" class="sp-textlink">Read my story ›</a></p>
       </div>
     </div>
   </div>
