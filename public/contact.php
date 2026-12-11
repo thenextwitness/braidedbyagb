@@ -234,14 +234,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
   </section>
 
-  <section class="cta-strip">
-    <div class="container">
-      <div class="cta-strip-inner">
-        <h3 class="cta-strip-title">Ready to book your appointment?</h3>
-        <a href="/booking" class="btn btn-gold btn-lg">Book Now — <?= waNumberDisplay() ?></a>
-      </div>
-    </div>
-  </section>
 
 </main>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
