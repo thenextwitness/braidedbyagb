@@ -82,8 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php include __DIR__ . '/../includes/nav.php'; ?>
 <main class="page-content">
 
-  <section class="page-hero">
-    <div class="page-hero-bg"></div>
+  <section class="page-hero" style="padding:50px 0 95px">
+    <div class="page-hero-bg" style="background:linear-gradient(145deg,#3D0028 0%,#5E0A45 55%,#7A0050 100%)"></div>
     <div class="container">
       <div class="page-hero-content" data-animate="fadeUp">
         <p class="section-label" style="justify-content:center;color:var(--color-gold)"><span>Get in Touch</span></p>
