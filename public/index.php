@@ -344,7 +344,7 @@ a.href='mai'+'lto:'+r(a.getAttribute('data-u')||'')+String.fromCharCode(64)+r(a.
       <li><span>🕐</span><div><strong>20+ mins late:</strong> £20 fee. 30+ mins: may be cancelled or rescheduled.</div></li>
       <li><span>💇</span><div><strong>Hair</strong> clean, detangled and fully dry.</div></li>
       <li><span>✨</span><div><strong>Prices are labour only.</strong> Extensions: request when you book and pay upfront.</div></li>
-      <li><span>💳</span><div><strong>Balance on the day:</strong> card, PayPal, Klarna, Clearpay, bank transfer or cash.</div></li>
+      <li><span>💳</span><div><strong>Balance on the day:</strong> cash or bank transfer only.</div></li>
     </ul>
     <div style="text-align:center;margin-top:32px"><a href="/policies" class="btn btn-outline">Read Full Policy</a></div>
   </div>
