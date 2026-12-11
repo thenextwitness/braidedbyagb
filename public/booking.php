@@ -481,7 +481,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
             <input class="form-control" type="text" id="guest-name" placeholder="e.g. Myself, or Sarah (my daughter)" required>
             <span class="field-error">Please tell us who this appointment is for.</span>
             <span style="font-size:var(--text-xs);color:var(--color-text-muted);display:block;margin-top:4px">
-              Booking for the family? Add each person — you'll pay one combined deposit at the end.
+              Booking for someone else too? Add their appointment to your cart, and pay one deposit at the end.
             </span>
           </div>
 
@@ -615,7 +615,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
 
           <!-- Add another appointment -->
           <button class="btn btn-outline-primary w-full" style="margin-bottom:var(--space-5)" onclick="addAnotherPerson()">
-            ＋ Add another person / appointment
+            ＋ Add another appointment to cart
           </button>
 
           <!-- Where? Salon vs Home service -->

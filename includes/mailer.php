@@ -1546,7 +1546,7 @@ HTML;
 <div class="detail-box" style="border-left-color:#D4AF37">
   <p style="margin:0 0 12px;font-weight:700;font-size:14px;color:#4B0082;text-transform:uppercase;letter-spacing:0.05em">Combined Summary ({$count} appointment{$countS})</p>
   <table>
-    <tr><td>Group Reference:</td><td><strong>{$groupRef}</strong></td></tr>
+    <tr><td>Reference:</td><td><strong>{$groupRef}</strong></td></tr>
     <tr><td>Total Price:</td><td>{$grpPrice}</td></tr>
     <tr><td>{$payLabel}:</td><td class="gold-text" style="font-size:18px;font-weight:800">{$grpDeposit}</td></tr>
     <tr><td>Balance on Days:</td><td>{$grpBalance}</td></tr>
@@ -1558,7 +1558,7 @@ HTML;
         if ($paymentMethod === 'bank_transfer') {
             $bankNote = <<<HTML
 <div class="policy-box">
-  🏦 <strong>Bank transfer:</strong> Your appointments are held while we await your deposit transfer of <strong>{$grpDeposit}</strong>. Please use group reference <strong>{$groupRef}</strong> when transferring. Slots may be released if payment isn't received within 24 hours.
+  🏦 <strong>Bank transfer:</strong> Your appointment{$countS} {$isAre} held while we await your deposit transfer of <strong>{$grpDeposit}</strong>. Please use reference <strong>{$groupRef}</strong> when transferring. Slots may be released if payment isn't received within 24 hours.
 </div>
 HTML;
         }
@@ -1607,7 +1607,7 @@ HTML;
 HTML;
 
         $mail->Body    = emailWrapper($content . accountCtaHtml());
-        $mail->AltBody = "Your {$count} appointment(s) are booked. Group ref {$groupRef}. Total deposit {$grpDeposit}, balance {$grpBalance} due on the day(s).";
+        $mail->AltBody = "Your {$count} appointment(s) are booked. Reference {$groupRef}. Total deposit {$grpDeposit}, balance {$grpBalance} due on the day(s).";
         return $mail->send();
     } catch (Exception $e) {
         error_log('Email error (cartConfirmation): ' . $e->getMessage());
@@ -1621,9 +1621,18 @@ function emailAdminNewCartBooking(array $payer, array $items, string $groupRef):
         $mail = createMailer();
         $mail->addAddress(SITE_EMAIL, SITE_NAME . ' Admin');
         $count = count($items);
-        $mail->Subject = "🔔 New Group Booking ({$count} appts) — {$groupRef}";
-
         $name  = sanitize($payer['name']);
+        // "Group booking" only when 2+ different people are booked together
+        // (owner, 11 Dec 2026); one person is just a booking, however many appointments.
+        $people = [];
+        foreach ($items as $it) $people[strtolower(trim((string)($it['guest_name'] ?? '')) ?: '__payer')] = 1;
+        $isGroup = count($people) >= 2;
+        $firstSvc = (string)($items[0]['service_name'] ?? '');
+        $mail->Subject = $isGroup
+            ? "🔔 New Group Booking ({$count} people) — {$payer['name']}"
+            : ($count > 1 ? "🔔 New Booking ({$count} appointments) — {$payer['name']}" : "🔔 New Booking — {$firstSvc} — {$payer['name']}");
+        $heading  = $isGroup ? 'New Group Booking Received' : 'New Booking Received';
+        $refLabel = $count > 1 ? 'Booked together:' : 'Reference:';
         $email = sanitize($payer['email']);
         $phone = sanitize($payer['phone'] ?? 'Not provided');
         $adminUrl = ADMIN_URL;
@@ -1665,14 +1674,14 @@ HTML;
         }
 
         $content = <<<HTML
-<h2>New Group Booking Received</h2>
+<h2>{$heading}</h2>
 {$homeBlock}
 <div class="detail-box">
   <table>
     <tr><td>Payer:</td><td>{$name}</td></tr>
     <tr><td>Email:</td><td>{$email}</td></tr>
     <tr><td>Phone:</td><td>{$phone}</td></tr>
-    <tr><td>Group Ref:</td><td><strong>{$groupRef}</strong></td></tr>
+    <tr><td>{$refLabel}</td><td><strong>{$groupRef}</strong></td></tr>
   </table>
   <div class="divider"></div>
   <table style="width:100%">{$rows}</table>

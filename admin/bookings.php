@@ -177,7 +177,7 @@ $msg = sanitize($_GET['msg'] ?? '');
           <?php endif; ?>
           <?php $gref = $bk['cart_group_ref'] ?? ''; if ($gref && ($groupCounts[$gref] ?? 0) > 1): ?>
             <span class="status-badge status-pending" style="font-size:0.55rem;margin-top:3px;display:inline-block"
-                  title="Booked together — <?= (int)$groupCounts[$gref] ?> appointments">👪 Group · <?= (int)$groupCounts[$gref] ?> appts</span>
+                  title="Booked together — <?= (int)$groupCounts[$gref] ?> appointments">🛍️ Booked together · <?= (int)$groupCounts[$gref] ?></span>
           <?php endif; ?>
         </td>
         <td>

@@ -656,10 +656,9 @@ function rebookWeeks(w) {
   <div class="detail-card">
     <div class="detail-card-title">📅 Booking Details</div>
     <div class="detail-row"><span class="dl">Reference</span><span class="dv td-ref"><?= htmlspecialchars($bk['booking_ref']) ?></span></div>
-    <?php if (!empty($bk['cart_group_ref'])):
-        $grpCount = (int)$db->query("SELECT COUNT(*) FROM bookings WHERE cart_group_ref=" . $db->quote($bk['cart_group_ref']))->fetchColumn();
-    ?>
-    <div class="detail-row"><span class="dl">Group</span><span class="dv">👪 <?= htmlspecialchars($bk['cart_group_ref']) ?> <span class="td-muted">(<?= $grpCount ?> appointment<?= $grpCount !== 1 ? 's' : '' ?> booked together)</span></span></div>
+    <?php $grpCount = !empty($bk['cart_group_ref']) ? (int)$db->query("SELECT COUNT(*) FROM bookings WHERE cart_group_ref=" . $db->quote($bk['cart_group_ref']))->fetchColumn() : 0;
+    if ($grpCount > 1): ?>
+    <div class="detail-row"><span class="dl">Booked together</span><span class="dv">🛍️ <?= htmlspecialchars($bk['cart_group_ref']) ?> <span class="td-muted">(<?= $grpCount ?> appointments in one cart)</span></span></div>
     <?php endif; ?>
     <?php if (!empty($bk['guest_name'])): ?>
     <div class="detail-row"><span class="dl">For</span><span class="dv"><strong><?= htmlspecialchars($bk['guest_name']) ?></strong></span></div>
