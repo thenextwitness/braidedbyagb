@@ -197,7 +197,7 @@ function accountCtaHtml(): string {
   <p style="margin:0 0 14px;font-size:14px;color:#6B5575;line-height:1.6;">
     Sign in anytime with this email address — no password needed — to view your bookings, track payments and check out faster next time.
   </p>
-  <a href="{$url}" style="display:inline-block;background:#CC1A8A;color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:8px;font-size:14px;">Sign in to my account</a>
+  <a href="{$url}" style="display:inline-block;background:#7A0050;color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:8px;font-size:14px;">Sign in to my account</a>
 </div>
 HTML;
 }
@@ -1565,21 +1565,21 @@ function emailBookingCreatedByAdmin(array $booking, array $customer, array $serv
                 ? "<p style=\"margin:14px 0 0;font-size:13px;color:#2A0020;\">Prefer to spread the cost? The same link lets you pay the full <strong>{$fullAmt}</strong> in interest-free instalments with Klarna, Clearpay or PayPal.</p>"
                 : '';
             $payBlock = <<<HTML
-<div style="background:#fff3f9;border:2px solid #CC1A8A;border-radius:10px;padding:20px;margin:24px 0;text-align:center;">
+<div style="background:#fff3f9;border:2px solid #7A0050;border-radius:10px;padding:20px;margin:24px 0;text-align:center;">
   <p style="margin:0 0 8px;font-size:15px;font-weight:700;color:#2A0020;">💳 Deposit Payment Required</p>
   <p style="margin:0 0 18px;font-size:13px;color:#7A4A70;">
     A deposit of <strong>{$deposit}</strong> is required to secure your appointment.<br>
     Please pay at your earliest convenience.
   </p>
   <a href="{$safeLink}"
-     style="background:#CC1A8A;color:#fff;padding:13px 30px;border-radius:8px;
+     style="background:#7A0050;color:#fff;padding:13px 30px;border-radius:8px;
             text-decoration:none;font-weight:700;font-size:14px;display:inline-block;">
     Pay Deposit Now →
   </a>
   {$spreadLine}
   <p style="margin:14px 0 0;font-size:11px;color:#7A4A70;">
     Or copy this link:<br>
-    <a href="{$safeLink}" style="color:#CC1A8A;word-break:break-all;">{$safeLink}</a>
+    <a href="{$safeLink}" style="color:#7A0050;word-break:break-all;">{$safeLink}</a>
   </p>
 </div>
 HTML;
@@ -1638,7 +1638,7 @@ function emailPortalLoginCode(string $email, string $name, string $code): bool {
 <p>{$greeting}</p>
 <p>Use this code to sign in to your BraidedbyAGB account. It expires in 10 minutes and can be used once.</p>
 <div style="text-align:center;margin:28px 0;">
-  <div style="display:inline-block;background:#F9EEF9;border:2px solid #CC1A8A;border-radius:10px;
+  <div style="display:inline-block;background:#F9EEF9;border:2px solid #7A0050;border-radius:10px;
               padding:18px 34px;font-size:32px;font-weight:800;letter-spacing:10px;color:#7A0050;">
     {$digits}
   </div>
@@ -1721,7 +1721,7 @@ function emailExtensionsQuote(array $bk): bool {
           <tr><td>Booking</td><td>" . htmlspecialchars($bk['booking_ref']) . "</td></tr>
         </table></div>
         <p>Please pay this <strong>in full before your appointment</strong> so I can get your hair ready:</p>
-        <p style='text-align:center'><a href='{$link}' style='background:#CC1A8A;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;display:inline-block;font-weight:700'>Pay {$price}</a></p>
+        <p style='text-align:center'><a href='{$link}' style='background:#7A0050;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;display:inline-block;font-weight:700'>Pay {$price}</a></p>
         <p style='font-size:13px;color:#6B5575'>This is separate from your deposit. Questions? WhatsApp me on {{WA_DISPLAY}}.</p>",
         "Your extensions: {$price} to pay before your appointment");
     return sendMail($bk['c_email'], 'Your extensions: ' . $price . ' to pay before your appointment', $html);

@@ -102,7 +102,7 @@ require_once __DIR__ . '/../../includes/account-head.php';
       <span>Progress</span><span><?= $doneCount ?>/<?= $totalLessons ?> lessons</span>
     </div>
     <div style="height:10px;background:#EEE3F2;border-radius:6px;overflow:hidden">
-      <div style="height:100%;width:<?= $pct ?>%;background:linear-gradient(90deg,#7A0050,#C21A8A)"></div>
+      <div style="height:100%;width:<?= $pct ?>%;background:linear-gradient(90deg,#7A0050,#7A0050)"></div>
     </div>
   </div>
   <?php endif; ?>

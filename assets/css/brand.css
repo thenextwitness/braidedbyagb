@@ -11,7 +11,7 @@
 :root {
   /* ── Flyer-matched brand palette ── */
   /* Primary: hot magenta-pink from the flyer banner */
-  --color-primary:       #CC1A8A;
+  --color-primary:       #7A0050;
   --color-primary-dark:  #7A0050;
   --color-primary-light: #E020A0;
 
@@ -21,7 +21,7 @@
 
   /* Flyer hot pink accents */
   --color-pink-1:        #E8208C;
-  --color-pink-2:        #CC1A8A;
+  --color-pink-2:        #7A0050;
 
   /* Gold: warm yellow-gold from flyer service list & phone number */
   --color-gold:          #F0C030;
@@ -49,10 +49,10 @@
 
   /* Gradients */
   --gradient-primary:    linear-gradient(135deg, #E8208C 0%, #7A0050 100%);
-  --gradient-pink:       linear-gradient(135deg, #E8208C 0%, #CC1A8A 100%);
-  --gradient-hero:       linear-gradient(160deg, #F0D6F5 0%, #CC1A8A 40%, #7A0050 100%);
+  --gradient-pink:       linear-gradient(135deg, #E8208C 0%, #7A0050 100%);
+  --gradient-hero:       linear-gradient(160deg, #F0D6F5 0%, #7A0050 40%, #7A0050 100%);
   --gradient-gold:       linear-gradient(135deg, #F0C030 0%, #D4A010 100%);
-  --gradient-overlay:    linear-gradient(to bottom, rgba(204,26,138,0.4) 0%, rgba(122,0,80,0.85) 100%);
+  --gradient-overlay:    linear-gradient(to bottom, rgba(122,0,80,0.4) 0%, rgba(122,0,80,0.85) 100%);
 
   /* ── Typography ── */
   --font-primary:   'Montserrat', sans-serif;   /* Headlines, CTAs, labels */

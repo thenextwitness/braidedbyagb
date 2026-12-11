@@ -57,7 +57,7 @@
           '<li>Choose <strong>Add to Home Screen</strong>.</li>' +
           '<li>Tap <strong>Add</strong> — done!</li>' +
         '</ol>' +
-        '<button id="agb-ios-close" style="width:100%;cursor:pointer;border:none;border-radius:10px;padding:13px;font-weight:700;color:#fff;background:#CC1A8A;font-size:1rem">Got it</button>' +
+        '<button id="agb-ios-close" style="width:100%;cursor:pointer;border:none;border-radius:10px;padding:13px;font-weight:700;color:#fff;background:#7A0050;font-size:1rem">Got it</button>' +
       '</div>';
     document.body.appendChild(w);
     var close = function () { w.remove(); };
@@ -108,7 +108,7 @@
         '<div style="font-weight:800;color:#7A0050;font-size:0.95rem">Install BraidedbyAGB</div>' +
         '<div style="color:#6B5575;font-size:0.8rem">Quick access to booking &amp; your account.</div>' +
       '</div>' +
-      '<button id="agb-install-yes" style="cursor:pointer;border:none;border-radius:9px;padding:10px 16px;font-weight:700;color:#fff;background:#CC1A8A;font-size:0.9rem">Install</button>' +
+      '<button id="agb-install-yes" style="cursor:pointer;border:none;border-radius:9px;padding:10px 16px;font-weight:700;color:#fff;background:#7A0050;font-size:0.9rem">Install</button>' +
       '<button id="agb-install-no" aria-label="Dismiss" style="cursor:pointer;border:none;background:none;color:#9B8BA5;font-size:1.4rem;line-height:1;padding:0 4px">&times;</button>';
     document.body.appendChild(bar);
 

@@ -591,7 +591,7 @@ $isError = str_starts_with($msg, 'ERROR:');
             'brand_color_text_muted'   => 'Muted Text',
           ];
           $colorDefaults = [
-            'brand_color_primary'      => '#CC1A8A',
+            'brand_color_primary'      => '#7A0050',
             'brand_color_primary_dark' => '#7A0050',
             'brand_color_deep_purple'  => '#7A0050',
             'brand_color_gold'         => '#F0C030',
@@ -651,7 +651,7 @@ $isError = str_starts_with($msg, 'ERROR:');
         <div style="background:#f8f5ff;border:1px solid var(--admin-border);border-radius:var(--admin-radius);padding:16px;margin-bottom:16px">
           <p style="font-size:0.72rem;font-weight:700;color:var(--admin-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px">Preview</p>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button type="button" id="previewBtn" style="background:var(--color-primary,#CC1A8A);color:#fff;border:none;padding:8px 20px;border-radius:6px;font-family:var(--font-primary,'Montserrat'),sans-serif;font-weight:700;cursor:default">Primary Button</button>
+            <button type="button" id="previewBtn" style="background:var(--color-primary,#7A0050);color:#fff;border:none;padding:8px 20px;border-radius:6px;font-family:var(--font-primary,'Montserrat'),sans-serif;font-weight:700;cursor:default">Primary Button</button>
             <span id="previewText" style="color:var(--color-text,#2A0020);font-family:var(--font-body,'Lato'),sans-serif;font-size:0.9rem">Sample body text in brand colour</span>
             <span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--color-gold,#F0C030)"></span>
           </div>

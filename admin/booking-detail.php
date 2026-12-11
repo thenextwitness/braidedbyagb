@@ -674,7 +674,7 @@ function rebookWeeks(w) {
     <?php $endTs = strtotime('2000-01-01 ' . $bk['booked_time']) + $thisDur * 60; ?>
     <div class="detail-row"><span class="dl">Time</span><span class="dv"><?= formatTime($bk['booked_time']) ?> – <?= date('g:i A', $endTs) ?>
       <br><strong><?= formatDuration($thisDur) ?></strong><?= !empty($bk['day2_date']) ? ' each day' : '' ?>
-      · <a href="#" onclick="document.getElementById('durPanel').classList.toggle('hidden');return false" style="color:var(--admin-accent,#CC1A8A);font-weight:700">Change length</a></span></div>
+      · <a href="#" onclick="document.getElementById('durPanel').classList.toggle('hidden');return false" style="color:var(--admin-accent,#7A0050);font-weight:700">Change length</a></span></div>
     <div id="durPanel" class="hidden" style="background:#faf5ff;border:1.5px solid var(--admin-primary);border-radius:var(--admin-radius);padding:12px;margin:8px 0">
       <form method="POST" action="/admin/bookings/<?= (int)$bookingId ?>">
         <input type="hidden" name="action" value="set_duration">

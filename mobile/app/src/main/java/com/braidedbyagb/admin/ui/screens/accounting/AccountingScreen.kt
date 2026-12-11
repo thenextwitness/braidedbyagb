@@ -102,7 +102,7 @@ fun AccountingScreen(onBack: () -> Unit = {}) {
         ) {
 
             if (isLoading) {
-                item { Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFFCC1A8A)) } }
+                item { Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color(0xFF7A0050)) } }
                 return@LazyColumn
             }
 
@@ -119,7 +119,7 @@ fun AccountingScreen(onBack: () -> Unit = {}) {
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SummaryCard(Modifier.weight(1f), "Today", "£%.2f".format(stats!!.todayTakings), Color(0xFF16A34A))
-                        SummaryCard(Modifier.weight(1f), "Month Rev", "£%.2f".format(stats!!.monthRevenue), Color(0xFFCC1A8A))
+                        SummaryCard(Modifier.weight(1f), "Month Rev", "£%.2f".format(stats!!.monthRevenue), Color(0xFF7A0050))
                     }
                 }
                 item {
@@ -201,7 +201,7 @@ fun AccountingScreen(onBack: () -> Unit = {}) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = !expLoading && isOnline,
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFCC1A8A))
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7A0050))
                             ) {
                                 if (expLoading) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
                                 else Text(if (isOnline) "Log Expense" else "Offline")
@@ -268,7 +268,7 @@ fun AccountingScreen(onBack: () -> Unit = {}) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = !drawLoading && isOnline,
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFCC1A8A))
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7A0050))
                             ) {
                                 if (drawLoading) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
                                 else Text(if (isOnline) "💸 Pay Myself" else "Offline")

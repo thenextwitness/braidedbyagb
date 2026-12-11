@@ -159,7 +159,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
     /* ── Custom Request Nudge (Step 1 bottom) ── */
     .custom-request-nudge {
       margin-top: var(--space-5);
-      border: 1.5px dashed rgba(204,26,138,0.35);
+      border: 1.5px dashed rgba(122,0,80,0.35);
       border-radius: 12px;
       background: linear-gradient(135deg, #fdf6ff 0%, #fff5fb 100%);
       overflow: hidden;
@@ -219,7 +219,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
     .booking-custom-cta {
       margin-top: var(--space-5);
       background: linear-gradient(135deg, #fdf6ff, #fff5fb);
-      border: 1px solid rgba(204,26,138,0.2);
+      border: 1px solid rgba(122,0,80,0.2);
       border-radius: 12px;
       padding: var(--space-4) var(--space-5);
     }
