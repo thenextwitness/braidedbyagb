@@ -13,12 +13,12 @@ require_once __DIR__ . '/../includes/helpers.php';
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <title>Policies — BraidedbyAGB</title>
-  <meta name="description" content="BraidedbyAGB booking, cancellation, late arrival, refund and shipping policies.">
+  <meta name="description" content="BraidedbyAGB booking, cancellation, late arrival and refund policies.">
   <link rel="canonical" href="https://braidedbyagb.co.uk/policies">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://braidedbyagb.co.uk/policies">
   <meta property="og:title" content="Policies — BraidedbyAGB">
-  <meta property="og:description" content="BraidedbyAGB booking, cancellation, late arrival, refund and shipping policies.">
+  <meta property="og:description" content="BraidedbyAGB booking, cancellation, late arrival and refund policies.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/brand.css">
@@ -54,7 +54,6 @@ require_once __DIR__ . '/../includes/helpers.php';
           <a href="#late-arrival"  class="policies-nav-link">Late Arrival Policy</a>
           <a href="#no-show"       class="policies-nav-link">No-Show Policy</a>
           <a href="#refund"        class="policies-nav-link">Refund Policy</a>
-          <a href="#shipping"      class="policies-nav-link">Shipping Policy</a>
           <a href="#privacy"       class="policies-nav-link">Privacy Policy</a>
         </nav>
 
@@ -114,31 +113,13 @@ require_once __DIR__ . '/../includes/helpers.php';
 
           <div class="policy-section" id="refund">
             <h2 class="policy-section-title">💜 Refund Policy</h2>
-            <h3 style="font-size:var(--text-lg);color:var(--color-deep-purple);margin:var(--space-4) 0 var(--space-2)">Services</h3>
             <p>Deposits are strictly non-refundable. If you are unhappy with your service, please let us know <strong>before you leave</strong> so we can address any concerns. We take client satisfaction very seriously and will always work to make things right.</p>
-            <h3 style="font-size:var(--text-lg);color:var(--color-deep-purple);margin:var(--space-4) 0 var(--space-2)">Products</h3>
-            <p>We do not accept returns or offer refunds on <strong>opened hair products</strong> for hygiene reasons. Unopened products in their original packaging may be returned within 14 days of purchase with proof of purchase.</p>
-            <div class="policy-highlight">
-              If your product arrives damaged or incorrect, please WhatsApp us within 48 hours of receipt with photos and we will resolve the issue promptly.
-            </div>
-          </div>
-
-          <div class="policy-section" id="shipping">
-            <h2 class="policy-section-title">📦 Shipping Policy</h2>
-            <p>We offer <strong>UK standard delivery</strong> on all products. Orders are typically dispatched within 1–2 business days.</p>
-            <div class="policy-highlight">
-              <strong>Estimated delivery times:</strong><br>
-              Standard UK delivery: 2–5 working days<br>
-              Local Farnborough pickup: Available by arrangement (free of charge)
-            </div>
-            <p>You will receive an email notification when your order is dispatched. Shipping costs are calculated at checkout based on order size and destination.</p>
-            <p>We are not responsible for delays caused by Royal Mail or other carriers. For time-sensitive orders, please contact us before placing your order.</p>
           </div>
 
           <div class="policy-section" id="privacy">
             <h2 class="policy-section-title">🔒 Privacy Policy</h2>
             <p>BraidedbyAGB is committed to protecting your personal data in accordance with the <strong>UK General Data Protection Regulation (UK GDPR)</strong>.</p>
-            <p><strong>What we collect:</strong> Name, email address, phone number, and appointment/order details provided at the time of booking or purchase.</p>
+            <p><strong>What we collect:</strong> Name, email address, phone number, and appointment details provided at the time of booking.</p>
             <p><strong>How we use it:</strong> To process your bookings and orders, send appointment reminders and order updates, and to occasionally contact you about our services (only with your consent).</p>
             <p><strong>Who we share it with:</strong> We do not sell or share your personal data with third parties, except where required to process payments (Stripe) or deliver orders.</p>
             <p><strong>Your rights:</strong> You have the right to access, correct, or request deletion of your personal data at any time. To exercise these rights, please email us at <?= protectedEmailLink() ?>.</p>
