@@ -505,3 +505,11 @@
   .sp-founder2-quote q { font-size: 1.3rem; }
   .sp-hero-links { justify-content: space-between; }
 }
+/* Studio photo landscape everywhere, heading first on phones (homepage declutter) */
+.sp-studio-photo { max-width: 520px; }
+.sp-studio-photo img { aspect-ratio: 4/3; object-fit: cover; object-position: 50% 45%; }
+@media (max-width: 900px) {
+  .sp-studio-photo { order: 0; max-width: 100%; }
+  .sp-studio-photo img { aspect-ratio: 16/10; }
+  .sp-studio-grid { gap: 20px; }
+}
