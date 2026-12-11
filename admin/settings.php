@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'save_settings') {
         $fields = [
             'site_name', 'site_email', 'whatsapp_number', 'site_address',
-            'deposit_percent', 'booking_buffer_hours', 'gap_between_mins', 'day_start_time', 'day_end_time', 'early_start_time', 'long_day_start', 'long_day_end', 'two_day_fee',
+            'deposit_percent', 'booking_buffer_hours', 'gap_between_mins', 'day_start_time', 'day_end_time', 'early_start_time', 'long_day_start', 'long_day_end', 'two_day_fee', 'bank_holiday_fee', 'extra_bank_holidays',
             'bank_account_name', 'bank_sort_code', 'bank_account_number',
             'bank_transfer_hold_hours', 'instagram_url', 'tiktok_url', 'facebook_url', 'meta_pixel_id',
             'smtp_host', 'smtp_user', 'smtp_port', 'smtp_from_name',
@@ -324,6 +324,21 @@ $isError = str_starts_with($msg, 'ERROR:');
             </div>
           </div>
           <small style="color:var(--admin-muted)">Clients booking a long style choose one long day (it has your whole day) or two days in a row (half the time each day, same start, within your normal hours) for the extra fee.</small>
+        </div>
+        <?php $bhList = []; foreach ([(int)date('Y'), (int)date('Y') + 1] as $by) foreach (ukBankHolidays($by) as $bd => $bn) if ($bd >= date('Y-m-d')) $bhList[] = date('D j M Y', strtotime($bd)) . ' (' . $bn . ')'; ?>
+        <div style="background:#faf7fb;border:1px solid var(--admin-border);border-radius:10px;padding:12px 14px;margin:0 0 14px">
+          <strong style="font-size:0.85rem">Bank holidays</strong>
+          <div class="admin-form-row" style="margin-top:8px">
+            <div class="admin-form-group">
+              <label class="admin-label">Bank holiday fee (£)</label>
+              <input class="admin-input" type="number" name="bank_holiday_fee" min="0" max="500" step="1" value="<?= htmlspecialchars($g('bank_holiday_fee','30')) ?>">
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Extra one-off bank holidays (YYYY-MM-DD, comma separated)</label>
+              <input class="admin-input" type="text" name="extra_bank_holidays" value="<?= htmlspecialchars($g('extra_bank_holidays','')) ?>" placeholder="e.g. 2027-06-04">
+            </div>
+          </div>
+          <small style="color:var(--admin-muted)">Added to the price of any appointment on a bank holiday in England &amp; Wales (part of the price, so the deposit includes its share). Coming up: <?= htmlspecialchars(implode(' · ', array_slice($bhList, 0, 8))) ?></small>
         </div>
         <div class="admin-form-group">
           <label class="admin-label">Auto-cancel unpaid bank transfer bookings after (hours)</label>

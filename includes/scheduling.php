@@ -262,6 +262,64 @@ function isStylistFree(string $date, string $time, int $durMins, int $stylistId,
     return true;
 }
 
+// ── Bank holidays (owner rule, 11 Dec 2026): a fee added to the price of any
+// appointment on a bank holiday in England & Wales. Worked out by rule (no
+// outside lookup); one-off holidays (e.g. a royal event) go in the setting
+// extra_bank_holidays as YYYY-MM-DD dates separated by commas.
+
+/** England & Wales bank holidays for a year, as 'Y-m-d' => name. Christmas Day,
+ *  Boxing Day and New Year's Day count on the day itself AND on the weekday
+ *  substitute when they fall at a weekend. */
+function ukBankHolidays(int $year): array {
+    static $cache = [];
+    if (isset($cache[$year])) return $cache[$year];
+    $d = fn(int $m, int $day) => mktime(12, 0, 0, $m, $day, $year);
+    $ymd = fn(int $ts) => date('Y-m-d', $ts);
+    $out = [];
+    // New Year's Day (+ Monday substitute)
+    $ny = $d(1, 1); $out[$ymd($ny)] = "New Year's Day";
+    $w = (int)date('N', $ny); if ($w >= 6) $out[$ymd($ny + (8 - $w) * 86400)] = "New Year's Day (substitute)";
+    // Easter (anonymous Gregorian algorithm)
+    $a = $year % 19; $b = intdiv($year, 100); $c = $year % 100; $dd = intdiv($b, 4); $e = $b % 4;
+    $f = intdiv($b + 8, 25); $g = intdiv($b - $f + 1, 3); $h = (19 * $a + $b - $dd - $g + 15) % 30;
+    $i = intdiv($c, 4); $k = $c % 4; $l = (32 + 2 * $e + 2 * $i - $h - $k) % 7; $m = intdiv($a + 11 * $h + 22 * $l, 451);
+    $em = intdiv($h + $l - 7 * $m + 114, 31); $ed = (($h + $l - 7 * $m + 114) % 31) + 1;
+    $easter = $d($em, $ed);
+    $out[$ymd($easter - 2 * 86400)] = 'Good Friday';
+    $out[$ymd($easter + 86400)]     = 'Easter Monday';
+    // First Monday of May, last Monday of May, last Monday of August
+    $firstMon = function (int $m) use ($d) { $t = $d($m, 1); return $t + ((8 - (int)date('N', $t)) % 7) * 86400; };
+    $lastMon  = function (int $m) use ($d, $year) { $t = mktime(12, 0, 0, $m + 1, 0, $year); return $t - (((int)date('N', $t) - 1) * 86400); };
+    $out[$ymd($firstMon(5))] = 'Early May bank holiday';
+    $out[$ymd($lastMon(5))]  = 'Spring bank holiday';
+    $out[$ymd($lastMon(8))]  = 'Summer bank holiday';
+    // Christmas Day and Boxing Day (+ substitutes)
+    $xm = $d(12, 25); $bx = $d(12, 26);
+    $out[$ymd($xm)] = 'Christmas Day'; $out[$ymd($bx)] = 'Boxing Day';
+    $wx = (int)date('N', $xm);
+    if ($wx === 5) $out[$ymd($d(12, 28))] = 'Boxing Day (substitute)';                       // Boxing Day on Saturday
+    if ($wx === 6) { $out[$ymd($d(12, 27))] = 'Christmas Day (substitute)'; $out[$ymd($d(12, 28))] = 'Boxing Day (substitute)'; }
+    if ($wx === 7) $out[$ymd($d(12, 27))] = 'Christmas Day (substitute)';                    // Boxing Day is the Monday
+    // One-off extras from settings
+    foreach (explode(',', (string) getSetting('extra_bank_holidays', '')) as $x) {
+        $x = trim($x);
+        if (preg_match('/^' . $year . '-\d{2}-\d{2}$/', $x)) $out[$x] = 'Bank holiday';
+    }
+    ksort($out);
+    return $cache[$year] = $out;
+}
+
+/** True when the date (Y-m-d) is a bank holiday in England & Wales. */
+function isBankHoliday(string $date): bool {
+    $y = (int) substr($date, 0, 4);
+    return $y > 2000 && isset(ukBankHolidays($y)[substr($date, 0, 10)]);
+}
+
+/** The bank holiday fee in £ (setting bank_holiday_fee, default 30). */
+function bankHolidayFee(): float {
+    return max(0.0, (float) getSetting('bank_holiday_fee', '30'));
+}
+
 /** Minutes of rest required between one appointment finishing and the next starting (setting gap_between_mins, default 60). */
 function gapBetweenMins(): int {
     $v = (int) getSetting('gap_between_mins', '60');

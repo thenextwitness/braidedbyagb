@@ -2025,6 +2025,12 @@ step('erase removed features: accounting, loyalty, referrals, aftercare tips, Wh
     },
     $report);
 
+// Owner 11 Dec 2026: £30 bank holiday fee, recorded per booking (part of the total).
+step('bookings.bank_holiday_fee column',
+    fn() => columnExists($db, $dbName, 'bookings', 'bank_holiday_fee'),
+    fn() => $db->exec("ALTER TABLE bookings ADD COLUMN bank_holiday_fee DECIMAL(8,2) NOT NULL DEFAULT 0.00 AFTER two_day_fee"),
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================

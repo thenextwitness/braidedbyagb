@@ -739,6 +739,10 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
                 <span class="label">Two-day appointment</span>
                 <span class="value" id="sum-twoday">—</span>
               </div>
+              <div class="summary-row" id="sum-bh-row" style="display:none">
+                <span class="label" id="sum-bh-label">Bank holiday fee</span>
+                <span class="value" id="sum-bh">—</span>
+              </div>
               <div class="summary-row" id="sum-addons-row" style="display:none">
                 <span class="label">Add-ons</span>
                 <span class="value" id="sum-addons">—</span>
@@ -816,6 +820,14 @@ const DEPOSIT_PCT = <?= $depositPct ?>;
 // Long styles (owner-approved 23 Nov 2026): longer than the normal day = one long day or two days in a row.
 const NORMAL_DAY_MINS = <?= (int) normalDayMins() ?>;
 const TWO_DAY_FEE     = <?= json_encode(twoDayFee()) ?>;
+// Bank holidays (England & Wales) for this year and the next two, and the fee added on them.
+const BANK_HOLIDAYS    = <?= json_encode((function () { $y = (int)date('Y'); return ukBankHolidays($y) + ukBankHolidays($y + 1) + ukBankHolidays($y + 2); })()) ?>;
+const BANK_HOLIDAY_FEE = <?= json_encode(bankHolidayFee()) ?>;
+function bankHolidayFeeFor(it) {
+  if (!it || !it.date) return 0;
+  if (BANK_HOLIDAYS[it.date] || (it.twoDay && it.day2Date && BANK_HOLIDAYS[it.day2Date])) return Number(BANK_HOLIDAY_FEE) || 0;
+  return 0;
+}
 const LONG_DAY_START  = <?= json_encode(date('g:ia', strtotime('2000-01-01 ' . longDayWindow()['start']))) ?>;
 const STRIPE_KEY  = '<?= $stripePublicKey ?>';
 const BANK_NAME   = '<?= htmlspecialchars(getSetting('bank_account_name', 'BraidedbyAGB')) ?>';
@@ -1504,7 +1516,7 @@ function itemTotal(it) {
   const addons = (it.addons || []).reduce((s, a) => s + parseFloat(a.price), 0);
   const prods  = (it.pipelineProducts || []).reduce((s, p) => s + parseFloat(p.price), 0);
   const twoDay = it.twoDay ? (parseFloat(it.twoDayFee) || 0) : 0;
-  return base + addons + prods + twoDay;
+  return base + addons + prods + twoDay + bankHolidayFeeFor(it);
 }
 function getDeposit(total) {
   return Math.round(total * (DEPOSIT_PCT / 100) * 100) / 100;
@@ -1908,7 +1920,7 @@ function renderCartSidebar() {
     <div class="summary-row" style="align-items:flex-start;border-bottom:1px dashed var(--color-border,#E8D8EE);padding-bottom:6px;margin-bottom:6px">
       <span class="label" style="flex:1">
         <strong>${it.guestName || payer.name}</strong><br>
-        <span style="font-size:var(--text-xs);color:var(--color-text-muted)">${it.serviceName}${it.variantName ? ' — ' + it.variantName : ''}<br>${formatDateDisplay(it.date)} · ${formatTimeDisplay(it.time)}${it.twoDay && it.day2Date ? '<br>Day 2: ' + formatDateDisplay(it.day2Date) + ' · ' + formatTimeDisplay(it.time) + ' (+£' + Number(it.twoDayFee).toFixed(2) + ')' : ''}</span>
+        <span style="font-size:var(--text-xs);color:var(--color-text-muted)">${it.serviceName}${it.variantName ? ' — ' + it.variantName : ''}<br>${formatDateDisplay(it.date)} · ${formatTimeDisplay(it.time)}${it.twoDay && it.day2Date ? '<br>Day 2: ' + formatDateDisplay(it.day2Date) + ' · ' + formatTimeDisplay(it.time) + ' (+£' + Number(it.twoDayFee).toFixed(2) + ')' : ''}${bankHolidayFeeFor(it) > 0 ? '<br>Bank holiday fee +£' + bankHolidayFeeFor(it).toFixed(2) : ''}</span>
       </span>
       <span class="value" style="text-align:right">
         £${itemTotal(it).toFixed(2)}<br>
@@ -1933,6 +1945,10 @@ function updateSummary() {
     document.getElementById('sum-twoday-row').style.display = draft.twoDay ? '' : 'none';
     document.getElementById('sum-day2').textContent   = draft.twoDay && draft.day2Date ? formatDateDisplay(draft.day2Date) + (draft.time ? ' · ' + formatTimeDisplay(draft.time) : '') : 'The next day, same time';
     document.getElementById('sum-twoday').textContent = '£' + Number(draft.twoDayFee || 0).toFixed(2);
+    const bhFee = bankHolidayFeeFor(draft);
+    document.getElementById('sum-bh-row').style.display = bhFee > 0 ? '' : 'none';
+    document.getElementById('sum-bh').textContent = '£' + bhFee.toFixed(2);
+    if (bhFee > 0) document.getElementById('sum-bh-label').textContent = 'Bank holiday fee (' + (BANK_HOLIDAYS[draft.date] || BANK_HOLIDAYS[draft.day2Date] || 'bank holiday') + ')';
     if (draft.addons.length) {
       document.getElementById('sum-addons-row').style.display = '';
       document.getElementById('sum-addons').textContent = draft.addons.map(a => a.name).join(', ');

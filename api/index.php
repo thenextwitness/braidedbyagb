@@ -194,6 +194,7 @@ switch ($endpoint) {
             }
             $items[$idx]['server_products']    = $sp['products'];
             $items[$idx]['server_two_day_fee'] = (float)($sp['two_day_fee'] ?? 0);
+            $items[$idx]['server_bh_fee']      = (float)($sp['bank_holiday_fee'] ?? 0);
         }
         if ($method === 'stripe' && !stripeConfigured()) {
             jsonResponse(['error' => 'Card payment is not configured. Please use bank transfer.'], 500);
@@ -306,8 +307,8 @@ switch ($endpoint) {
                      booked_date, booked_time, payment_method, deposit_amount, deposit_paid,
                      total_price, remaining_balance, client_notes, policy_accepted, status,
                      service_location, travel_area, travel_fee, service_address, media_consent,
-                     duration_mins, day2_date, day2_time, two_day_fee)
-                VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,1,'pending', ?,?,?,?,?, ?,?,?,?)
+                     duration_mins, day2_date, day2_time, two_day_fee, bank_holiday_fee)
+                VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,1,'pending', ?,?,?,?,?, ?,?,?,?,?)
             ");
             $insAddon   = $db->prepare("INSERT INTO booking_addons (booking_id, addon_id, price_charged) SELECT ?, id, price FROM service_addons WHERE id=?");
             $insPayment = $db->prepare("
@@ -396,6 +397,7 @@ switch ($endpoint) {
                     $date2,
                     $twoDay ? $time : null,
                     $twoDay ? (float)($it['server_two_day_fee'] ?? 0) : 0.0,
+                    (float)($it['server_bh_fee'] ?? 0),
                 ]);
                 $bookingId = (int)$db->lastInsertId();
 

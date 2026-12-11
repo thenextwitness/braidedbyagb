@@ -636,6 +636,9 @@ function rebookWeeks(w) {
     <div class="detail-row"><span class="dl">Two-day fee</span><span class="dv"><?= formatPrice($bk['two_day_fee']) ?> <span class="td-muted">(included in the total)</span></span></div>
     <?php endif; ?>
     <?php endif; ?>
+    <?php if ((float)($bk['bank_holiday_fee'] ?? 0) > 0): ?>
+    <div class="detail-row"><span class="dl">Bank holiday fee</span><span class="dv"><?= formatPrice($bk['bank_holiday_fee']) ?> <span class="td-muted">(included in the total)</span></span></div>
+    <?php endif; ?>
     <?php if (!empty($addons)): ?>
     <div class="detail-row">
       <span class="dl">Add-ons</span>

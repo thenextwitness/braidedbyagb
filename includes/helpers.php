@@ -374,9 +374,21 @@ function serverBookingItemPrice(PDO $db, array $it): ?array {
         $total += $twoDayFee;
     }
 
+    // Bank holiday (owner rule, 11 Dec 2026): a fixed fee, part of the price (so
+    // its share is in the deposit too). Charged once, if either day of the
+    // appointment is a bank holiday.
+    $bhFee = 0.0;
+    $bhDate = (string)($it['date'] ?? '');
+    $bhDays = [$bhDate];
+    if (!empty($it['two_day']) && $bhDate !== '') $bhDays[] = date('Y-m-d', strtotime($bhDate . ' +1 day'));
+    foreach ($bhDays as $bd) {
+        if ($bd !== '' && isBankHoliday($bd)) { $bhFee = bankHolidayFee(); break; }
+    }
+    $total += $bhFee;
+
     $pct     = (int)getSetting('deposit_percent', '30');
     $deposit = round($total * ($pct / 100) * 100) / 100;
-    return ['total' => round($total, 2), 'deposit' => $deposit, 'products' => $products, 'two_day_fee' => $twoDayFee];
+    return ['total' => round($total, 2), 'deposit' => $deposit, 'products' => $products, 'two_day_fee' => $twoDayFee, 'bank_holiday_fee' => $bhFee];
 }
 
 /** Shop unit price (products.price), or null if the product isn't on sale. */
