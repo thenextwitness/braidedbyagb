@@ -164,7 +164,7 @@ try { $vs = visitStats($db, $visDays); } catch (Throwable $e) { $vs = null; }
   ?>
     <div class="vis-trio">
       <div class="vis-tc"><b><?= number_format($vs['visitors']) ?></b><small>visitors</small>
-        <?php if ($vs['prev'] > 0 || $vs['visitors'] > 0): ?>
+        <?php if ($vs['prev'] > 0): /* no comparison until there is a previous period to compare with */ ?>
           <div class="vis-chg <?= $vsDiff < 0 ? 'down' : '' ?>"><?= $vsDiff < 0 ? '▼ ' . abs($vsDiff) : '▲ ' . $vsDiff ?> on <?= $vsPrevLabel ?></div>
         <?php endif; ?>
       </div>

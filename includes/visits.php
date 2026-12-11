@@ -158,11 +158,20 @@ function visitStats(PDO $db, int $days): array {
         $sources[$k] = ($sources[$k] ?? 0) + (int) $r['n'];
     }
 
-    // Paid bookings clients made themselves in the period (owner-made ones excluded).
-    $q = $db->prepare("SELECT COALESCE(visit_source, '') src, COUNT(*) n FROM bookings
-                       WHERE deposit_paid = 1 AND admin_created = 0 AND status <> 'cancelled' AND created_at >= ?
-                       GROUP BY src");
-    $q->execute([$from . ' 00:00:00']);
+    // Paid bookings clients made themselves ON THE WEBSITE in the period. Only the
+    // online checkout sets cart_group_ref, so bookings the owner entered (admin or
+    // app, including older ones made before admin_created existed) are never counted.
+    // One checkout = one booking (several appointments in one checkout count once).
+    // Counted from the day visitor counting started, so it matches the visitor
+    // figures beside it (owner, 12 Dec 2026: the 30-day figure looked far too high).
+    $countFrom = $from;
+    $first = $db->query("SELECT MIN(visited_on) FROM site_visits")->fetchColumn();
+    if ($first && $first > $countFrom) $countFrom = $first;
+    $q = $db->prepare("SELECT COALESCE(MIN(visit_source), '') src, 1 n FROM bookings
+                       WHERE deposit_paid = 1 AND admin_created = 0 AND cart_group_ref IS NOT NULL
+                         AND status NOT IN ('cancelled','rejected') AND created_at >= ?
+                       GROUP BY cart_group_ref");
+    $q->execute([$countFrom . ' 00:00:00']);
     $booked = 0; $bookedBy = [];
     foreach ($q->fetchAll() as $r) {
         $booked += (int) $r['n'];
