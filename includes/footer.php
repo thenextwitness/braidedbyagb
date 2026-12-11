@@ -51,33 +51,9 @@
           </div>
         </div>
 
-        <!-- Services column -->
+        <!-- Contact column (Services + Quick Links removed, owner 12 Dec 2026) -->
         <div class="footer-col">
-          <h4 class="footer-col-title">Our Services</h4>
-          <ul class="footer-links">
-            <li><a href="/services/box-braids">Box Braids</a></li>
-            <li><a href="/services/knotless-braids">Knotless Braids</a></li>
-            <li><a href="/services/feed-in-braids">Feed-In Braids</a></li>
-            <li><a href="/services/cornrows-for-women">Cornrows</a></li>
-            <li><a href="/services/kinky-twists">Twists</a></li>
-            <li><a href="/services/knotless-braids-kids-age-5-12">Kids Styles</a></li>
-            <li><a href="/services/full-head-starter-locs">Starter Locs <span class="badge-new-sm">New</span></a></li>
-            <li><a href="/services/traditional-loc-retwists">Loc Retwists <span class="badge-new-sm">New</span></a></li>
-          </ul>
-        </div>
-
-        <!-- Quick links column -->
-        <div class="footer-col">
-          <h4 class="footer-col-title">Quick Links</h4>
-          <ul class="footer-links">
-            <li><a href="/booking">Book an Appointment</a></li>
-            <li><a href="/app">My Account</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="/policies">Policies</a></li>
-            <li><a href="#" data-agb-install>📲 Install the app</a></li>
-          </ul>
-          <h4 class="footer-col-title" style="margin-top:1.5rem;">Contact</h4>
+          <h4 class="footer-col-title">Contact</h4>
           <ul class="footer-links">
             <li><a href="tel:<?= waNumberLocal() ?>"><?= waNumberDisplay() ?></a></li>
             <li><?= protectedEmailLink() ?></li>

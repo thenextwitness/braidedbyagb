@@ -221,7 +221,7 @@
 .footer-main { padding: var(--space-16) 0 var(--space-12); }
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr;
   gap: var(--space-12);
 }
 
