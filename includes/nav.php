@@ -16,11 +16,11 @@ $currentPage = basename($_SERVER['PHP_SELF'], '.php');
         <!-- Stylized woman with orbital ring — SVG representation of brand logo -->
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <ellipse cx="24" cy="24" rx="22" ry="10" stroke="#D4AF37" stroke-width="1.5" fill="none" transform="rotate(-20 24 24)" opacity="0.9"/>
-          <circle cx="24" cy="13" r="6" fill="#800080"/>
-          <path d="M16 22 Q14 34 18 38 Q24 42 30 38 Q34 34 32 22" fill="#800080"/>
-          <path d="M20 38 Q18 44 16 46" stroke="#800080" stroke-width="3" stroke-linecap="round"/>
-          <path d="M28 38 Q28 43 26 46" stroke="#800080" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M26 46 Q28 47 32 46" stroke="#800080" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="24" cy="13" r="6" fill="#F0C030"/>
+          <path d="M16 22 Q14 34 18 38 Q24 42 30 38 Q34 34 32 22" fill="#F0C030"/>
+          <path d="M20 38 Q18 44 16 46" stroke="#F0C030" stroke-width="3" stroke-linecap="round"/>
+          <path d="M28 38 Q28 43 26 46" stroke="#F0C030" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M26 46 Q28 47 32 46" stroke="#F0C030" stroke-width="2" stroke-linecap="round"/>
           <circle cx="6" cy="28" r="2" fill="#D4AF37" opacity="0.7"/>
         </svg>
       </div>
