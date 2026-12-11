@@ -74,7 +74,7 @@
 /* ── HERO ─────────────────────────────────────────────────── */
 .sp-hero {
   min-height: 100vh; padding-top: 68px;
-  background: linear-gradient(145deg, #3D0028 0%, #8C1060 50%, #AA1878 100%);
+  background: linear-gradient(145deg, #3D0028 0%, #5E0A45 55%, #7A0050 100%); /* no #A8146E-like pink (owner, 12 Dec 2026) */
   display: flex; align-items: center;
   gap: 60px; padding-left: max(24px, calc((100vw - 1160px)/2));
   padding-right: max(24px, calc((100vw - 1160px)/2));
