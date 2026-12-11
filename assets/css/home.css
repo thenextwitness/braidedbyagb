@@ -549,3 +549,11 @@ main { background: linear-gradient(180deg, #F6E4F8 0%, #FBF4FB 30%, #FFFFFF 60%,
   .sp-hero-work { width: 100%; padding: 0 24px; }
   .sp-hero-grid { gap: 8px; }
 }
+
+/* Same logo as every other page (owner, 12 Dec 2026) */
+.header-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+.logo-icon { width: 44px; height: 44px; flex-shrink: 0; }
+.logo-icon svg { width: 100%; height: 100%; }
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-brand { font-family: var(--font-primary); font-size: 1.2rem; font-weight: 900; color: #fff; letter-spacing: 0.02em; }
+.logo-tagline { font-family: var(--font-primary); font-size: 0.55rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-gold); margin-top: 3px; }
