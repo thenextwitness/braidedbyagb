@@ -560,3 +560,16 @@ main { background: linear-gradient(180deg, #F6E4F8 0%, #FBF4FB 30%, #FFFFFF 60%,
 
 /* Menu "Book Now": dark text on gold, like the main Book Appointment button */
 .sp-mobile-menu a.btn-gold { color: #2A0020; }
+
+/* Homepage only: light soft-lilac top section (owner chose option 3, 12 Dec 2026,
+   docs/mockups/2026-12-brightness-options.png). Inner pages keep the plum top. */
+.sp-nav { background: #7A0050; }
+.sp-hero { background: linear-gradient(160deg, #FBEFF8 0%, #F0D6F5 100%); }
+.sp-hero-bg, .sp-hero-overlay, .sp-hero::before { display: none; }
+.sp-hero-eyebrow { color: #9A6B00; }
+.sp-hero-title { color: #7A0050; }
+.sp-hero-title em { color: #B8860B; }
+.sp-hero-body { color: #5a3a52; }
+.sp-hero-links a { color: #7A0050; }
+.sp-hero-links a:hover { color: #3D0028; }
+.sp-hero-work p { color: #5a3a52; }
