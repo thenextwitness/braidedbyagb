@@ -48,6 +48,7 @@ require_once __DIR__ . '/../includes/helpers.php';
 
         <!-- Nav -->
         <nav class="policies-nav" aria-label="Policy sections">
+          <a href="#booking"       class="policies-nav-link">Booking &amp; Prices</a>
           <a href="#deposit"       class="policies-nav-link">Deposit Policy</a>
           <a href="#cancellation"  class="policies-nav-link">Cancellation Policy</a>
           <a href="#late-arrival"  class="policies-nav-link">Late Arrival Policy</a>
@@ -59,6 +60,15 @@ require_once __DIR__ . '/../includes/helpers.php';
 
         <!-- Content -->
         <div class="policies-content">
+
+          <div class="policy-section" id="booking">
+            <h2 class="policy-section-title">📅 Booking &amp; Prices</h2>
+            <div class="policy-highlight">
+              <strong>All appointments must be booked on the website.</strong> If the service you need is not listed, please <a href="/contact">contact us</a>.
+            </div>
+            <p>All prices are <strong>labour only</strong>. Extensions are not included.</p>
+            <p>If you would like us to provide your extensions, please request them when you book. The <strong>extension cost is paid in full upfront</strong>, together with your deposit.</p>
+          </div>
 
           <div class="policy-section" id="deposit">
             <h2 class="policy-section-title">💳 Deposit Policy</h2>
@@ -83,10 +93,10 @@ require_once __DIR__ . '/../includes/helpers.php';
           <div class="policy-section" id="late-arrival">
             <h2 class="policy-section-title">⏰ Late Arrival Policy</h2>
             <div class="policy-highlight" style="border-color:var(--color-primary)">
-              <strong>Please arrive within 20 minutes of your appointment time.</strong> If you arrive more than 20 minutes late without letting us know before your appointment time, one of two things will happen:
+              <strong>Please arrive on time: not too early and not too late.</strong>
               <ol style="margin:8px 0 0;padding-left:22px">
-                <li>Your appointment is <strong>cancelled</strong> and your deposit is <strong>not refunded</strong>, or</li>
-                <li>If we can still fit you in, you'll need to <strong>pay your deposit again</strong> before we start. This is on top of your appointment price.</li>
+                <li>Arriving <strong>20 minutes or more late</strong> adds a <strong>£20 late fee</strong>, paid on the day.</li>
+                <li>Arriving <strong>30 minutes or more late</strong> may result in your appointment being <strong>cancelled</strong>, or <strong>rescheduled</strong> to another time if there is availability, with the <strong>deposit paid again</strong>. Your original deposit is <strong>non-refundable</strong>.</li>
               </ol>
             </div>
             <p>We operate on a tight schedule to ensure every client receives the full time and care they deserve. Late arrivals affect not only your appointment but those of other clients.</p>

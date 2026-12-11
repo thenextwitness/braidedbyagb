@@ -165,8 +165,8 @@ foreach ($grouped as $catName => $rows) {
         <div class="policy-reminder-item">
           <span class="policy-icon">⏰</span>
           <div>
-            <h5>20-Minute Late Arrival</h5>
-            <p>Please arrive within 20 minutes of your appointment time.</p>
+            <h5>Arrive On Time</h5>
+            <p>Not too early and not too late. 20+ minutes late adds a £20 fee; 30+ minutes late may mean cancellation or rescheduling.</p>
           </div>
         </div>
         <div class="policy-reminder-item">

@@ -322,7 +322,7 @@ function emailBookingReceived(array $booking, array $customer, array $service): 
   </table>
 </div>
 <div class="policy-box">
-  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive within <strong>20 minutes</strong> of your appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead. If you're running late, please WhatsApp us immediately on {{WA_DISPLAY}}.
+  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable. If you're running late, please WhatsApp us immediately on {{WA_DISPLAY}}.
 </div>
 <p>We'll send you a confirmation email as soon as your booking is approved. If you have any questions, please don't hesitate to reach out.</p>
 <p style="text-align:center;margin-top:28px;">
@@ -375,7 +375,7 @@ function emailBookingApproved(array $booking, array $customer, array $service, a
 </div>
 {$locationBlock}
 <div class="policy-box">
-  ⏰ <strong>Late Arrival Policy:</strong> Please arrive within <strong>20 minutes</strong> of your appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead. Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
+  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable. Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Cancellations must be made at least <strong>48 hours</strong> before your appointment. Deposits are non-refundable.
 </div>
 <p>We'll send you a reminder the day before and on the morning of your appointment. See you soon! 💕</p>
@@ -442,7 +442,7 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
   </table>
 </div>
 <div class="policy-box">
-  ⏰ Please remember to arrive within <strong>20 minutes</strong> of your appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead. If you have any concerns about the new date, please WhatsApp us on {{WA_DISPLAY}}.
+  ⏰ Please remember to arrive on time, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable. If you have any concerns about the new date, please WhatsApp us on {{WA_DISPLAY}}.
 </div>
 HTML;
         $mail->Body = emailWrapper($content);
@@ -481,7 +481,7 @@ function emailReminder24hr(array $booking, array $customer, array $service): boo
   </table>
 </div>
 <div class="policy-box">
-  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive within <strong>20 minutes</strong> of your appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead. If you're running late, please WhatsApp us straight away on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a>.<br><br>
+  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable. If you're running late, please WhatsApp us straight away on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a>.<br><br>
   ❌ <strong>Cancellation:</strong> If you need to cancel, you must do so at least <strong>48 hours</strong> before your appointment. Your deposit is non-refundable.
 </div>
 <p>We can't wait to create your perfect look! 🌟</p>
@@ -603,7 +603,7 @@ function emailReminder2hr(array $booking, array $customer, array $service): bool
 <h2>Your appointment is in 2 hours! ✨</h2>
 <p>Hi {$name}, this is your final reminder! Your <strong>{$svc}</strong> appointment is at <strong>{$time}</strong> today.</p>
 <div class="policy-box">
-  ⏰ <strong>Important:</strong> Please arrive within <strong>20 minutes</strong> of your appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead. Running late? Please WhatsApp us immediately on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a> so we can do our best to accommodate you.
+  ⏰ <strong>Important:</strong> Please arrive on time, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable. Running late? Please WhatsApp us immediately on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a> so we can do our best to accommodate you.
 </div>
 <p>See you very soon — get ready to love your new look! 💜</p>
 <p style="text-align:center;margin-top:24px;">
@@ -1364,7 +1364,7 @@ function emailPaymentReceipt(array $booking, array $customer, array $service, st
 {$locationBlock}
 
 <div class="policy-box">
-  ⏰ <strong>Late Arrival Policy:</strong> Please arrive within <strong>20 minutes</strong> of your appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead. Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
+  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable. Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Cancellations must be made at least <strong>48 hours</strong> before your appointment. Deposits are non-refundable.
 </div>
 
@@ -1588,7 +1588,7 @@ HTML;
 {$bankNote}
 {$locationBlock}
 <div class="policy-box">
-  ⏰ <strong>Late Arrival Policy:</strong> Please arrive within <strong>20 minutes</strong> of each appointment time. More than 20 minutes late without letting us know first means your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead. Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
+  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time for each appointment, not too early and not too late. Arriving <strong>20+ minutes late</strong> adds a <strong>£20 late fee</strong>. At <strong>30+ minutes late</strong> your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again). Deposits are non-refundable. Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Cancellations must be made at least <strong>48 hours</strong> before the appointment. Deposits are non-refundable.
 </div>
 <p>We'll send reminders the day before and 2 hours before each appointment. See you soon! 💕</p>

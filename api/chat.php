@@ -204,7 +204,7 @@ if (has('^(hi|hello|hey|hiya|good (morning|afternoon|evening)|howdy|sup|yo)\b', 
 
 // LATE ARRIVAL
 } elseif (has('\b(late|running late|on my way|delayed)\b', $q)) {
-    $reply = "Late arrival policy:\n\nPlease arrive within {$late} minutes of your appointment time. If you arrive more than {$late} minutes late without letting us know before your appointment time, your appointment is cancelled (deposit kept) or you pay your deposit again to go ahead.\n\nRunning late? WhatsApp us on {$phone} before your appointment time!";
+    $reply = "Late arrival policy:\n\nPlease arrive on time, not too early and not too late.\n- 20+ minutes late: £20 late fee\n- 30+ minutes late: your appointment may be cancelled, or rescheduled if there is availability (with the deposit paid again)\n\nDeposits are non-refundable.\n\nRunning late? WhatsApp us on {$phone} before your appointment time!";
     $wa = true;
     $qr = ['Cancellation policy?', 'How do I contact you?'];
 
@@ -251,7 +251,7 @@ if (has('^(hi|hello|hey|hiya|good (morning|afternoon|evening)|howdy|sup|yo)\b', 
 
 // EXTENSIONS
 } elseif (has('\b(extension|kanekalon|hair included|bring.*hair|own hair)\b', $q)) {
-    $reply = "For most of our braiding services, extensions are included in the price - no need to bring anything!\n\nFor questions about specific colours or textures, WhatsApp us on {$phone} and we can advise.";
+    $reply = "Our prices are labour only, so extensions are not included.\n\nIf you would like us to provide them, request extensions when you book. The extension cost is paid in full upfront with your deposit.\n\nFor questions about colours or textures, WhatsApp us on {$phone}.";
     $wa = true;
     $qr = ['What services do you offer?', 'How do I book?'];
 
