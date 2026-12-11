@@ -519,7 +519,7 @@
 main { background: linear-gradient(180deg, #F6E4F8 0%, #FBF4FB 30%, #FFFFFF 60%, #FBF4FB 85%, #F6E4F8 100%); }
 .sp-about, .sp-testimonials, .sp-quick { background: transparent; }
 .sp-hero { border-radius: 0 0 28px 28px; }
-.sp-section + .sp-section::before { content: '\2726'; display: block; text-align: center; color: #D9A515; font-size: 15px; margin: -24px 0 34px; }
+.sp-section + .sp-section::before, .sp-quick::before { content: '\2726'; display: block; text-align: center; color: #D9A515; font-size: 15px; margin: -24px 0 34px; }
 .sp-quick .sp-container { max-width: 760px; text-align: center; }
 .sp-quick .sp-label { justify-content: center; }
 .sp-qgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
@@ -535,6 +535,6 @@ main { background: linear-gradient(180deg, #F6E4F8 0%, #FBF4FB 30%, #FFFFFF 60%,
 @media (max-width: 900px) { .sp-qgrid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) {
   .sp-section { padding: 36px 0; }
-  .sp-section + .sp-section::before { margin: -14px 0 26px; }
+  .sp-section + .sp-section::before, .sp-quick::before { margin: -14px 0 26px; }
   .sp-quick-book { width: 100%; justify-content: center; }
 }
