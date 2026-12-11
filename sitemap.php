@@ -16,7 +16,6 @@ $base = 'https://braidedbyagb.co.uk';
 // Static pages
 $static = [
     ['loc' => '',           'priority' => '1.0',  'changefreq' => 'weekly'],
-    ['loc' => '/shop',      'priority' => '0.8',  'changefreq' => 'weekly'],
     ['loc' => '/booking',   'priority' => '0.9',  'changefreq' => 'monthly'],
     ['loc' => '/about',     'priority' => '0.6',  'changefreq' => 'monthly'],
     ['loc' => '/contact',   'priority' => '0.6',  'changefreq' => 'monthly'],
@@ -30,7 +29,7 @@ try {
 
 // Dynamic: products
 try {
-    $products = $db->query("SELECT slug, updated_at FROM products WHERE is_active=1 ORDER BY display_order ASC")->fetchAll();
+    $products = shopEnabled() ? $db->query("SELECT slug, updated_at FROM products WHERE is_active=1 ORDER BY display_order ASC")->fetchAll() : [];
 } catch(Exception $e) { $products = []; }
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";

@@ -428,6 +428,13 @@ function rebookUrl(PDO $db, int $bookingId, bool $absolute = false): string {
     return $absolute ? rtrim(SITE_URL, '/') . $path : $path;
 }
 
+// ── Online shop switch (owner, 11 Dec 2026: shop removed from the website).
+// Off unless the setting shop_enabled = '1'. Nothing is deleted: products and
+// past orders stay in the database and admin; turning it on brings it back.
+function shopEnabled(): bool {
+    return getSetting('shop_enabled', '0') === '1';
+}
+
 // ── Extensions the client asks the owner to provide (owner-approved 11 Dec 2026,
 // docs/mockups/2026-12-extensions-request.png). Prices are labour only; the
 // owner prices a request after booking and the client pays it in full by link.

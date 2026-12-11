@@ -37,7 +37,7 @@ require_once __DIR__ . '/../../includes/account-head.php';
   <?php require __DIR__ . '/../../includes/account-tabs.php'; ?>
 
   <?php if (!$orders): ?>
-    <div class="account-card account-empty">No orders yet. <a class="auth-link" href="/shop">Browse the shop »</a></div>
+    <div class="account-card account-empty">No orders yet.<?php if (shopEnabled()): ?> <a class="auth-link" href="/shop">Browse the shop »</a><?php endif; ?></div>
   <?php else: ?>
     <div class="account-list">
       <?php foreach ($orders as $o):

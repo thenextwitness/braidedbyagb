@@ -995,7 +995,7 @@ function emailAdminDailyBrief(PDO $db, string $date): bool {
 
         // ── 5. Low stock ───────────────────────────────────────
         $lowRows = '';
-        if ($s = $q("SELECT p.name, pv.colour, pv.size, pv.stock_qty FROM product_variants pv JOIN products p ON p.id = pv.product_id
+        if (shopEnabled() && $s = $q("SELECT p.name, pv.colour, pv.size, pv.stock_qty FROM product_variants pv JOIN products p ON p.id = pv.product_id
                      WHERE pv.stock_qty <= pv.low_stock_alert AND p.is_active = 1 ORDER BY pv.stock_qty ASC, p.name LIMIT 12")) {
             foreach ($s->fetchAll() as $r) {
                 $v = trim(($r['colour'] ?? '') . ' ' . ($r['size'] ?? ''));

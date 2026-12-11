@@ -13,6 +13,7 @@ $accountTabs = [
     '/account/payments' => 'Payments',
     '/account/profile'  => 'Profile',
 ];
+if (!shopEnabled()) unset($accountTabs['/account/orders']);   // shop removed (owner, 11 Dec 2026)
 ?>
 <nav class="account-tabs">
   <?php foreach ($accountTabs as $href => $label): ?>

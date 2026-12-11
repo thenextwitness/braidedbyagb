@@ -855,6 +855,7 @@ const DEPOSIT_PCT = <?= $depositPct ?>;
 // Long styles (owner-approved 23 Nov 2026): longer than the normal day = one long day or two days in a row.
 const NORMAL_DAY_MINS = <?= (int) normalDayMins() ?>;
 const TWO_DAY_FEE     = <?= json_encode(twoDayFee()) ?>;
+const SHOP_ON         = <?= shopEnabled() ? 'true' : 'false' ?>;   // product suggestions only while the shop is on
 // Bank holidays (England & Wales) for this year and the next two, and the fee added on them.
 const BANK_HOLIDAYS    = <?= json_encode((function () { $y = (int)date('Y'); return ukBankHolidays($y) + ukBankHolidays($y + 1) + ukBankHolidays($y + 2); })()) ?>;
 const BANK_HOLIDAY_FEE = <?= json_encode(bankHolidayFee()) ?>;
@@ -939,7 +940,11 @@ function goToStep(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (n === 2) initCalendar();
   if (n === 3) showStep3PayerState();
-  if (n === 4) { renderExtCard(); loadPipelineRecommendations(); }
+  if (n === 4) {
+    renderExtCard();
+    if (SHOP_ON) loadPipelineRecommendations();
+    else ['pipeline-loading','pipeline-recommendations','pipeline-none'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  }
   if (n === 5) renderPaymentStep();
 }
 
@@ -1436,6 +1441,9 @@ function validateStep3() {
   draft.guestName    = guest;
   draft.notes        = document.getElementById('client-notes').value.trim();
   draft.mediaConsent = document.querySelector('input[name="media-consent"]:checked')?.value || 'none';
+  // Nothing to ask in Extras (no shop, style doesn't use extensions): straight to the cart.
+  const svc4 = SERVICES[draft.serviceId];
+  if (!SHOP_ON && svc4 && Number(svc4.ext) === 0) { draft.ext = { req: false, colours: [], notes: '' }; addToCart(); return; }
   goToStep(4);
 }
 

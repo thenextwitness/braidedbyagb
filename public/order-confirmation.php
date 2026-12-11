@@ -179,7 +179,7 @@ $items = $items->fetchAll();
 
     <!-- Actions -->
     <div style="display:flex;gap:var(--space-4);flex-wrap:wrap">
-      <a href="/shop" class="btn btn-primary flex-1">Continue Shopping</a>
+      <?php if (shopEnabled()): ?><a href="/shop" class="btn btn-primary flex-1">Continue Shopping</a><?php endif; ?>
       <a href="<?= waUrl() ?>" class="btn btn-outline-primary flex-1" target="_blank">
         💬 WhatsApp Support
       </a>

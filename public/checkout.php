@@ -5,6 +5,7 @@
 // ============================================================
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
+if (!shopEnabled()) { header('Location: /booking', true, 302); exit; }   // shop removed (owner, 11 Dec 2026)
 require_once __DIR__ . '/../includes/portal-auth.php';
 $stripePublicKey = STRIPE_PUBLIC_KEY;
 $bankName = getSetting('bank_account_name', 'BraidedbyAGB');
