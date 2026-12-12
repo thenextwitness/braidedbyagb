@@ -168,6 +168,30 @@ function loadBlockedSlots(string $date): array {
     return array_column($s->fetchAll(), 'time_slot');
 }
 
+/** Blocked time RANGES for a day (owner, 12 Dec 2026) as [['start'=>ts,'end'=>ts]].
+ *  Rows with end_time set; single-time blocks (no end_time) are not ranges. */
+function loadBlockRanges(string $date): array {
+    try {
+        $s = getDB()->prepare("SELECT time_slot, end_time FROM availability
+                               WHERE avail_date = ? AND is_blocked = 1 AND time_slot IS NOT NULL AND end_time IS NOT NULL");
+        $s->execute([$date]);
+        $out = [];
+        foreach ($s->fetchAll() as $r) {
+            $a = strtotime($date . ' ' . $r['time_slot']); $b = strtotime($date . ' ' . $r['end_time']);
+            if ($b > $a) $out[] = ['start' => $a, 'end' => $b];
+        }
+        return $out;
+    } catch (Throwable $e) { return []; }   // before the end_time column exists
+}
+
+/** Does [startTs, startTs + durMins) overlap any blocked range? Touching edges is fine
+ *  (an appointment may end exactly when the block starts, or start when it ends). */
+function overlapsBlockRange(array $ranges, int $startTs, int $durMins): bool {
+    $endTs = $startTs + $durMins * 60;
+    foreach ($ranges as $r) { if ($startTs < $r['end'] && $r['start'] < $endTs) return true; }
+    return false;
+}
+
 /**
  * Peak number of the given bookings that are concurrently in progress at any
  * instant of the window [startTs, startTs + durMins). Concurrency only changes
@@ -218,6 +242,7 @@ function isSlotAvailable(string $date, string $time, int $newDurMins = 60, ?int 
     if (isSlotBlocked($date, $time)) return false;
 
     $startTs  = strtotime($date . ' ' . $time);
+    if (overlapsBlockRange(loadBlockRanges($date), $startTs, $newDurMins)) return false;
     $bookings = loadDayBookings($date, $excludeBookingId, SCHEDULE_ACTIVE_STATUSES, $includeUnpaidOwner);
     // Long appointments take the whole day: nothing else that day, either way round.
     if (dayHasWholeDayBooking($bookings)) return false;
@@ -470,6 +495,7 @@ function availableSlotsForDay(string $date, int $newDurMins, array $opts = []): 
 
     $dayBlocked   = isDayBlocked($date);
     $blockedSlots = loadBlockedSlots($date);   // loaded once, matching the old endpoint
+    $blockRanges  = loadBlockRanges($date);
     $bookings     = loadDayBookings($date);
     // Whole-day rules: a day with a long appointment takes nothing else, and a
     // long appointment needs an empty day (no bookings, no blocked times).
@@ -487,7 +513,7 @@ function availableSlotsForDay(string $date, int $newDurMins, array $opts = []): 
         // Past / too-soon (today only).
         if ($isToday && $t < $cutoffTime) { $slots[] = ['time' => $ts, 'label' => $label, 'available' => false]; continue; }
         // Blocks.
-        if ($dayBlocked || in_array($ts, $blockedSlots, true)) { $slots[] = ['time' => $ts, 'label' => $label, 'available' => false]; continue; }
+        if ($dayBlocked || in_array($ts, $blockedSlots, true) || overlapsBlockRange($blockRanges, $t, $newDurMins)) { $slots[] = ['time' => $ts, 'label' => $label, 'available' => false]; continue; }
         // Capacity / overlap.
         $available = peakConcurrency($bookings, $t, $newDurMins) < $capacity;
         $slots[] = ['time' => $ts, 'label' => $label, 'available' => $available];
@@ -525,6 +551,7 @@ function rescheduleClash(string $date, string $time, int $durMins, int $excludeB
     if (dayHasWholeDayBooking($others)) return 'That day already has a long (whole-day) appointment.';
     if (isLongDuration($durMins) && count($others) > 0) return 'A long appointment needs the whole day, and that day already has a booking.';
     if (peakConcurrency($others, strtotime($date . ' ' . $time), $durMins) >= slotCapacity($date)) return 'That time overlaps another booking.';
+    if (overlapsBlockRange(loadBlockRanges($date), strtotime($date . ' ' . $time), $durMins)) return 'That time overlaps a blocked time in your calendar.';
     return null;
 }
 

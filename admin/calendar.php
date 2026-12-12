@@ -24,7 +24,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $timeSlot = ($rawSlot === '' || $rawSlot === 'all') ? null
                         : (preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $rawSlot) ? $rawSlot : null);
 
-            if ($action === 'block') {
+            $endRaw  = sanitize($_POST['end_time'] ?? '');
+            $endTime = preg_match('/^\d{2}:\d{2}$/', $endRaw) ? $endRaw : null;
+
+            if ($action === 'block' && ($_POST['mode'] ?? '') === 'range') {
+                // Time range (owner, 12 Dec 2026): e.g. 12:00-15:00. No appointment may overlap it.
+                $from = preg_match('/^\d{2}:\d{2}$/', $rawSlot) ? $rawSlot : null;
+                if ($from && $endTime && $endTime > $from) {
+                    $db->prepare("INSERT INTO availability (avail_date, time_slot, end_time, is_blocked, block_reason)
+                                  VALUES (?,?,?,1,?)
+                                  ON DUPLICATE KEY UPDATE is_blocked=1, end_time=VALUES(end_time), block_reason=VALUES(block_reason)")
+                       ->execute([$date, $from . ':00', $endTime . ':00', $reason]);
+                } else {
+                    header('Location: /admin/calendar?msg=badrange&year=' . (int)($_POST['year'] ?? date('Y')) . '&month=' . (int)($_POST['month'] ?? date('n')));
+                    exit;
+                }
+            } elseif ($action === 'block') {
                 if ($timeSlot === null) {
                     // Full-day block: upsert the null-slot row
                     $db->prepare("INSERT INTO availability (avail_date, time_slot, is_blocked, block_reason)
@@ -173,11 +188,11 @@ try {
 // Time-specific blocks keyed by date → [time => reason]
 $blockedSlots = [];
 try {
-    $stmt = $db->prepare("SELECT avail_date, time_slot, block_reason FROM availability
+    $stmt = $db->prepare("SELECT * FROM availability
                           WHERE YEAR(avail_date)=? AND MONTH(avail_date)=? AND is_blocked=1 AND time_slot IS NOT NULL");
     $stmt->execute([$year, $month]);
     foreach ($stmt->fetchAll() as $b) {
-        $blockedSlots[$b['avail_date']][] = ['time' => $b['time_slot'], 'reason' => $b['block_reason'] ?? ''];
+        $blockedSlots[$b['avail_date']][] = ['time' => $b['time_slot'], 'end' => $b['end_time'] ?? null, 'reason' => $b['block_reason'] ?? ''];
     }
 } catch (Exception $e) { error_log('Calendar slot blocks error: ' . $e->getMessage()); }
 
@@ -186,6 +201,9 @@ $msg = sanitize($_GET['msg'] ?? '');
 
 <?php if ($msg === 'saved'): ?>
 <div class="alert-success">✓ Calendar updated successfully.</div>
+<?php endif; ?>
+<?php if ($msg === 'badrange'): ?>
+<div class="alert-error" style="background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:8px;margin-bottom:12px">Not blocked: the "To" time must be later than the "From" time.</div>
 <?php endif; ?>
 
 <!-- Controls row -->
@@ -270,7 +288,7 @@ $msg = sanitize($_GET['msg'] ?? '');
       <?php elseif (!empty($daySlotBlocks)): ?>
         <?php foreach ($daySlotBlocks as $sb): ?>
           <div style="font-size:0.56rem;color:#b45309;font-weight:700;margin-top:1px">
-            🟡 <?= date('g:i A', strtotime($sb['time'])) ?><?php if ($sb['reason']): ?> <em style="font-weight:400"><?= htmlspecialchars($sb['reason']) ?></em><?php endif; ?>
+            🟡 <?= date('g:i A', strtotime($sb['time'])) ?><?= !empty($sb['end']) ? '–' . date('g:i A', strtotime($sb['end'])) : '' ?><?php if ($sb['reason']): ?> <em style="font-weight:400"><?= htmlspecialchars($sb['reason']) ?></em><?php endif; ?>
           </div>
         <?php endforeach; ?>
       <?php endif; ?>
@@ -305,18 +323,26 @@ $msg = sanitize($_GET['msg'] ?? '');
         <input type="hidden" name="date"   id="modal-date-input">
         <input type="hidden" name="year"   value="<?= $year ?>">
         <input type="hidden" name="month"  value="<?= $month ?>">
+        <?php $rangeTimes = []; for ($m = 6 * 60; $m <= 22 * 60; $m += 30) $rangeTimes[] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60); ?>
         <div class="admin-form-group" style="margin-bottom:14px">
-          <label class="admin-label">Time slot</label>
-          <select name="time_slot" class="admin-input admin-select">
-            <option value="all">🔴 All day (block entire date)</option>
-            <?php
-              foreach (dayTimeGrid() as $val) {   // opening hours from Settings
-                $label = date('g:i A', strtotime($val));
-                echo "<option value=\"$val\">🟡 $label only</option>";
-              }
-            ?>
-          </select>
+          <label class="admin-label">What to block</label>
+          <div style="display:flex;gap:8px">
+            <label style="flex:1;display:flex;gap:6px;align-items:center;border:1px solid var(--admin-border,#e5e7eb);border-radius:8px;padding:10px;font-size:0.85rem;cursor:pointer"><input type="radio" name="mode" value="range" checked onchange="blockMode(this.value)"> 🟡 A time range</label>
+            <label style="flex:1;display:flex;gap:6px;align-items:center;border:1px solid var(--admin-border,#e5e7eb);border-radius:8px;padding:10px;font-size:0.85rem;cursor:pointer"><input type="radio" name="mode" value="day" onchange="blockMode(this.value)"> 🔴 All day</label>
+          </div>
+          <input type="hidden" name="time_slot" id="modal-slot-all" value="all" disabled>
         </div>
+        <div class="admin-form-group" id="range-fields" style="margin-bottom:14px;display:flex;gap:10px">
+          <div style="flex:1"><label class="admin-label">From</label>
+            <select name="time_slot" id="range-from" class="admin-input admin-select">
+              <?php foreach ($rangeTimes as $v): ?><option value="<?= $v ?>"<?= $v === '12:00' ? ' selected' : '' ?>><?= date('g:i A', strtotime('2000-01-01 ' . $v)) ?></option><?php endforeach; ?>
+            </select></div>
+          <div style="flex:1"><label class="admin-label">To</label>
+            <select name="end_time" id="range-to" class="admin-input admin-select">
+              <?php foreach ($rangeTimes as $v): ?><option value="<?= $v ?>"<?= $v === '15:00' ? ' selected' : '' ?>><?= date('g:i A', strtotime('2000-01-01 ' . $v)) ?></option><?php endforeach; ?>
+            </select></div>
+        </div>
+        <p id="range-err" style="display:none;color:#dc2626;font-size:0.8rem;margin:-6px 0 12px">"To" must be later than "From".</p>
         <div class="admin-form-group" style="margin-bottom:14px">
           <label class="admin-label">Reason (optional)</label>
           <input class="admin-input" type="text" name="reason" placeholder="e.g. Holiday, personal appointment">
@@ -341,18 +367,52 @@ $msg = sanitize($_GET['msg'] ?? '');
       </form>
     </div>
 
+    <!-- Existing time blocks for this day, each with Unblock -->
+    <div id="modal-slot-list" style="display:none;margin-top:14px;border-top:1px solid var(--admin-border,#e5e7eb);padding-top:12px">
+      <div class="admin-label" style="margin-bottom:6px">Blocked times on this day</div>
+      <div id="modal-slot-rows"></div>
+    </div>
+
     <button onclick="closeModal()" class="btn-admin btn-admin-outline"
             style="width:100%;margin-top:10px;justify-content:center">Cancel</button>
   </div>
 </div>
 
 <script>
+const SLOT_BLOCKS = <?= json_encode($blockedSlots, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+function fmtT(t) { const [h, m] = t.split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); }
+function blockMode(m) {
+  const range = m === 'range';
+  document.getElementById('range-fields').style.display = range ? 'flex' : 'none';
+  document.getElementById('range-from').disabled = !range;
+  document.getElementById('range-to').disabled   = !range;
+  document.getElementById('modal-slot-all').disabled = range;
+}
+document.addEventListener('submit', function (e) {
+  const f = e.target; if (!f.querySelector('#range-from')) return;
+  const mode = f.querySelector('input[name=mode]:checked').value;
+  if (mode === 'range' && f.querySelector('#range-to').value <= f.querySelector('#range-from').value) {
+    e.preventDefault(); document.getElementById('range-err').style.display = 'block';
+  }
+});
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function dayClick(date, isBlocked) {
+  document.getElementById('range-err').style.display = 'none';
+  const list = SLOT_BLOCKS[date] || [];
+  document.getElementById('modal-slot-list').style.display = list.length ? 'block' : 'none';
+  document.getElementById('modal-slot-rows').innerHTML = list.map(b => `
+    <form method="POST" action="/admin/calendar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0">
+      <span style="font-size:0.85rem">🟡 ${fmtT(b.time)}${b.end ? '–' + fmtT(b.end) : ''}${b.reason ? ' <em style="color:var(--admin-muted)">' + esc(b.reason) + '</em>' : ''}</span>
+      <input type="hidden" name="action" value="unblock"><input type="hidden" name="date" value="${date}">
+      <input type="hidden" name="time_slot" value="${b.time.slice(0,5)}">
+      <input type="hidden" name="year" value="<?= $year ?>"><input type="hidden" name="month" value="<?= $month ?>">
+      <button type="submit" class="btn-admin btn-admin-success" style="padding:6px 12px;font-size:0.78rem">Unblock</button>
+    </form>`).join('');
   const d = new Date(date + 'T12:00:00');
   document.getElementById('modal-date-title').textContent =
     d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   document.getElementById('modal-date-sub').textContent =
-    isBlocked ? 'This date is fully blocked. Unblock to allow bookings, or add a time-slot block below.' : 'Block this date or a specific time slot.';
+    isBlocked ? 'This date is fully blocked. Unblock to allow bookings, or add a time-slot block below.' : 'Block a time range (e.g. 12:00 to 3:00 PM) or the whole day.';
   document.getElementById('modal-date-input').value   = date;
   document.getElementById('modal-date-unblock').value = date;
   document.getElementById('modal-block-section').style.display   = 'block';

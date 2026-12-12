@@ -2144,6 +2144,14 @@ step('brand colours restored: primary #CC1A8A, primary dark #A8146E',
     },
     $report);
 
+// Owner (12 Dec 2026): block a time RANGE in the admin calendar (e.g. 12-3pm).
+// A blocked row with end_time set blocks every appointment overlapping
+// [time_slot, end_time). Rows without end_time keep the old meaning.
+step('availability.end_time column (time-range blocks)',
+    fn() => columnExists($db, $dbName, 'availability', 'end_time'),
+    fn() => $db->exec("ALTER TABLE availability ADD COLUMN end_time TIME NULL DEFAULT NULL AFTER time_slot"),
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================
