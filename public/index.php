@@ -172,7 +172,6 @@ function getServiceStyle(string $slug): array {
       <span style="display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:1.55rem;color:#F0C030;line-height:1.1"><?= htmlspecialchars($gvOcc['title']) ?></span>
       <span style="display:block;font-family:Lato,sans-serif;font-size:.95rem;line-height:1.45;margin-top:6px;color:#fff"><?= htmlspecialchars($gvOcc['body']) ?></span>
       <span style="display:block;font-family:Lato,sans-serif;font-size:.85rem;line-height:1.45;margin-top:6px;color:#fff;opacity:.92"><strong>From £20</strong> · Delivered straight to their inbox.</span>
-      <span style="display:block;font-family:Lato,sans-serif;font-size:.75rem;line-height:1.4;margin-top:4px;color:#F0C030"><?= htmlspecialchars(VOUCHER_OCCASIONS) ?></span>
       <span style="display:inline-block;margin-top:12px;background:#F0C030;color:#2A0020;font-family:Montserrat,sans-serif;font-weight:800;font-size:.75rem;letter-spacing:.08em;border-radius:8px;padding:9px 14px">BUY A GIFT VOUCHER ›</span>
     </span>
   </a>
