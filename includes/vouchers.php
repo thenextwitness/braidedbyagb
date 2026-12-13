@@ -22,7 +22,7 @@ const VOUCHER_VALID_MONTHS = 12;
 
 /**
  * The gift-voucher message for today (owner, 13 Dec 2026: vouchers all year for
- * birthdays, Mother's Day, Valentine's Day, graduations and Christmas). Changes by
+ * birthdays, Mother's Day, Valentine's Day and Christmas). Changes by
  * itself through the year. Returns ['title' => ..., 'body' => ...].
  */
 function voucherOccasion(?string $today = null): array {
@@ -36,15 +36,13 @@ function voucherOccasion(?string $today = null): array {
         return ['title' => "Give the gift of beautiful braids this Valentine's Day!", 'body' => 'Treat your special someone to their next hairstyle with a BraidedbyAGB gift voucher.'];
     if ($mothers && $t > $y . '-02-14' && $t >= date('Y-m-d', strtotime($mothers . ' -24 days')) && $t <= $mothers)
         return ['title' => "Give the gift of beautiful braids this Mother's Day!", 'body' => 'Treat Mum to her next hairstyle with a BraidedbyAGB gift voucher.'];
-    if ($md >= '06-01' && $md <= '07-31')
-        return ['title' => 'Celebrate their graduation with beautiful braids!', 'body' => 'Treat the graduate to a fresh new hairstyle with a BraidedbyAGB gift voucher.'];
     if ($md >= '11-15' && $md <= '12-25')
         return ['title' => 'Give the gift of beautiful braids this Christmas!', 'body' => $body];
     return ['title' => 'Give the gift of beautiful braids!', 'body' => 'Perfect for birthdays and special days. ' . $body];
 }
 
 /** The occasions vouchers are made for, for small print under the message. */
-const VOUCHER_OCCASIONS = "Birthdays · Mother's Day · Valentine's Day · Graduations · Christmas";
+const VOUCHER_OCCASIONS = "Birthdays · Mother's Day · Valentine's Day · Christmas";
 
 /** A new unique code like AGB-7KQ4-M2XP (no 0/O/1/I to avoid misreading). */
 function voucherNewCode(PDO $db): string {

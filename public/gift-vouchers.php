@@ -88,7 +88,7 @@ $canCard = stripeConfigured();
         <?php $gvOcc = voucherOccasion(); ?>
         <h1 class="page-hero-title"><?= htmlspecialchars($gvOcc['title']) ?> 🎁</h1>
         <p class="page-hero-subtitle"><?= htmlspecialchars($gvOcc['body']) ?> From £20, delivered straight to their inbox.</p>
-        <p class="page-hero-subtitle" style="font-size:.9rem;margin-top:6px">Perfect for birthdays, Mother's Day, Valentine's Day, graduations and Christmas, or just because.</p>
+        <p class="page-hero-subtitle" style="font-size:.9rem;margin-top:6px">Perfect for birthdays, Mother's Day, Valentine's Day and Christmas, or just because.</p>
       </div>
     </div>
   </section>
