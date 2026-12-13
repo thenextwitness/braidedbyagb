@@ -59,6 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: /admin/custom-requests?msg=' . $label . '&open=' . $id);
                 exit;
 
+            } elseif ($action === 'sorted_elsewhere') {
+                // Owner, 13 Dec 2026: sorted with the client on WhatsApp/phone. Update the
+                // status only; no email is sent and any earlier reply text is kept.
+                $status = sanitize($_POST['reply_status'] ?? 'replied');
+                if (!in_array($status, ['replied','accepted','declined'])) $status = 'replied';
+                $db->prepare("UPDATE custom_requests
+                              SET status=?, replied_at=COALESCE(replied_at, NOW()),
+                                  admin_reply=COALESCE(NULLIF(admin_reply,''), 'Sorted on WhatsApp')
+                              WHERE id=?")->execute([$status, $id]);
+                header('Location: /admin/custom-requests?msg=Marked+as+sorted.+No+email+was+sent.&open=' . $id);
+                exit;
+
             } elseif ($action === 'delete') {
                 $req = $db->query("SELECT inspiration_url FROM custom_requests WHERE id=$id")->fetch();
                 // Delete uploaded image if exists
@@ -371,6 +383,14 @@ require_once __DIR__ . '/includes/layout.php';
           <button type="submit" form="mark-viewed-<?= (int)$req['id'] ?>" class="btn-admin btn-admin-outline btn-admin-sm">Mark Viewed</button>
           <?php endif; ?>
         </div>
+      </form>
+      <form method="POST" action="/admin/custom-requests" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--admin-border);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="hidden" name="action"     value="sorted_elsewhere">
+        <input type="hidden" name="request_id" value="<?= (int)$req['id'] ?>">
+        <span style="font-size:0.8rem;color:var(--admin-muted);width:100%">Already sorted on WhatsApp or by phone? Mark it here (no email is sent):</span>
+        <button type="submit" name="reply_status" value="accepted" class="btn-admin btn-admin-outline btn-admin-sm">✅ Accepted</button>
+        <button type="submit" name="reply_status" value="declined" class="btn-admin btn-admin-outline btn-admin-sm">❌ Declined</button>
+        <button type="submit" name="reply_status" value="replied"  class="btn-admin btn-admin-outline btn-admin-sm">💬 Just replied</button>
       </form>
       <?php if ($req['status'] === 'new'): ?>
       <form id="mark-viewed-<?= (int)$req['id'] ?>" method="POST" action="/admin/custom-requests" style="display:none">
