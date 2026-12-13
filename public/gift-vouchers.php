@@ -85,8 +85,10 @@ $canCard = stripeConfigured();
     <div class="container">
       <div class="page-hero-content" data-animate="fadeUp">
         <p class="section-label" style="justify-content:center;color:var(--color-gold)"><span>The perfect present</span></p>
-        <h1 class="page-hero-title">Give the gift of braids 🎁</h1>
-        <p class="page-hero-subtitle">A BraidedbyAGB gift voucher, sent by email. Perfect for Christmas, birthdays or just because.</p>
+        <?php $gvOcc = voucherOccasion(); ?>
+        <h1 class="page-hero-title"><?= htmlspecialchars($gvOcc['title']) ?> 🎁</h1>
+        <p class="page-hero-subtitle"><?= htmlspecialchars($gvOcc['body']) ?> From £20, delivered straight to their inbox.</p>
+        <p class="page-hero-subtitle" style="font-size:.9rem;margin-top:6px">Perfect for birthdays, Mother's Day, Valentine's Day, graduations and Christmas, or just because.</p>
       </div>
     </div>
   </section>
