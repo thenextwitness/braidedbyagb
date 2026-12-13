@@ -161,6 +161,20 @@ function getServiceStyle(string $slug): array {
   </div>
 </section>
 
+<!-- GIFT VOUCHERS banner (owner-approved 13 Dec 2026, docs/mockups/2026-12-home-gift-band.png; owner's wording) -->
+<section class="sp-gift" style="padding:28px 16px;background:#fff">
+  <a href="/gift/" style="display:flex;align-items:center;gap:16px;max-width:760px;margin:0 auto;text-decoration:none;border-radius:18px;padding:22px 20px;background:linear-gradient(145deg,#7A0050 0%,#A8146E 55%,#CC1A8A 100%);color:#fff;position:relative;box-shadow:0 10px 26px rgba(122,0,80,.22)">
+    <span style="position:absolute;inset:7px;border:1px solid rgba(240,192,48,.55);border-radius:13px;pointer-events:none"></span>
+    <span style="font-size:2.6rem;line-height:1;flex:0 0 auto" aria-hidden="true">🎁</span>
+    <span style="flex:1;min-width:0">
+      <span style="display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:1.55rem;color:#F0C030;line-height:1.1">Give the gift of beautiful braids this Christmas!</span>
+      <span style="display:block;font-family:Lato,sans-serif;font-size:.95rem;line-height:1.45;margin-top:6px;color:#fff">Treat someone special to their next hairstyle with a BraidedbyAGB gift voucher.</span>
+      <span style="display:block;font-family:Lato,sans-serif;font-size:.85rem;line-height:1.45;margin-top:6px;color:#fff;opacity:.92"><strong>From £20</strong> · Delivered straight to their inbox.</span>
+      <span style="display:inline-block;margin-top:12px;background:#F0C030;color:#2A0020;font-family:Montserrat,sans-serif;font-weight:800;font-size:.75rem;letter-spacing:.08em;border-radius:8px;padding:9px 14px">BUY A GIFT VOUCHER ›</span>
+    </span>
+  </a>
+</section>
+
 <!-- ABOUT (owner-approved 11 Dec 2026, docs/mockups/2026-12-homepage-declutter.png + founder-options.png) -->
 <section class="sp-section sp-about" id="about">
   <div class="sp-container">
