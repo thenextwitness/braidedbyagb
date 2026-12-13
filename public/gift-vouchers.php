@@ -66,6 +66,8 @@ $canCard = stripeConfigured();
     .gv-fine { font-size: .78rem; color: var(--color-text-muted); text-align:center; margin-top: 10px; }
     .gv-err { background:#FDE8E8; border:1px solid #F5A8A8; border-radius: 8px; padding: 10px 12px; color: var(--color-error,#c0392b); font-size: .85rem; margin-top: 12px; display:none; }
     #gv-element { margin-top: 16px; }
+    .gv-terms { margin: 0; padding-left: 18px; font-size: .9rem; line-height: 1.55; color: var(--color-text); }
+    .gv-terms li { margin: 8px 0; }
     .gv-voucher { border-radius: 16px; padding: 22px 20px; background: linear-gradient(145deg,#7A0050 0%,#A8146E 55%,#CC1A8A 100%); color:#fff; position: relative; margin: 14px 0; }
     .gv-voucher:before { content:""; position:absolute; inset:8px; border:1px solid rgba(240,192,48,.6); border-radius: 11px; pointer-events:none; }
     .gv-v-title { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 2rem; color: var(--color-gold); line-height:1; }
@@ -147,9 +149,13 @@ $canCard = stripeConfigured();
       <div id="gv-element"></div>
       <div class="gv-err" id="gv-err"></div>
       <button type="button" class="btn btn-gold btn-lg w-full" id="gv-pay" style="justify-content:center;margin-top:16px" onclick="buyVoucher()">Pay £100 &amp; get voucher</button>
-      <p class="gv-fine">Valid 12 months · Can be given to anyone · Not exchangeable for cash<br>🔒 Secured by Stripe</p>
+      <p class="gv-fine">Valid 12 months · Can be given to anyone · Not exchangeable for cash · <a href="#terms">How it works</a><br>🔒 Secured by Stripe</p>
     </div>
 <?php endif; ?>
+    <div class="gv-card" id="terms" style="margin-top:16px">
+      <h2 style="font-family:var(--font-primary);color:var(--color-deep-purple);font-size:1.1rem;margin:0 0 4px">How gift vouchers work</h2>
+      <?php include __DIR__ . '/../includes/voucher-terms.php'; ?>
+    </div>
   </div>
 </main>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

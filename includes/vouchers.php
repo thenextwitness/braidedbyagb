@@ -145,7 +145,7 @@ function voucherSendEmails(PDO $db, int $voucherId): void {
     $buyerF = htmlspecialchars(trim(explode(' ', (string)$v['buyer_name'])[0]) ?: 'there', ENT_QUOTES, 'UTF-8');
     $recip  = htmlspecialchars((string)($v['recipient_name'] ?: ''), ENT_QUOTES, 'UTF-8');
     $how    = '<p style="font-size:14px">To use it: choose a style at <a href="' . SITE_URL . '/booking">braidedbyagb.co.uk/booking</a>, then enter the code on the payment step. It pays the deposit first, and anything left comes off the balance on the day.</p>
-               <p style="font-size:12px;color:#7A4A70">Valid for 12 months. Can be given to anyone. Not exchangeable for cash.</p>';
+               <p style="font-size:12px;color:#7A4A70">Valid for 12 months. Can be given to anyone. Not exchangeable for cash. <a href="' . SITE_URL . '/policies#gift-vouchers">Full voucher terms</a>.</p>';
 
     if ($v['send_to'] === 'recipient' && !empty($v['recipient_email'])) {
         $intro = '<h2>A gift for you 💜</h2><p><strong>' . htmlspecialchars($v['buyer_name'], ENT_QUOTES, 'UTF-8') . '</strong> has sent you a BraidedbyAGB gift voucher.</p>';

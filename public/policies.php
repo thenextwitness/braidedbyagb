@@ -54,6 +54,7 @@ require_once __DIR__ . '/../includes/helpers.php';
           <a href="#late-arrival"  class="policies-nav-link">Late Arrival Policy</a>
           <a href="#no-show"       class="policies-nav-link">No-Show Policy</a>
           <a href="#refund"        class="policies-nav-link">Refund Policy</a>
+          <a href="#gift-vouchers" class="policies-nav-link">Gift Vouchers</a>
           <a href="#privacy"       class="policies-nav-link">Privacy Policy</a>
         </nav>
 
@@ -114,6 +115,12 @@ require_once __DIR__ . '/../includes/helpers.php';
           <div class="policy-section" id="refund">
             <h2 class="policy-section-title">💜 Refund Policy</h2>
             <p>Deposits are strictly non-refundable. If you are unhappy with your service, please let us know <strong>before you leave</strong> so we can address any concerns. We take client satisfaction very seriously and will always work to make things right.</p>
+          </div>
+
+          <div class="policy-section" id="gift-vouchers">
+            <h2 class="policy-section-title">🎁 Gift Vouchers</h2>
+            <?php include __DIR__ . '/../includes/voucher-terms.php'; ?>
+            <p><a href="/gift/">Buy a gift voucher ›</a></p>
           </div>
 
           <div class="policy-section" id="privacy">
