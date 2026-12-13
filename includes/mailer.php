@@ -1358,6 +1358,8 @@ function emailCartConfirmation(array $payer, array $items, string $groupRef, str
             // Who the appointment is for — falls back to the payer when not set
             $who     = !empty($it['guest_name']) ? sanitize($it['guest_name']) : $name;
             $num     = $i + 1;
+            $vUsed   = (float)($it['voucher_now'] ?? 0) + (float)($it['voucher_later'] ?? 0);
+            $vRow    = $vUsed > 0 ? "\n    <tr><td>Gift voucher used:</td><td class=\"gold-text\">" . formatPrice($vUsed) . " ✓</td></tr>" : '';
 
             $cards .= <<<HTML
 <div class="detail-box">
@@ -1368,7 +1370,7 @@ function emailCartConfirmation(array $payer, array $items, string $groupRef, str
     <tr><td>Date:</td><td><strong>{$date}</strong></td></tr>
     <tr><td>Time:</td><td><strong>{$time}</strong></td></tr>{$d2}
     <tr><td>Total Price:</td><td>{$total}</td></tr>
-    <tr><td>{$paidLbl}</td><td class="gold-text">{$deposit} ✓</td></tr>
+    <tr><td>{$paidLbl}</td><td class="gold-text">{$deposit} ✓</td></tr>{$vRow}
     <tr><td>Balance Due:</td><td>{$balanceTxt}</td></tr>
   </table>
 </div>
@@ -1516,6 +1518,12 @@ function emailAdminNewCartBooking(array $payer, array $items, string $groupRef):
 HTML;
         }
 
+        // Gift voucher used (owner-approved 13 Dec 2026): say what to collect on the day.
+        $vTotal = 0.0; $balTotal = 0.0;
+        foreach ($items as $it) { $vTotal += (float)($it['voucher_now'] ?? 0) + (float)($it['voucher_later'] ?? 0); $balTotal += (float)($it['remaining_balance'] ?? 0); }
+        if ($vTotal > 0) {
+            $homeBlock .= "<div class=\"detail-box\" style=\"border-left-color:#D4AF37\"><p style=\"margin:0\">🎁 <strong>Gift voucher used: " . formatPrice($vTotal) . "</strong>. Collect <strong>" . formatPrice($balTotal) . "</strong> on the day.</p></div>";
+        }
         $content = <<<HTML
 <h2>{$heading}</h2>
 {$homeBlock}

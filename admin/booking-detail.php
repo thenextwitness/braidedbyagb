@@ -708,6 +708,10 @@ function rebookWeeks(w) {
     <div class="detail-row"><span class="dl">Two-day fee</span><span class="dv"><?= formatPrice($bk['two_day_fee']) ?> <span class="td-muted">(included in the total)</span></span></div>
     <?php endif; ?>
     <?php endif; ?>
+    <?php $vUsed = (float)($bk['voucher_now'] ?? 0) + (float)($bk['voucher_later'] ?? 0); if ($vUsed > 0): ?>
+    <div class="detail-row"><span class="dl">🎁 Gift voucher</span><span class="dv"><strong><?= formatPrice($vUsed) ?></strong>
+      <span class="td-muted">(<?= formatPrice($bk['voucher_now']) ?> towards the deposit<?= (float)$bk['voucher_later'] > 0 ? ', ' . formatPrice($bk['voucher_later']) . ' off the balance' : '' ?>. Collect <?= formatPrice($bk['remaining_balance']) ?> on the day.)<?= empty($bk['voucher_applied']) ? ' · not taken from the voucher yet (payment not finished)' : '' ?></span></span></div>
+    <?php endif; ?>
     <?php if ((float)($bk['bank_holiday_fee'] ?? 0) > 0): ?>
     <div class="detail-row"><span class="dl">Bank holiday fee</span><span class="dv"><?= formatPrice($bk['bank_holiday_fee']) ?> <span class="td-muted">(included in the total)</span></span></div>
     <?php endif; ?>

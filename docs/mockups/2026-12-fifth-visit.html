@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Lato:wght@400;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F0D6F5;font-family:Lato,Arial,sans-serif;color:#2A0020}
+.wrap{display:flex;gap:26px;padding:26px;align-items:flex-start}
+.col{width:330px}
+.cap{font-family:Montserrat;font-weight:800;font-size:15px;color:#7A0050;margin:0 0 4px}
+.sub{font-size:12.5px;color:#7A4A70;margin:0 0 12px;line-height:1.4}
+.phone{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(122,0,80,.18)}
+.bar{background:#CC1A8A;color:#fff;font-family:Montserrat;font-weight:800;padding:14px 16px;font-size:15px}
+.bar small{display:block;color:#F0C030;font-size:8.5px;letter-spacing:.14em;font-weight:700}
+.pad{padding:18px}
+h3{font-family:Montserrat;font-size:16px;margin:0 0 10px;color:#7A0050}
+p{font-size:13.5px;line-height:1.5;margin:0 0 10px}
+.treat{background:linear-gradient(145deg,#7A0050,#CC1A8A);color:#fff;border-radius:14px;padding:16px;text-align:center;margin:12px 0}
+.treat .big{font-family:'Cormorant Garamond';font-style:italic;font-size:26px;color:#F0C030;line-height:1.1}
+.treat p{color:#fff;margin:6px 0 0;font-size:13px}
+.row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed #E8D8EE}
+.row b{font-family:Montserrat;font-size:12px}
+.dots{display:flex;gap:8px;justify-content:center;margin:12px 0 6px}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid #CC1A8A;display:flex;align-items:center;justify-content:center;font-family:Montserrat;font-weight:800;font-size:13px;color:#CC1A8A}
+.dot.on{background:#CC1A8A;color:#fff}
+.dot.gift{border-color:#F0C030;background:#FFF6D6;font-size:18px}
+.card{border:1px solid #E8D8EE;border-radius:14px;padding:14px;margin-bottom:12px}
+.badge{display:inline-block;background:#FFF6D6;border:1px solid #F0C030;color:#7A0050;font-family:Montserrat;font-weight:800;font-size:12px;border-radius:20px;padding:6px 12px;margin:4px 0 8px}
+.admin{background:#fff}
+.admin .bar{background:#7A0050}
+.btn{display:block;text-align:center;background:#CC1A8A;color:#fff;font-family:Montserrat;font-weight:800;font-size:12px;letter-spacing:.06em;border-radius:8px;padding:12px;margin-top:10px}
+.note{font-size:12px;color:#7A4A70}
+</style></head><body>
+<div class="wrap">
+
+ <div class="col">
+  <p class="cap">1. Booking confirmation email</p>
+  <p class="sub">Every client gets this automatically when their 5th visit is booked. Nothing to sign up for.</p>
+  <div class="phone">
+   <div class="bar">BraidedbyAGB<small>AFRICAN HAIR BRAIDING SPECIALIST</small></div>
+   <div class="pad">
+    <h3>Your booking is confirmed 💜</h3>
+    <p>Hi Amara,</p>
+    <div class="treat">
+     <div class="big">This is your 5th visit!</div>
+     <p>Thank you for coming back to me. Your <b>thank-you treat</b> is on me this time.</p>
+    </div>
+    <div class="row"><span>Service</span><b>Knotless — Medium</b></div>
+    <div class="row"><span>Date</span><b>Sat 9 January, 10:00</b></div>
+    <div class="row"><span>Deposit paid</span><b>£39.00</b></div>
+    <p style="margin-top:12px">See you soon,<br>Glory</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="col">
+  <p class="cap">2. Client's account page</p>
+  <p class="sub">Clients who sign in see how close they are. (Most clients will only see the email.)</p>
+  <div class="phone">
+   <div class="bar">BraidedbyAGB<small>AFRICAN HAIR BRAIDING SPECIALIST</small></div>
+   <div class="pad">
+    <h3>Hi Amara 👋</h3>
+    <div class="card" style="text-align:center">
+     <b style="font-family:Montserrat;font-size:13px;color:#7A0050">Your thank-you treat</b>
+     <div class="dots"><div class="dot on">1</div><div class="dot on">2</div><div class="dot on">3</div><div class="dot">4</div><div class="dot gift">🎁</div></div>
+     <p class="note" style="margin:0">3 visits done. Your <b>5th visit</b> comes with a thank-you treat.</p>
+    </div>
+    <div class="card"><b style="font-family:Montserrat;font-size:13px">Next appointment</b><p class="note" style="margin:4px 0 0">None booked yet</p><span class="btn">BOOK MY NEXT VISIT</span></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="col">
+  <p class="cap">3. Your admin (booking page)</p>
+  <p class="sub">So you never forget: the booking is marked, in your admin and in your new-booking email.</p>
+  <div class="phone admin">
+   <div class="bar">Admin · Booking #1042</div>
+   <div class="pad">
+    <h3>Amara Okafor</h3>
+    <span class="badge">🎁 5th visit: give her thank-you treat</span>
+    <div class="row"><span>Service</span><b>Knotless — Medium</b></div>
+    <div class="row"><span>Date</span><b>Sat 9 Jan, 10:00</b></div>
+    <div class="row"><span>Visits with you</span><b>4 before this one</b></div>
+    <p class="note" style="margin-top:12px">Counts completed appointments only. Cancelled or no-show ones don't count. After the 5th, the count starts again (10th, 15th…).</p>
+   </div>
+  </div>
+ </div>
+
+</div>
+</body></html>

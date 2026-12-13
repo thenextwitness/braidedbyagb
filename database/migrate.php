@@ -2152,6 +2152,69 @@ step('availability.end_time column (time-range blocks)',
     fn() => $db->exec("ALTER TABLE availability ADD COLUMN end_time TIME NULL DEFAULT NULL AFTER time_slot"),
     $report);
 
+// ── Gift vouchers (owner-approved 13 Dec 2026, docs/mockups/2026-12-gift-voucher.png) ──
+// A voucher is bought by card (or issued by the owner for a WhatsApp/bank sale),
+// has a balance, and is spent at the booking pay step: first on the amount due
+// now (deposit + travel), then off the balance on the day.
+step('gift_vouchers table',
+    fn() => tableExists($db, $dbName, 'gift_vouchers'),
+    fn() => $db->exec("CREATE TABLE gift_vouchers (
+        id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        code            VARCHAR(20)   NOT NULL,
+        amount          DECIMAL(8,2)  NOT NULL,
+        balance         DECIMAL(8,2)  NOT NULL DEFAULT 0.00,
+        status          ENUM('pending','active','void') NOT NULL DEFAULT 'pending',
+        buyer_name      VARCHAR(120)  NOT NULL,
+        buyer_email     VARCHAR(190)  NOT NULL,
+        recipient_name  VARCHAR(120)  DEFAULT NULL,
+        recipient_email VARCHAR(190)  DEFAULT NULL,
+        message         VARCHAR(300)  DEFAULT NULL,
+        send_to         ENUM('buyer','recipient') NOT NULL DEFAULT 'buyer',
+        source          ENUM('online','admin') NOT NULL DEFAULT 'online',
+        stripe_id       VARCHAR(100)  DEFAULT NULL,
+        paid_at         DATETIME      DEFAULT NULL,
+        expires_at      DATE          DEFAULT NULL,
+        created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_gift_code (code),
+        KEY idx_gift_stripe (stripe_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+    $report);
+step('gift_voucher_uses table',
+    fn() => tableExists($db, $dbName, 'gift_voucher_uses'),
+    fn() => $db->exec("CREATE TABLE gift_voucher_uses (
+        id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        voucher_id     INT UNSIGNED  NOT NULL,
+        cart_group_ref VARCHAR(40)   DEFAULT NULL,
+        amount         DECIMAL(8,2)  NOT NULL,
+        note           VARCHAR(255)  DEFAULT NULL,
+        created_at     DATETIME      DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_gvu_voucher (voucher_id),
+        KEY idx_gvu_group (cart_group_ref)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+    $report);
+step('bookings voucher columns',
+    fn() => columnExists($db, $dbName, 'bookings', 'voucher_id'),
+    fn() => $db->exec("ALTER TABLE bookings
+        ADD COLUMN voucher_id    INT UNSIGNED DEFAULT NULL,
+        ADD COLUMN voucher_now   DECIMAL(8,2) NOT NULL DEFAULT 0.00,
+        ADD COLUMN voucher_later DECIMAL(8,2) NOT NULL DEFAULT 0.00,
+        ADD COLUMN voucher_applied TINYINT(1) NOT NULL DEFAULT 0"),
+    $report);
+// 'voucher' as a payment method, appended to whatever the ENUM holds today.
+foreach ([['payments', 'method'], ['bookings', 'payment_method']] as [$vt, $vc]) {
+    step("{$vt}.{$vc} ENUM includes 'voucher'",
+        fn() => enumHasValue($db, $dbName, $vt, $vc, 'voucher'),
+        function () use ($db, $dbName, $vt, $vc) {
+            $s = $db->prepare("SELECT COLUMN_TYPE, IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=? AND TABLE_NAME=? AND COLUMN_NAME=?");
+            $s->execute([$dbName, $vt, $vc]);
+            $col = $s->fetch();
+            if (!$col || stripos($col['COLUMN_TYPE'], 'enum(') !== 0) throw new RuntimeException("{$vt}.{$vc} is not an ENUM");
+            $type = rtrim($col['COLUMN_TYPE'], ')') . ",'voucher')";
+            $db->exec("ALTER TABLE {$vt} MODIFY COLUMN {$vc} {$type} " . ($col['IS_NULLABLE'] === 'YES' ? 'NULL' : 'NOT NULL'));
+        },
+        $report);
+}
+
 // ============================================================
 // OUTPUT
 // ============================================================

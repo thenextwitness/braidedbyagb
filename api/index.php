@@ -142,6 +142,58 @@ switch ($endpoint) {
         jsonResponse(['valid' => true, 'code' => $code, 'type' => $discount['type'], 'value' => (float)$discount['value']]);
         break;
 
+    // ── GIFT VOUCHERS (owner-approved 13 Dec 2026) ─────────────────────
+    // voucher-check: is this code spendable, and how much is on it?
+    case 'voucher-check':
+        require_once __DIR__ . '/../includes/vouchers.php';
+        $v = voucherUsable(getDB(), (string)($_GET['code'] ?? ''));
+        if (!$v) jsonResponse(['valid' => false, 'error' => "That gift voucher code isn't valid, has expired or has no money left."]);
+        jsonResponse(['valid' => true, 'code' => $v['code'], 'balance' => (float)$v['balance'],
+                      'expires' => $v['expires_at'] ? date('j M Y', strtotime($v['expires_at'])) : null]);
+        break;
+
+    // voucher-intent: buy a voucher. Writes it as 'pending' and returns a Stripe
+    // client secret; finalize (webhook or return page) activates and emails it.
+    case 'voucher-intent':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(['error' => 'Method not allowed'], 405);
+        if (!stripeConfigured()) jsonResponse(['error' => 'Card payment is not available right now. Please message us on WhatsApp.'], 500);
+        require_once __DIR__ . '/../includes/vouchers.php';
+        $b = json_decode(file_get_contents('php://input'), true) ?? [];
+        $amount = round((float)($b['amount'] ?? 0), 2);
+        if ($amount < VOUCHER_MIN || $amount > VOUCHER_MAX || abs($amount - round($amount)) > 0.001) {
+            jsonResponse(['error' => 'Please choose an amount between £' . VOUCHER_MIN . ' and £' . VOUCHER_MAX . ' (whole pounds).'], 400);
+        }
+        $buyerName  = mb_substr(trim(sanitize($b['buyer_name'] ?? '')), 0, 120);
+        $buyerEmail = strtolower(trim((string)($b['buyer_email'] ?? '')));
+        $recipName  = mb_substr(trim(sanitize($b['recipient_name'] ?? '')), 0, 120);
+        $sendTo     = ($b['send_to'] ?? 'buyer') === 'recipient' ? 'recipient' : 'buyer';
+        $recipEmail = strtolower(trim((string)($b['recipient_email'] ?? '')));
+        $message    = mb_substr(trim(sanitize($b['message'] ?? '')), 0, 300);
+        if ($buyerName === '' || !validateEmail($buyerEmail)) jsonResponse(['error' => 'Please enter your name and a valid email.'], 400);
+        if ($recipName === '') jsonResponse(['error' => 'Please enter who the voucher is for.'], 400);
+        if ($sendTo === 'recipient' && !validateEmail($recipEmail)) jsonResponse(['error' => "Please enter the recipient's email, or choose to receive the voucher yourself."], 400);
+        if ($sendTo === 'buyer') $recipEmail = '';
+
+        $db = getDB();
+        try {
+            $code = voucherNewCode($db);
+            $db->prepare("INSERT INTO gift_vouchers (code, amount, balance, status, buyer_name, buyer_email, recipient_name, recipient_email, message, send_to, source)
+                          VALUES (?,?,0,'pending',?,?,?,?,?,?,'online')")
+               ->execute([$code, $amount, $buyerName, $buyerEmail, $recipName, $recipEmail ?: null, $message ?: null, $sendTo]);
+            $vid = (int)$db->lastInsertId();
+            $intent = stripeCreatePaymentIntent((int)round($amount * 100), 'gbp', [
+                'kind' => 'voucher', 'voucher_id' => $vid, 'source' => 'braidedbyagb_gift_voucher',
+            ], 'voucher_' . $vid);
+            $cs = $intent['client_secret'] ?? null;
+            if (!$cs || empty($intent['id'])) throw new RuntimeException('No client secret');
+            $db->prepare("UPDATE gift_vouchers SET stripe_id = ? WHERE id = ?")->execute([$intent['id'], $vid]);
+            jsonResponse(['success' => true, 'client_secret' => $cs, 'voucher_id' => $vid]);
+        } catch (Throwable $e) {
+            error_log('voucher-intent error: ' . $e->getMessage());
+            jsonResponse(['error' => 'Payment could not be started. Please try again.'], 500);
+        }
+        break;
+
     // ── CART INTENT (pending-first booking + Payment Element) ─────────
     // Replaces the old create-payment-intent + confirm-cart two-step. Writes
     // the bookings as PENDING (deposit_paid=0) FIRST so the appointment slots
@@ -163,7 +215,7 @@ switch ($endpoint) {
         if (!is_array($items) || count($items) === 0) {
             jsonResponse(['error' => 'Your cart is empty'], 400);
         }
-        if (!in_array($method, ['stripe', 'bank_transfer'], true)) {
+        if (!in_array($method, ['stripe', 'bank_transfer', 'voucher'], true)) {
             jsonResponse(['error' => 'Invalid payment method'], 400);
         }
         foreach ($items as $idx => $it) {
@@ -190,6 +242,17 @@ switch ($endpoint) {
         }
         if ($method === 'stripe' && !stripeConfigured()) {
             jsonResponse(['error' => 'Card payment is not configured. Please use bank transfer.'], 500);
+        }
+        // Gift voucher (owner-approved 13 Dec 2026). Checked again under lock below.
+        $voucherCode = trim((string)($data['voucher_code'] ?? ''));
+        $voucher = null;
+        if ($voucherCode !== '') {
+            require_once __DIR__ . '/../includes/vouchers.php';
+            $voucher = voucherUsable(getDB(), $voucherCode);
+            if (!$voucher) jsonResponse(['error' => "That gift voucher code isn't valid, has expired or has no money left. Please remove it and try again."], 409);
+            if ($method === 'bank_transfer') jsonResponse(['error' => 'A gift voucher can be used with card payment only. Please choose card.'], 400);
+        } elseif ($method === 'voucher') {
+            jsonResponse(['error' => 'Please enter your gift voucher code.'], 400);
         }
 
         // ── Home service (mobile) — validated server-side, never trust client ──
@@ -235,6 +298,20 @@ switch ($endpoint) {
             $itemsTotal   += (float)($it['total'] ?? 0);
         }
         $chargeTotal  = ($payFull ? $itemsTotal : $depositTotal) + $travelFee;
+        $vSplit = ['now' => 0.0, 'later' => 0.0, 'charge' => $chargeTotal];
+        if ($voucher) {
+            if ($payFull) jsonResponse(['error' => 'A gift voucher can\'t be combined with spreading the payment. Please choose to pay the deposit.'], 400);
+            $vSplit = voucherSplit((float)$voucher['balance'], $depositTotal + $travelFee, max(0, $itemsTotal - $depositTotal));
+            $chargeTotal = $vSplit['charge'];
+            // Everything due now is covered: no card payment at all.
+            if ($chargeTotal <= 0.0) $method = 'voucher';
+            elseif ($method === 'voucher') jsonResponse(['error' => 'Your voucher does not cover the full deposit. Please pay the rest by card.'], 400);
+        }
+        // The page must show exactly what we charge now.
+        if (isset($data['expected_now']) && abs((float)$data['expected_now'] - $chargeTotal) > 0.01) {
+            error_log('cart-intent amount-now mismatch: client ' . $data['expected_now'] . ' server ' . $chargeTotal);
+            jsonResponse(['error' => 'The amount to pay has changed. Please refresh the page and try again.'], 409);
+        }
         // "Spread the full price" (owner-approved 23 Nov 2026): only instalment
         // methods, matching the Payment Element the client saw.
         $spreadTypes = null;
@@ -300,14 +377,24 @@ switch ($endpoint) {
                      total_price, remaining_balance, client_notes, policy_accepted, status,
                      service_location, travel_area, travel_fee, service_address, media_consent,
                      duration_mins, day2_date, day2_time, two_day_fee, bank_holiday_fee,
-                     ext_requested, ext_colours, ext_notes)
-                VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,1,'pending', ?,?,?,?,?, ?,?,?,?,?, ?,?,?)
+                     ext_requested, ext_colours, ext_notes, voucher_id, voucher_now, voucher_later)
+                VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,1,'pending', ?,?,?,?,?, ?,?,?,?,?, ?,?,?, ?,?,?)
             ");
             $insAddon   = $db->prepare("INSERT INTO booking_addons (booking_id, addon_id, price_charged) SELECT ?, id, price FROM service_addons WHERE id=?");
             $insPayment = $db->prepare("
                 INSERT INTO payments (booking_id, stripe_id, amount, type, method, status, confirmed_by, confirmed_at)
                 VALUES (?,?,?,'deposit',?, 'pending', NULL, NULL)
             ");
+            // Voucher: lock it and re-check the balance now that we hold it.
+            $vNowLeft = 0.0; $vLaterLeft = 0.0;
+            if ($voucher) {
+                $vLock = voucherUsable($db, $voucher['code'], true);
+                if (!$vLock || (float)$vLock['balance'] + 0.001 < $vSplit['now'] + $vSplit['later']) {
+                    $db->rollBack();
+                    jsonResponse(['error' => 'Your gift voucher balance has changed. Please refresh the page and try again.'], 409);
+                }
+                $vNowLeft = $vSplit['now']; $vLaterLeft = $vSplit['later'];
+            }
 
             $accepted = []; $createdRefs = []; $createdIds = []; $wholeDay = [];
             // Styles that don't use extensions never take an extensions request.
@@ -379,6 +466,13 @@ switch ($endpoint) {
                 // of the cart only, so it is never double-counted across appointments.
                 $travelFeeForRow = ($idx === 0) ? $travelFee : 0.0;
 
+                // Voucher share of this appointment: deposit (+ travel) first, then its balance.
+                $vNowIt   = $voucher ? round(min($vNowLeft, $itDeposit + $travelFeeForRow), 2) : 0.0;
+                $vLaterIt = $voucher ? round(min($vLaterLeft, $itBalance), 2) : 0.0;
+                $vNowLeft -= $vNowIt; $vLaterLeft -= $vLaterIt;
+                $vDepIt   = min($vNowIt, $itDeposit);          // part of the deposit the voucher pays
+                $itBalance = round($itBalance - $vLaterIt, 2); // what is left to pay on the day
+
                 // Per-appointment photo/video consent
                 $mediaConsent = in_array(($it['media_consent'] ?? 'none'), ['none', 'hair', 'hair_face'], true)
                     ? $it['media_consent'] : 'none';
@@ -400,13 +494,19 @@ switch ($endpoint) {
                     !empty($it['ext_requested']) ? 1 : 0,
                     !empty($it['ext_requested']) ? (extColoursLabel($it['ext_colours'] ?? []) ?: null) : null,
                     !empty($it['ext_requested']) ? (mb_substr(trim(sanitize((string)($it['ext_notes'] ?? ''))), 0, 500) ?: null) : null,
+                    $voucher ? (int)$voucher['id'] : null, $vNowIt, $vLaterIt,
                 ]);
                 $bookingId = (int)$db->lastInsertId();
 
                 if (!empty($it['addons']) && is_array($it['addons'])) {
                     foreach ($it['addons'] as $a) $insAddon->execute([$bookingId, (int)$a]);
                 }
-                $insPayment->execute([$bookingId, $piId, $itDeposit, $method]);
+                if ($voucher) {
+                    if ($vDepIt > 0) $insPayment->execute([$bookingId, null, $vDepIt, 'voucher']);
+                    if ($itDeposit - $vDepIt > 0.004) $insPayment->execute([$bookingId, $piId, round($itDeposit - $vDepIt, 2), $method === 'voucher' ? 'stripe' : $method]);
+                } else {
+                    $insPayment->execute([$bookingId, $piId, $itDeposit, $method]);
+                }
 
                 foreach ($daysToCheck as $dChk) {
                     $s0 = strtotime($dChk . ' ' . $time);
@@ -417,6 +517,11 @@ switch ($endpoint) {
                 $createdIds[]      = $bookingId;
             }
 
+            if ($method === 'voucher') {
+                // Fully covered by the voucher: the deposit is paid now.
+                $db->prepare("UPDATE bookings SET deposit_paid = 1 WHERE cart_group_ref = ?")->execute([$groupRef]);
+                voucherApplyToGroup($db, $groupRef);
+            }
             $db->commit();
             // Website visitors card: remember where this client came from.
             require_once __DIR__ . '/../includes/visits.php';
@@ -430,6 +535,21 @@ switch ($endpoint) {
         if ($method === 'stripe') {
             // Payment pending — emails are sent by finalize on success.
             jsonResponse(['success' => true, 'client_secret' => $clientSecret, 'group_ref' => $groupRef, 'ref' => $createdRefs[0] ?? '']);
+        }
+        if ($method === 'voucher') {
+            try {
+                require_once __DIR__ . '/../includes/mailer.php';
+                $in    = implode(',', array_fill(0, count($createdIds), '?'));
+                $eStmt = $db->prepare("SELECT b.*, s.name AS service_name, sv.variant_name FROM bookings b
+                    JOIN services s ON s.id = b.service_id LEFT JOIN service_variants sv ON sv.id = b.variant_id
+                    WHERE b.id IN ($in) ORDER BY b.booked_date ASC, b.booked_time ASC");
+                $eStmt->execute($createdIds);
+                $emailItems = $eStmt->fetchAll();
+                $payerArr   = ['name' => sanitize($payer['name']), 'email' => sanitizeEmail($payer['email']), 'phone' => sanitize($payer['phone'])];
+                emailCartConfirmation($payerArr, $emailItems, $groupRef, 'stripe');
+                emailAdminNewCartBooking($payerArr, $emailItems, $groupRef);
+            } catch (Throwable $e) { error_log('cart-intent (voucher) email error (non-fatal): ' . $e->getMessage()); }
+            jsonResponse(['success' => true, 'group_ref' => $groupRef, 'refs' => $createdRefs, 'paid_by_voucher' => true]);
         }
 
         // Bank transfer — acknowledge immediately (unchanged behaviour).

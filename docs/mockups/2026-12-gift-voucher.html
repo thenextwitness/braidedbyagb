@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Lato:wght@400;700&family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F0D6F5;font-family:Lato,Arial,sans-serif;color:#2A0020}
+.wrap{display:flex;gap:24px;padding:24px;align-items:flex-start}
+.col{width:340px}
+.cap{font-family:Montserrat;font-weight:800;font-size:15px;color:#7A0050;margin:0 0 4px}
+.sub{font-size:12.5px;color:#7A4A70;margin:0 0 12px;line-height:1.4;min-height:34px}
+.phone{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(122,0,80,.18)}
+.bar{background:#CC1A8A;color:#fff;font-family:Montserrat;font-weight:800;padding:13px 16px;font-size:15px}
+.bar small{display:block;color:#F0C030;font-size:8.5px;letter-spacing:.14em;font-weight:700}
+.pad{padding:16px}
+h3{font-family:Montserrat;font-size:17px;margin:0 0 4px;color:#7A0050}
+p{font-size:13px;line-height:1.5;margin:0 0 10px}
+.lbl{font-family:Montserrat;font-weight:700;font-size:11px;color:#7A0050;margin:12px 0 6px}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.amt{border:1.5px solid #E8D8EE;border-radius:10px;text-align:center;padding:10px 0;font-family:Montserrat;font-weight:800;font-size:14px;color:#7A0050}
+.amt.on{background:#CC1A8A;border-color:#CC1A8A;color:#fff}
+.amt small{display:block;font-size:9px;font-weight:600}
+.in{border:1px solid #E8D8EE;border-radius:8px;padding:9px 10px;font-size:12.5px;color:#7A4A70;margin-bottom:6px}
+.seg{display:flex;gap:6px}.seg div{flex:1;border:1.5px solid #E8D8EE;border-radius:8px;padding:8px;text-align:center;font-size:11.5px;font-weight:700;color:#7A0050}.seg .on{border-color:#CC1A8A;background:#FBEFF8}
+.btn{display:block;text-align:center;background:#F0C030;color:#2A0020;font-family:Montserrat;font-weight:800;font-size:12.5px;letter-spacing:.06em;border-radius:8px;padding:13px;margin-top:12px}
+.fine{font-size:10.5px;color:#7A4A70;text-align:center;margin-top:8px}
+.voucher{margin:4px 0 12px;border-radius:16px;padding:20px 18px;background:linear-gradient(145deg,#7A0050 0%,#A8146E 55%,#CC1A8A 100%);color:#fff;position:relative;overflow:hidden}
+.voucher:before{content:"";position:absolute;inset:8px;border:1px solid rgba(240,192,48,.6);border-radius:11px}
+.v-brand{font-family:Montserrat;font-weight:900;font-size:15px}
+.v-brand small{display:block;color:#F0C030;font-size:7.5px;letter-spacing:.16em}
+.v-title{font-family:'Cormorant Garamond';font-style:italic;font-size:30px;color:#F0C030;margin:14px 0 0;line-height:1}
+.v-amt{font-family:Montserrat;font-weight:900;font-size:44px;margin:4px 0 6px}
+.v-to{font-size:12.5px;line-height:1.45}
+.v-code{display:inline-block;margin-top:12px;background:#fff;color:#7A0050;font-family:Montserrat;font-weight:900;letter-spacing:.14em;font-size:14px;border-radius:6px;padding:7px 12px}
+.v-exp{font-size:10px;opacity:.85;margin-top:8px}
+.row{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px dashed #E8D8EE}
+.row b{font-family:Montserrat;font-size:12px}
+.row.green b,.row.green span{color:#15803d}
+.row.total{border-bottom:none;font-size:14px}.row.total b{font-size:15px;color:#7A0050}
+.code-in{display:flex;gap:6px;margin:6px 0 4px}.code-in .in{flex:1;margin:0;font-family:Montserrat;font-weight:800;color:#7A0050;letter-spacing:.1em}
+.ok{background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:8px;padding:8px 10px;font-size:11.5px;margin:6px 0 10px}
+.apply{background:#CC1A8A;color:#fff;font-family:Montserrat;font-weight:800;font-size:11px;border-radius:8px;padding:9px 12px}
+</style></head><body>
+<div class="wrap">
+
+ <div class="col">
+  <p class="cap">1. Buy a gift voucher page</p>
+  <p class="sub">New page, linked from the menu and homepage. Pay by card, Apple Pay or PayPal.</p>
+  <div class="phone">
+   <div class="bar">BraidedbyAGB<small>AFRICAN HAIR BRAIDING SPECIALIST</small></div>
+   <div class="pad">
+    <h3>Give the gift of braids 🎁</h3>
+    <p style="color:#7A4A70">A BraidedbyAGB gift voucher, sent by email. Perfect for Christmas, birthdays or just because.</p>
+    <div class="lbl">Amount</div>
+    <div class="amts"><div class="amt">£50</div><div class="amt on">£100</div><div class="amt">£150</div><div class="amt">Other<small>£20+</small></div></div>
+    <div class="lbl">Who is it for?</div>
+    <div class="in">Their name, e.g. Chioma</div>
+    <div class="in" style="height:38px">Your message (optional), e.g. Merry Christmas sis! 💜</div>
+    <div class="lbl">Send the voucher to</div>
+    <div class="seg"><div class="on">Me, I'll give it</div><div>Them by email</div></div>
+    <div class="lbl">Your details</div>
+    <div class="in">Your name</div><div class="in">Your email</div>
+    <span class="btn">PAY £100 &amp; GET VOUCHER</span>
+    <p class="fine">Valid 12 months · Can be given to anyone · Not exchangeable for cash</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="col">
+  <p class="cap">2. The voucher (emailed)</p>
+  <p class="sub">Arrives straight after payment, ready to forward, print or show on the phone.</p>
+  <div class="phone">
+   <div class="pad">
+    <p style="margin:0 0 10px">Hi Ada, here's your gift voucher for <b>Chioma</b>. 💜</p>
+    <div class="voucher">
+     <div class="v-brand">BraidedbyAGB<small>AFRICAN HAIR BRAIDING SPECIALIST</small></div>
+     <div class="v-title">Gift Voucher</div>
+     <div class="v-amt">£100</div>
+     <div class="v-to">For <b>Chioma</b><br><i>"Merry Christmas sis! 💜"</i><br>From Ada</div>
+     <div class="v-code">AGB-7KQ4-M2XP</div>
+     <div class="v-exp">Valid until 13 December 2027 · Book at braidedbyagb.co.uk/booking</div>
+    </div>
+    <p style="font-size:12px;color:#7A4A70;margin:0">To use it: choose a style, then enter the code when paying.</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="col">
+  <p class="cap">3. Using it when booking</p>
+  <p class="sub">On the pay step, the code covers the deposit. Anything left comes off the balance on the day.</p>
+  <div class="phone">
+   <div class="bar">BraidedbyAGB<small>AFRICAN HAIR BRAIDING SPECIALIST</small></div>
+   <div class="pad">
+    <h3 style="font-size:15px">Review &amp; pay</h3>
+    <div class="row"><span>Knotless, Medium</span><b>£160.00</b></div>
+    <div class="row"><span>Deposit (30%)</span><b>£48.00</b></div>
+    <div class="lbl">Gift voucher code</div>
+    <div class="code-in"><div class="in">AGB-7KQ4-M2XP</div><span class="apply">APPLY</span></div>
+    <div class="ok">✓ £100 voucher applied</div>
+    <div class="row green"><span>Voucher (deposit)</span><b>−£48.00</b></div>
+    <div class="row total"><span>Pay now</span><b>£0.00</b></div>
+    <div class="row"><span>Balance on the day</span><b>£112.00</b></div>
+    <div class="row green"><span>Voucher left, off the balance</span><b>−£52.00</b></div>
+    <div class="row total"><span>To pay on the day</span><b>£60.00</b></div>
+    <span class="btn" style="background:#CC1A8A;color:#fff">CONFIRM BOOKING</span>
+   </div>
+  </div>
+ </div>
+
+</div>
+</body></html>

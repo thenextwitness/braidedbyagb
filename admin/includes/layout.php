@@ -122,6 +122,9 @@ try {
             <span class="admin-badge" style="background:var(--admin-warning)"><?= $pendingCustomReq ?></span>
           <?php endif; ?>
         </a>
+        <a href="/admin/gift-vouchers.php" class="admin-nav-link <?= $currentPage === 'gift-vouchers.php' ? 'active' : '' ?>">
+          <span class="nav-icon">🎁</span> Gift Vouchers
+        </a>
         <a href="/admin/discounts" class="admin-nav-link <?= $currentPage === 'discounts' ? 'active' : '' ?>">
           <span class="nav-icon">🏷️</span> Discount Codes
         </a>

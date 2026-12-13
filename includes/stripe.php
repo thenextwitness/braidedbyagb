@@ -157,6 +157,7 @@ function finalizeStripePayment(PDO $db, array $intent, string $confirmedBy): arr
         case 'cart':        return finalizeCartPayment($db, $piId, $meta, $confirmedBy);
         case 'pay-booking': return finalizePayBookingPayment($db, $piId, $meta, $confirmedBy);
         case 'course':      return finalizeCoursePayment($db, $piId, $meta, $confirmedBy);
+        case 'voucher':     return finalizeVoucherPayment($db, $piId, $meta, (int)($intent['amount_received'] ?? $intent['amount'] ?? 0));
         case 'extensions':  return finalizeExtensionsPayment($db, $piId, $meta, $confirmedBy, (int)($intent['amount_received'] ?? $intent['amount'] ?? 0));
         default:
             error_log("finalizeStripePayment: unknown/empty kind for PI {$piId}");
@@ -197,6 +198,11 @@ function finalizeCartPayment(PDO $db, string $piId, array $meta, string $confirm
                 UPDATE payments SET status = 'succeeded', confirmed_by = ?, confirmed_at = NOW()
                 WHERE stripe_id = ? AND type = 'deposit'
             ")->execute([$confirmedBy, $piId]);
+            // Gift voucher part of this checkout: take it from the balance now it's paid.
+            if (columnExistsSafe($db, 'bookings', 'voucher_id')) {
+                require_once __DIR__ . '/vouchers.php';
+                voucherApplyToGroup($db, $groupRef);
+            }
         }
         $db->commit();
     } catch (Throwable $e) {
@@ -239,6 +245,39 @@ function finalizeCartPayment(PDO $db, string $piId, array $meta, string $confirm
         $refs = array_column($r->fetchAll(), 'booking_ref');
     }
     return ['finalized' => true, 'already' => !$transitioned, 'group_ref' => $groupRef, 'refs' => $refs];
+}
+
+/** True when a column exists (cached). Lets code run before a migration has added it. */
+function columnExistsSafe(PDO $db, string $table, string $col): bool {
+    static $cache = [];
+    $k = $table . '.' . $col;
+    if (!isset($cache[$k])) {
+        try { $db->query("SELECT `{$col}` FROM `{$table}` LIMIT 0"); $cache[$k] = true; }
+        catch (Throwable $e) { $cache[$k] = false; }
+    }
+    return $cache[$k];
+}
+
+// ── Gift voucher purchase (owner-approved 13 Dec 2026) ──────
+// Activates the voucher once, only if Stripe took exactly its amount, then
+// emails it (buyer and/or recipient) and tells the owner.
+function finalizeVoucherPayment(PDO $db, string $piId, array $meta, int $pencePaid): array {
+    $vid = (int) ($meta['voucher_id'] ?? 0);
+    if ($vid <= 0) return ['finalized' => false, 'reason' => 'no_voucher_id'];
+    require_once __DIR__ . '/vouchers.php';
+    $s = $db->prepare("SELECT amount, status FROM gift_vouchers WHERE id = ?");
+    $s->execute([$vid]);
+    $v = $s->fetch();
+    if (!$v) return ['finalized' => false, 'reason' => 'not_found'];
+    if ($v['status'] === 'pending' && $pencePaid !== (int) round((float)$v['amount'] * 100)) {
+        error_log("finalizeVoucherPayment: amount mismatch on voucher {$vid} (PI {$piId}: {$pencePaid}p)");
+        return ['finalized' => false, 'reason' => 'amount_mismatch'];
+    }
+    $activated = voucherActivate($db, $vid, $piId);
+    if ($activated) {
+        try { voucherSendEmails($db, $vid); } catch (Throwable $e) { error_log('finalizeVoucherPayment email (non-fatal): ' . $e->getMessage()); }
+    }
+    return ['finalized' => true, 'already' => !$activated, 'voucher_id' => $vid];
 }
 
 // ── Extensions link (pay.php?ext=…, owner-approved 11 Dec 2026) ──

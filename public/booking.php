@@ -649,6 +649,23 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
           <!-- Booking summary review (cart) -->
           <div class="booking-review-table" id="booking-review-table"></div>
 
+          <!-- Gift voucher (owner-approved 13 Dec 2026, docs/mockups/2026-12-gift-voucher.png) -->
+          <div id="voucher-box" style="border:1px dashed var(--color-border);border-radius:var(--border-radius-lg);padding:12px 14px;margin-bottom:var(--space-4)">
+            <button type="button" id="voucher-toggle" onclick="document.getElementById('voucher-form').style.display='';this.style.display='none'" style="background:none;border:0;padding:0;color:var(--color-primary);font-weight:700;cursor:pointer;font-size:var(--text-sm)">🎁 Have a gift voucher? Enter the code</button>
+            <div id="voucher-form" style="display:none">
+              <label class="form-label" for="voucher-code" style="margin-bottom:6px">Gift voucher code</label>
+              <div style="display:flex;gap:8px">
+                <input class="form-control" id="voucher-code" placeholder="AGB-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em">
+                <button type="button" class="btn btn-primary" id="voucher-apply-btn" onclick="applyVoucher()" style="padding:10px 16px">Apply</button>
+              </div>
+            </div>
+            <div id="voucher-applied" style="display:none;align-items:center;justify-content:space-between;gap:8px;font-size:var(--text-sm);color:#166534">
+              <span id="voucher-applied-text"></span>
+              <button type="button" onclick="removeVoucher()" style="background:none;border:0;color:var(--color-text-muted);text-decoration:underline;cursor:pointer;font-size:var(--text-xs)">Remove</button>
+            </div>
+            <div id="voucher-err" style="display:none;color:var(--color-error,#c0392b);font-size:var(--text-sm);margin-top:6px"></div>
+          </div>
+
           <!-- Policy checkbox — MUST tick before paying -->
           <div class="policy-checkbox" style="margin:var(--space-6) 0">
             <input type="checkbox" id="policy-checkbox">
@@ -695,6 +712,12 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
               <div id="bnpl-note" style="display:none;margin-top:var(--space-3);padding:var(--space-3) var(--space-4);background:#f0fdf4;border:1px solid #86efac;border-radius:var(--radius-md,8px);font-size:var(--text-sm);color:#166534"></div>
             </div>
             <button class="btn btn-gold btn-lg w-full" id="stripe-pay-btn" disabled onclick="submitStripePayment()">Pay Deposit</button>
+          </div>
+
+          <!-- Everything due now is covered by a gift voucher: no payment needed -->
+          <div id="voucher-only-section" style="display:none">
+            <p style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 12px;color:#166534;font-size:var(--text-sm)">✓ Your gift voucher covers everything due today. Nothing to pay now.</p>
+            <button class="btn btn-primary btn-lg w-full" id="voucher-confirm-btn" disabled onclick="submitVoucherOnly()">Confirm booking</button>
           </div>
 
           <!-- Bank transfer section -->
@@ -1516,7 +1539,64 @@ function currentTravelFee()  {
 }
 // Charged now: deposit + travel — or, for pay-in-3 (Klarna/Clearpay), the full
 // services price + travel (the deposit becomes their first instalment).
-function amountDueNow()      { return (payFull ? cartTotal() : cartDeposit()) + currentTravelFee(); }
+function baseDueNow()        { return (payFull ? cartTotal() : cartDeposit()) + currentTravelFee(); }
+// Gift voucher (owner-approved 13 Dec 2026). Same split as voucherSplit() on the server:
+// covers what's due now first (deposit + travel), then comes off the balance on the day.
+let voucher = null;   // { code, balance }
+function voucherSplitNow() {
+  const dueNow = cartDeposit() + currentTravelFee();
+  if (!voucher || payFull) return { now: 0, later: 0, charge: baseDueNow() };
+  let now = Math.min(voucher.balance, dueNow);
+  let charge = Math.round((dueNow - now) * 100) / 100;
+  if (charge > 0 && charge < 0.30) { now = Math.max(0, Math.round((dueNow - 0.30) * 100) / 100); charge = Math.round((dueNow - now) * 100) / 100; }
+  const later = Math.max(0, Math.min(Math.round((voucher.balance - now) * 100) / 100, cartTotal() - cartDeposit()));
+  return { now: Math.round(now * 100) / 100, later: Math.round(later * 100) / 100, charge: charge };
+}
+function amountDueNow()      { return voucherSplitNow().charge; }
+async function applyVoucher() {
+  const input = document.getElementById('voucher-code'), err = document.getElementById('voucher-err'), btn = document.getElementById('voucher-apply-btn');
+  const code = input.value.trim();
+  err.style.display = 'none';
+  if (!code) { err.textContent = 'Please enter your voucher code.'; err.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const d = await (await fetch('/api/voucher-check?code=' + encodeURIComponent(code))).json();
+    if (!d.valid) throw new Error(d.error || 'That code isn\u2019t valid.');
+    voucher = { code: d.code, balance: Number(d.balance) };
+    if (payFull) choosePayMode('deposit');
+    document.getElementById('voucher-form').style.display = 'none';
+    document.getElementById('voucher-applied').style.display = 'flex';
+    document.getElementById('voucher-applied-text').textContent = '✓ £' + voucher.balance.toFixed(2) + ' gift voucher applied (' + voucher.code + ')';
+    renderPaymentStep();
+  } catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+  btn.disabled = false; btn.textContent = 'Apply';
+}
+function removeVoucher() {
+  voucher = null;
+  document.getElementById('voucher-applied').style.display = 'none';
+  document.getElementById('voucher-form').style.display = '';
+  document.getElementById('voucher-code').value = '';
+  renderPaymentStep();
+}
+// Show the right way to finish: voucher covers it all, or card (bank transfer can't take a voucher).
+function applyVoucherLayout() {
+  const v = voucherSplitNow(), covered = voucher && v.charge <= 0;
+  const tabs = document.querySelector('.payment-tabs'), bankTab = document.querySelector('.payment-tab[data-method="bank_transfer"]');
+  const stripeTab = document.querySelector('.payment-tab[data-method="stripe"]'), spread = document.getElementById('pm-spread-btn');
+  document.getElementById('voucher-only-section').style.display = covered ? 'block' : 'none';
+  if (tabs) tabs.style.display = covered ? 'none' : '';
+  if (spread && !spreadUnavailable) spread.style.display = voucher ? 'none' : '';
+  if (bankTab) bankTab.style.display = (voucher || payFull) ? 'none' : '';
+  if (voucher && paymentMethod === 'bank_transfer' && stripeTab) selectPaymentMethod('stripe', stripeTab);
+  if (covered) { document.getElementById('stripe-section').style.display = 'none'; document.getElementById('bank-transfer-section').style.display = 'none'; }
+  else if (paymentMethod === 'stripe') document.getElementById('stripe-section').style.display = 'block';
+}
+async function submitVoucherOnly() {
+  const btn = document.getElementById('voucher-confirm-btn');
+  btn.disabled = true; btn.textContent = 'Confirming...';
+  try { await confirmCart('voucher'); }
+  catch (e) { showToast(e.message || 'Error. Please try again.', 'error'); btn.disabled = false; btn.textContent = 'Confirm booking'; }
+}
 function homeReady() {
   if (locationType !== 'home') return true;
   return !!travelAreaKey && document.getElementById('service-address').value.trim().length > 5;
@@ -1574,6 +1654,8 @@ function updatePayButtonState() {
   const ready  = policy && policy.checked && homeReady();
   const payBtn = document.getElementById('stripe-pay-btn');
   if (payBtn) payBtn.disabled = !ready;
+  const vBtn = document.getElementById('voucher-confirm-btn');
+  if (vBtn) vBtn.disabled = !ready;
   const bankChk = document.getElementById('bank-confirm-checkbox');
   const bankBtn = document.getElementById('bank-submit-btn');
   if (bankBtn) bankBtn.disabled = !(ready && bankChk && bankChk.checked);
@@ -1597,7 +1679,7 @@ let spreadSetIdx = 0, spreadUnavailable = false, elementsKey = null;
 function spreadTypes() { return SPREAD_SETS[spreadSetIdx]; }
 
 function choosePayMode(mode) {
-  if (mode === 'spread' && spreadUnavailable) return;
+  if (mode === 'spread' && (spreadUnavailable || voucher)) return;
   payFull = (mode === 'spread');
   document.querySelectorAll('#pay-mode-choice .long-opt').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'spread') === payFull));
   // Bank transfer is deposit-only.
@@ -1704,6 +1786,7 @@ function renderPaymentStep() {
   const travelRow = travelFee > 0
     ? `<div class="summary-row"><span class="label">Home service travel (paid now)</span><span class="value">£${travelFee.toFixed(2)}</span></div>` : '';
 
+  const vS = voucherSplitNow();
   document.getElementById('booking-review-table').innerHTML = `
     ${rows}
     <div class="booking-summary" style="margin-bottom:var(--space-6);border:2px solid var(--color-primary)">
@@ -1714,8 +1797,11 @@ function renderPaymentStep() {
         ${payFull
           ? `<div class="summary-row deposit"><span class="label">Spreading the full price (instalments)</span><span class="value">£${total.toFixed(2)}</span></div>`
           : `<div class="summary-row deposit"><span class="label">Deposit (${DEPOSIT_PCT}% of services)</span><span class="value">£${deposit.toFixed(2)}</span></div>`}
-        <div class="summary-row total"><span class="label">Pay now${travelFee > 0 ? (payFull ? ' (full price + travel)' : ' (deposit + travel)') : ''}</span><span class="value">£${amountNow.toFixed(2)}</span></div>
+        ${vS.now > 0 ? `<div class="summary-row" style="color:#15803d"><span class="label">Gift voucher (today)</span><span class="value">−£${vS.now.toFixed(2)}</span></div>` : ''}
+        <div class="summary-row total"><span class="label">Pay now${travelFee > 0 && !voucher ? (payFull ? ' (full price + travel)' : ' (deposit + travel)') : ''}</span><span class="value">£${vS.charge.toFixed(2)}</span></div>
         <div class="summary-row"><span class="label">Balance on the day</span><span class="value">£${dueLater.toFixed(2)}${payFull ? ' — nothing to pay' : ''}</span></div>
+        ${vS.later > 0 ? `<div class="summary-row" style="color:#15803d"><span class="label">Gift voucher left, off the balance</span><span class="value">−£${vS.later.toFixed(2)}</span></div>
+        <div class="summary-row total"><span class="label">To pay on the day</span><span class="value">£${(dueLater - vS.later).toFixed(2)}</span></div>` : ''}
       </div>
     </div>`;
 
@@ -1748,7 +1834,7 @@ function renderPaymentStep() {
   // mounted now with the deposit amount, and the PaymentIntent is created only
   // when the customer clicks Pay. Cards confirm inline; Klarna/Clearpay/PayPal
   // redirect out and return to the confirmation page.
-  const depositPence = Math.max(30, Math.round(amountNow * 100));
+  const depositPence = Math.max(30, Math.round(amountDueNow() * 100));
   // The two choices at the top: amounts + instalment guide.
   const fullNow = total + travelFee;
   const pmDep = document.getElementById('pm-deposit-amt');
@@ -1761,6 +1847,7 @@ function renderPaymentStep() {
     document.getElementById('pm-spread-chips').innerHTML = spreadTypes().map(t => `<span class="pm-chip ${cls[t]}">${labels[t]}</span>`).join('');
   }
   ensurePaymentElement(depositPence);
+  applyVoucherLayout();
   updatePayButtonState();
 
   // Bind policy/bank checkbox handlers once
@@ -1804,6 +1891,8 @@ async function submitStripePayment() {
         pay_mode: payFull ? 'full' : 'deposit',   // "Spread the full price" charges the full price
         spread_types: payFull ? spreadTypes() : undefined,
         items: buildCartItems(),
+        voucher_code: voucher ? voucher.code : undefined,
+        expected_now: amountDueNow(),
         ...homePayload()
       })
     });
@@ -1859,6 +1948,8 @@ async function confirmCart(method) {
       payer: { name: payer.name, email: payer.email, phone: payer.phone, email_optin: payer.emailOptin ? 1 : 0 },
       payment_method: method,
       items: buildCartItems(),
+      voucher_code: voucher ? voucher.code : undefined,
+      expected_now: method === 'bank_transfer' ? undefined : amountDueNow(),
       ...homePayload()
     })
   });

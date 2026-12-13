@@ -107,6 +107,7 @@ function getServiceStyle(string $slug): array {
       <a href="/about">About</a>
       <a href="/booking">Services</a>
       <a href="/gallery">Gallery</a>
+      <a href="/gift/">Gift Vouchers</a>
       <a href="#testimonials">Reviews</a>
       <a href="/policies">Policy</a>
       <a href="/contact">Contact</a>
@@ -120,6 +121,7 @@ function getServiceStyle(string $slug): array {
     <a href="/about">About</a>
     <a href="/booking">Services</a>
     <a href="/gallery">Gallery</a>
+    <a href="/gift/">🎁 Gift Vouchers</a>
     <a href="#testimonials">Reviews</a>
     <a href="/policies">Policy</a>
     <a href="/contact">Contact</a>
@@ -142,6 +144,7 @@ function getServiceStyle(string $slug): array {
       <a href="/booking" class="btn btn-gold btn-lg">Book Appointment</a>
     </div>
     <div class="sp-hero-links">
+      <a href="/gift/">🎁 Gift vouchers ›</a>
       <a href="/policies">Booking policy ›</a>
       <a href="#" data-agb-install>📲 Install our app</a>
     </div>
