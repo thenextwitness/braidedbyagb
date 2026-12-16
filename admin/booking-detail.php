@@ -201,6 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($plan['mode'] === 'off' ? 'No rebook follow-up for this appointment.'
                : ($plan['date'] ? 'Rebook reminder set for ' . formatDate($plan['date']) . '.' : 'Saved.'));
         header("Location: /admin/bookings/$bookingId?msg=" . urlencode($redir) . '#rebook'); exit;
+    } elseif ($action === 'set_media_consent') {
+        // Owner can change the client's photo/video consent (16 Dec 2026)
+        $mc = in_array($_POST['media_consent'] ?? '', ['none', 'hair', 'hair_face'], true) ? $_POST['media_consent'] : 'none';
+        $db->prepare("UPDATE bookings SET media_consent=? WHERE id=?")->execute([$mc, $bookingId]);
+        header("Location: /admin/bookings/$bookingId?msg=" . urlencode('Social media consent saved.')); exit;
     } elseif ($action === 'update_notes') {
         $notes = sanitize($_POST['admin_notes'] ?? '');
         $db->prepare("UPDATE bookings SET admin_notes=? WHERE id=?")->execute([$notes, $bookingId]);
@@ -729,7 +734,17 @@ function rebookWeeks(w) {
       $mcLabel = $mc === 'hair_face' ? '✅ Yes — hair & face' : ($mc === 'hair' ? '✅ Hair only (no face)' : '⛔ No — do not post');
       $mcColor = $mc === 'none' ? '#c0392b' : '#1d9e75';
     ?>
-    <div class="detail-row"><span class="dl">📸 Social media</span><span class="dv" style="color:<?= $mcColor ?>;font-weight:600"><?= $mcLabel ?></span></div>
+    <div class="detail-row"><span class="dl">📸 Social media</span><span class="dv">
+      <form method="POST" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0">
+        <input type="hidden" name="action" value="set_media_consent">
+        <select name="media_consent" class="admin-input admin-select" style="width:auto;padding:4px 8px;font-weight:600;color:<?= $mcColor ?>" onchange="this.form.submit()">
+          <option value="hair_face" <?= $mc === 'hair_face' ? 'selected' : '' ?>>✅ Yes — hair &amp; face</option>
+          <option value="hair" <?= $mc === 'hair' ? 'selected' : '' ?>>✅ Hair only (no face)</option>
+          <option value="none" <?= $mc === 'none' ? 'selected' : '' ?>>⛔ No — do not post</option>
+        </select>
+        <noscript><button class="btn-admin btn-admin-sm">Save</button></noscript>
+      </form>
+    </span></div>
     <div class="detail-row"><span class="dl">Booked on</span><span class="dv td-muted"><?= date('j M Y', strtotime($bk['created_at'])) ?></span></div>
   </div>
 

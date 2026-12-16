@@ -43,6 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $depositPaid          = isset($_POST['deposit_paid']) ? 1 : 0;
     $clientNotes   = sanitize($_POST['client_notes'] ?? '');
     $adminNotes    = sanitize($_POST['admin_notes'] ?? '');
+    // Photo/video consent, same choices as the public booking form (owner, 16 Dec 2026)
+    $mediaConsent  = in_array($_POST['media_consent'] ?? 'none', ['none', 'hair', 'hair_face'], true) ? $_POST['media_consent'] : 'none';
     $status        = sanitize($_POST['status'] ?? 'pending');
     $selectedAddons = array_map('intval', $_POST['addons'] ?? []);
     $manualPrice   = trim($_POST['manual_price'] ?? '');
@@ -161,8 +163,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  status, payment_method, deposit_amount, deposit_paid, total_price,
                  remaining_balance, client_notes, admin_notes, policy_accepted,
                  payment_token, payment_method_allowed,
-                 duration_mins, custom_style_name, custom_style_desc, admin_created)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,1)
+                 duration_mins, custom_style_name, custom_style_desc, admin_created, media_consent)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,1,?)
         ")->execute([
             $bookingRef, $customerId, $serviceId, $variantId,
             $bookedDate, $bookedTime, $status, $paymentMethod,
@@ -173,7 +175,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $paymentToken, $paymentMethodAllowed,
             $isCustom ? $customDurMins : null,
             $isCustom ? $customStyleName : null,
-            $isCustom ? ($customStyleDesc ?: null) : null
+            $isCustom ? ($customStyleDesc ?: null) : null,
+            $mediaConsent
         ]);
         $bookingId = (int)$db->lastInsertId();
 
@@ -595,6 +598,15 @@ require_once __DIR__ . '/includes/layout.php';
           <textarea name="admin_notes" class="admin-input admin-textarea" rows="3"
                     placeholder="Internal notes — not visible to client…"><?= htmlspecialchars($_POST['admin_notes'] ?? '') ?></textarea>
         </div>
+      </div>
+      <div class="admin-form-group" style="margin-top:12px">
+        <label class="admin-label">📸 Social media: happy for photos/videos to be posted?</label>
+        <?php $mcSel = $_POST['media_consent'] ?? 'none'; ?>
+        <select name="media_consent" class="admin-input admin-select" style="max-width:320px">
+          <option value="hair_face" <?= $mcSel === 'hair_face' ? 'selected' : '' ?>>✅ Yes — hair &amp; face</option>
+          <option value="hair" <?= $mcSel === 'hair' ? 'selected' : '' ?>>✅ Hair only (no face)</option>
+          <option value="none" <?= $mcSel === 'none' ? 'selected' : '' ?>>⛔ No — do not post</option>
+        </select>
       </div>
     </div>
 
