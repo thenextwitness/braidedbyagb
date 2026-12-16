@@ -428,6 +428,7 @@ require_once __DIR__ . '/includes/layout.php';
         <label class="admin-label">Service *</label>
         <select name="service_id" id="serviceSelect" class="admin-input admin-select" onchange="updateServiceOptions()">
           <option value="">— Select a service —</option>
+          <option value="custom" data-price="0" data-variants="[]" data-addons="[]" <?= ($_POST['service_id'] ?? '') === 'custom' ? 'selected' : '' ?>>✨ Custom style: type the style yourself</option>
           <?php foreach ($services as $svc): ?>
             <option value="<?= $svc['id'] ?>"
                     data-price="<?= $svc['price_from'] ?>"
@@ -437,8 +438,8 @@ require_once __DIR__ . '/includes/layout.php';
               <?= htmlspecialchars($svc['name']) ?> — from <?= formatPrice($svc['price_from']) ?>
             </option>
           <?php endforeach; ?>
-          <option value="custom" data-price="0" data-variants="[]" data-addons="[]" <?= ($_POST['service_id'] ?? '') === 'custom' ? 'selected' : '' ?>>✨ Custom style (not on my price list)</option>
         </select>
+        <p style="font-size:0.72rem;color:var(--admin-muted);margin-top:4px">Style not on your price list? Choose <strong>✨ Custom style</strong> at the top and type what they're booking.</p>
       </div>
 
       <div id="customGroup" style="display:none">

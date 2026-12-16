@@ -201,6 +201,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($plan['mode'] === 'off' ? 'No rebook follow-up for this appointment.'
                : ($plan['date'] ? 'Rebook reminder set for ' . formatDate($plan['date']) . '.' : 'Saved.'));
         header("Location: /admin/bookings/$bookingId?msg=" . urlencode($redir) . '#rebook'); exit;
+    } elseif ($action === 'set_custom_style') {
+        // Owner can rename / describe a custom style after booking (16 Dec 2026)
+        $cName = mb_substr(trim(strip_tags($_POST['custom_style_name'] ?? '')), 0, 120);
+        $cDesc = mb_substr(trim(strip_tags($_POST['custom_style_desc'] ?? '')), 0, 250);
+        $cur = $db->prepare("SELECT custom_style_name, admin_notes FROM bookings WHERE id=?"); $cur->execute([$bookingId]); $cur = $cur->fetch();
+        if ($cur && $cur['custom_style_name'] !== null && $cName !== '') {
+            $line = "CUSTOM STYLE: {$cName}" . ($cDesc ? " — {$cDesc}" : '');
+            $notes = (string)($cur['admin_notes'] ?? '');
+            $notes = str_starts_with($notes, 'CUSTOM STYLE:') ? $line . (($nl = strpos($notes, "\n")) === false ? '' : substr($notes, $nl)) : ($notes === '' ? $line : $line . "\n\n" . $notes);
+            $db->prepare("UPDATE bookings SET custom_style_name=?, custom_style_desc=?, admin_notes=? WHERE id=?")->execute([$cName, $cDesc ?: null, $notes, $bookingId]);
+            $m = 'Style saved.';
+        } else { $m = 'Not saved: please type the style name.'; }
+        header("Location: /admin/bookings/$bookingId?msg=" . urlencode($m)); exit;
     } elseif ($action === 'set_media_consent') {
         // Owner can change the client's photo/video consent (16 Dec 2026)
         $mc = in_array($_POST['media_consent'] ?? '', ['none', 'hair', 'hair_face'], true) ? $_POST['media_consent'] : 'none';
@@ -665,7 +678,17 @@ function rebookWeeks(w) {
     <?php if (!empty($bk['guest_name'])): ?>
     <div class="detail-row"><span class="dl">For</span><span class="dv"><strong><?= htmlspecialchars($bk['guest_name']) ?></strong></span></div>
     <?php endif; ?>
-    <div class="detail-row"><span class="dl">Service</span><span class="dv"><?php if (!empty($bk['custom_style_name'])): ?>Custom style: <strong><?= htmlspecialchars($bk['custom_style_name']) ?></strong><?php if (!empty($bk['custom_style_desc'])): ?> <span class="td-muted">— <?= htmlspecialchars($bk['custom_style_desc']) ?></span><?php endif; ?><?php else: ?><?= htmlspecialchars($bk['s_name']) ?><?= $bk['variant_name'] ? ' — ' . $bk['variant_name'] : '' ?><?php endif; ?></span></div>
+    <div class="detail-row"><span class="dl">Service</span><span class="dv"><?php if (!empty($bk['custom_style_name'])): ?>Custom style: <strong><?= htmlspecialchars($bk['custom_style_name']) ?></strong><?php if (!empty($bk['custom_style_desc'])): ?> <span class="td-muted">— <?= htmlspecialchars($bk['custom_style_desc']) ?></span><?php endif; ?><?php else: ?><?= htmlspecialchars($bk['s_name']) ?><?= $bk['variant_name'] ? ' — ' . $bk['variant_name'] : '' ?><?php endif; ?>
+      <?php if (!empty($bk['custom_style_name'])): ?>
+      <details style="margin-top:6px"><summary style="cursor:pointer;font-size:.8rem;color:var(--admin-primary,#CC1A8A)">✏️ Change style</summary>
+        <form method="POST" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;max-width:360px">
+          <input type="hidden" name="action" value="set_custom_style">
+          <input type="text" name="custom_style_name" class="admin-input" maxlength="120" required value="<?= htmlspecialchars($bk['custom_style_name']) ?>" placeholder="Style name, e.g. Goddess locs">
+          <input type="text" name="custom_style_desc" class="admin-input" maxlength="250" value="<?= htmlspecialchars($bk['custom_style_desc'] ?? '') ?>" placeholder="Notes, e.g. waist length, curly ends">
+          <button class="btn-admin btn-admin-sm" style="align-self:flex-start">Save style</button>
+        </form>
+      </details>
+      <?php endif; ?></span></div>
     <?php if (($bk['service_location'] ?? 'salon') === 'home'): ?>
     <div class="detail-row"><span class="dl">📍 Location</span><span class="dv"><strong style="color:#8e2de2">Home service</strong><?= $bk['travel_area'] ? ' — ' . htmlspecialchars(ucwords(str_replace('_', ' / ', $bk['travel_area']))) : '' ?></span></div>
     <?php if (!empty($bk['service_address'])): ?>
