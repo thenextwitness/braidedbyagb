@@ -338,7 +338,7 @@ try { $vs = visitStats($db, $visDays); } catch (Throwable $e) { $vs = null; }
   <a href="/admin/booking-new.php" class="btn-admin btn-admin-primary">+ New Booking</a>
   <a href="/admin/services"     class="btn-admin btn-admin-outline">Edit Prices</a>
   <a href="/admin/calendar"     class="btn-admin btn-admin-outline">Block Dates</a>
-  <a href="/admin/discounts/new" class="btn-admin btn-admin-outline">+ Discount Code</a>
+  <a href="/admin/discounts.php" class="btn-admin btn-admin-outline">+ Discount Code</a>
 </div>
 
 <?php require_once __DIR__ . '/includes/layout-end.php'; ?>
