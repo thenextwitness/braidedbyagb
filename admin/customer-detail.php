@@ -376,7 +376,7 @@ $optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubsc
             </td>
             <td><?= statusBadge($b['status']) ?></td>
             <td>£<?= number_format((float)$b['total_price'], 2) ?></td>
-            <td><a href="/admin/booking-detail?id=<?= $b['id'] ?>" class="btn-admin btn-admin-outline btn-admin-sm">View</a></td>
+            <td><a href="/admin/bookings/<?= (int)$b['id'] ?>" class="btn-admin btn-admin-outline btn-admin-sm">View</a></td>
           </tr>
         <?php endforeach; ?>
         </tbody>
