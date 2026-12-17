@@ -376,7 +376,7 @@ function emailBookingApproved(array $booking, array $customer, array $service, a
 {$locationBlock}
 <div class="policy-box">
   ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
-  ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment within 30 days; within 48 hours it is lost.
+  ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 <p>We'll send you a reminder the day before and on the morning of your appointment. See you soon! 💕</p>
 HTML;
@@ -482,7 +482,7 @@ function emailReminder24hr(array $booking, array $customer, array $service): boo
 </div>
 <div class="policy-box">
   ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you're running late, please WhatsApp us straight away on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a>.<br><br>
-  ❌ <strong>Cancellation:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment within 30 days; within 48 hours it is lost.
+  ❌ <strong>Cancellation:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 <p>We can't wait to create your perfect look! 🌟</p>
 HTML;
@@ -1217,7 +1217,7 @@ function emailPaymentReceipt(array $booking, array $customer, array $service, st
 
 <div class="policy-box">
   ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
-  ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment within 30 days; within 48 hours it is lost.
+  ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 
 <p>We'll send you a reminder the day before and 2 hours before your appointment. See you soon! 💕</p>
@@ -1443,7 +1443,7 @@ HTML;
 {$locationBlock}
 <div class="policy-box">
   ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time for each appointment. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
-  ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment within 30 days; within 48 hours it is lost.
+  ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 <p>We'll send reminders the day before and 2 hours before each appointment. See you soon! 💕</p>
 <p style="text-align:center;margin-top:28px;">

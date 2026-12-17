@@ -81,11 +81,12 @@ require_once __DIR__ . '/../includes/helpers.php';
           </div>
 
           <div class="policy-section" id="cancellation">
-            <h2 class="policy-section-title">📅 Cancellation Policy</h2>
+            <h2 class="policy-section-title">📅 Cancellation &amp; Rescheduling Policy</h2>
             <p>We understand that life happens. However, late cancellations affect other clients and our scheduling significantly.</p>
             <div class="policy-highlight">
               <strong>Deposits are never refunded.</strong> Cancel or reschedule with <strong>48+ hours' notice</strong> and your deposit can be moved to a new appointment within 30 days. Within 48 hours, the deposit is lost.
             </div>
+            <p><strong>Rescheduling is treated the same as cancellation.</strong> With 48+ hours' notice, your deposit can be moved to a new appointment <strong>once</strong>, within 30 days. Any further reschedule needs a new deposit, whatever the reason. Any exception is at the discretion of BraidedbyAGB.</p>
             <p>To cancel or reschedule, please WhatsApp us on <a href="<?= waUrl() ?>"><?= waNumberDisplay() ?></a> with your booking reference number.</p>
           </div>
 

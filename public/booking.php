@@ -671,7 +671,7 @@ $depositPct      = (int)getSetting('deposit_percent', '30');
             <input type="checkbox" id="policy-checkbox">
             <label for="policy-checkbox">
               I have read and agree to the <a href="/policies" target="_blank">BraidedbyAGB policies</a>.
-              Deposit non-refundable (can move to a new date with 48+ hours' notice) · £20 fee if 20+ mins late · prices are labour only.
+              Deposit non-refundable (can move to a new date once, with 48+ hours' notice) · £20 fee if 20+ mins late · prices are labour only.
             </label>
           </div>
 
