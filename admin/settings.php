@@ -400,8 +400,8 @@ $isError = str_starts_with($msg, 'ERROR:');
           <label class="admin-label" style="margin-top:8px">First email after this many days without a visit</label>
           <input class="admin-input" type="number" name="winback_after_days" value="<?= htmlspecialchars($g('winback_after_days','60')) ?>" min="14" max="365" style="max-width:120px">
           <label class="admin-label" style="margin-top:8px">Then repeat every (days)</label>
-          <input class="admin-input" type="number" name="winback_repeat_days" value="<?= htmlspecialchars($g('winback_repeat_days','60')) ?>" min="0" max="365" style="max-width:120px">
-          <small style="color:var(--admin-muted);display:block">0 = send only once.</small>
+          <input class="admin-input" type="number" name="winback_repeat_days" value="<?= htmlspecialchars($g('winback_repeat_days','0')) ?>" min="0" max="365" style="max-width:120px">
+          <small style="color:var(--admin-muted);display:block">0 = send only once (recommended). Clients who already got the "Time for a refresh" email since their last visit are never sent this one.</small>
           <label class="admin-label" style="margin-top:8px">Stop after this many months without a visit</label>
           <input class="admin-input" type="number" name="winback_stop_months" value="<?= htmlspecialchars($g('winback_stop_months','12')) ?>" min="0" max="60" style="max-width:120px">
           <small style="color:var(--admin-muted);display:block">0 = never stop. We recommend 12: emailing people who haven't been in for years can push all your emails (including booking confirmations) into spam.</small>

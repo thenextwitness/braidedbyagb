@@ -503,7 +503,7 @@ try {
     $hrNow = (int)$now->format('H');
     if ($hrNow >= 10 && $hrNow < 19 && getSetting('winback_enabled', '1') === '1') {
         $after  = max(14, min(365, (int)getSetting('winback_after_days', '60')));
-        $repeat = max(0, min(365, (int)getSetting('winback_repeat_days', '60')));
+        $repeat = max(0, min(365, (int)getSetting('winback_repeat_days', '0')));
         $stop   = max(0, min(60, (int)getSetting('winback_stop_months', '12')));
         // Trusted ints, inlined.
         $stopSql   = $stop > 0 ? "AND last_visit >= DATE_SUB(CURDATE(), INTERVAL {$stop} MONTH)" : '';
@@ -516,8 +516,12 @@ try {
               AND c.email_optin = 1
               AND COALESCE(c.is_blocked, 0) = 0
               AND NOT EXISTS (SELECT 1 FROM bookings f WHERE f.customer_id = c.id AND f.status IN ('pending','confirmed'))
+              -- Owner, 17 Dec 2026: one follow-up per lapse. A client who already got the
+              -- Time for a refresh email since their last visit gets nothing more.
               AND NOT EXISTS (SELECT 1 FROM bookings r WHERE r.customer_id = c.id
-                              AND r.rebook_reminder_sent_at > DATE_SUB(NOW(), INTERVAL 21 DAY))
+                              AND r.rebook_reminder_sent_at IS NOT NULL
+                              AND r.rebook_reminder_sent_at >= (SELECT MAX(l.booked_date) FROM bookings l
+                                                                 WHERE l.customer_id = c.id AND l.status = 'completed'))
               AND NOT EXISTS (SELECT 1 FROM message_batch_recipients m WHERE m.customer_id = c.id
                               AND m.status IN ('sent','opened') AND m.sent_at > DATE_SUB(NOW(), INTERVAL 14 DAY))
             GROUP BY c.id, c.name, c.email, c.winback_sent_at

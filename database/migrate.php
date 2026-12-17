@@ -2215,6 +2215,15 @@ foreach ([['payments', 'method'], ['bookings', 'payment_method']] as [$vt, $vc])
         $report);
 }
 
+// ── Follow-up emails: only one per lapse (owner, 17 Dec 2026) ──
+// "We miss you" no longer repeats; settings value only, no customer data touched.
+step('winback emails: send once only (winback_repeat_days = 0)',
+    fn() => (bool)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key = 'winback_once_2026_12'")->fetchColumn(),
+    function () use ($db) {
+        $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('winback_repeat_days', '0') ON DUPLICATE KEY UPDATE setting_value = '0'")->execute();
+        $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('winback_once_2026_12', '1')");
+    });
+
 // ============================================================
 // OUTPUT
 // ============================================================
