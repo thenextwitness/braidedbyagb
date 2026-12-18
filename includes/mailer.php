@@ -322,6 +322,7 @@ function emailBookingReceived(array $booking, array $customer, array $service): 
   </table>
 </div>
 <div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
   ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you're running late, please WhatsApp us immediately on {{WA_DISPLAY}}.
 </div>
 <p>We'll send you a confirmation email as soon as your booking is approved. If you have any questions, please don't hesitate to reach out.</p>
@@ -375,6 +376,7 @@ function emailBookingApproved(array $booking, array $customer, array $service, a
 </div>
 {$locationBlock}
 <div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
   ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
@@ -442,6 +444,7 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
   </table>
 </div>
 <div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
   ⏰ Please remember to arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you have any concerns about the new date, please WhatsApp us on {{WA_DISPLAY}}.
 </div>
 HTML;
@@ -481,6 +484,7 @@ function emailReminder24hr(array $booking, array $customer, array $service): boo
   </table>
 </div>
 <div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
   ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you're running late, please WhatsApp us straight away on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a>.<br><br>
   ❌ <strong>Cancellation:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
@@ -603,6 +607,7 @@ function emailReminder2hr(array $booking, array $customer, array $service): bool
 <h2>Your appointment is in 2 hours! ✨</h2>
 <p>Hi {$name}, this is your final reminder! Your <strong>{$svc}</strong> appointment is at <strong>{$time}</strong> today.</p>
 <div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
   ⏰ <strong>Important:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? Please WhatsApp us immediately on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a> so we can do our best to accommodate you.
 </div>
 <p>See you very soon — get ready to love your new look! 💜</p>
@@ -1216,6 +1221,7 @@ function emailPaymentReceipt(array $booking, array $customer, array $service, st
 {$locationBlock}
 
 <div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
   ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
@@ -1442,6 +1448,7 @@ HTML;
 {$bankNote}
 {$locationBlock}
 <div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
   ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time for each appointment. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
@@ -1616,12 +1623,15 @@ HTML;
       <td style="padding:7px 0;font-weight:600">{$balance}</td></tr>
 </table>
 {$payBlock}
+<div class="policy-box">
+  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.
+</div>
 <p style="font-size:13px;color:#7A4A70;">
   If you have any questions, feel free to WhatsApp us or reply to this email.
 </p>
 HTML;
         $mail->Body    = emailWrapper($content . accountCtaHtml(), 'Booking Confirmation');
-        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance"
+        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance\n\nHair prep: please arrive with your hair product-free and properly detangled."
                        . ($paymentLink ? "\n\nPay your deposit here: $paymentLink" : '');
         return $mail->send();
     } catch (Exception $e) {
