@@ -298,9 +298,38 @@ function emailWrapper(string $content, string $preheader = ''): string {
 HTML;
 }
 
+
+/**
+ * Hair-prep line for client emails (owner, 18 Dec 2026): hair product-free and
+ * detangled before arrival. Left out when every appointment in the email has a
+ * wash add-on ("Wash", "Wash and blow-dry"), because the salon washes it.
+ * $bookings: rows with 'id' and/or 'booking_ref'.
+ */
+function hairPrepHtml(array $bookings): string {
+    $line = "  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>\n";
+    try {
+        $db = getDB();
+        $q  = $db->prepare("SELECT COUNT(*) FROM bookings b
+                              JOIN booking_addons ba ON ba.booking_id = b.id
+                              JOIN service_addons sa ON sa.id = ba.addon_id
+                             WHERE (b.id = ? OR b.booking_ref = ?) AND LOWER(sa.name) LIKE '%wash%'");
+        $n = 0; $withWash = 0;
+        foreach ($bookings as $b) {
+            $id = (int)($b['id'] ?? 0); $ref = (string)($b['booking_ref'] ?? '');
+            if (!$id && $ref === '') continue;
+            $n++;
+            $q->execute([$id, $ref]);
+            if ((int)$q->fetchColumn() > 0) $withWash++;
+        }
+        if ($n > 0 && $withWash === $n) return '';
+    } catch (Throwable $e) { /* show the line if unsure */ }
+    return $line;
+}
+
 // ── 1. Booking Request Received ───────────────────────────
 function emailBookingReceived(array $booking, array $customer, array $service): bool {
     try {
+        $prep = hairPrepHtml([$booking]);
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
         $mail->Subject = 'Booking Request Received — BraidedbyAGB';
@@ -322,8 +351,7 @@ function emailBookingReceived(array $booking, array $customer, array $service): 
   </table>
 </div>
 <div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
-  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you're running late, please WhatsApp us immediately on {{WA_DISPLAY}}.
+{$prep}  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you're running late, please WhatsApp us immediately on {{WA_DISPLAY}}.
 </div>
 <p>We'll send you a confirmation email as soon as your booking is approved. If you have any questions, please don't hesitate to reach out.</p>
 <p style="text-align:center;margin-top:28px;">
@@ -341,6 +369,7 @@ HTML;
 // ── 2. Booking Approved ───────────────────────────────────
 function emailBookingApproved(array $booking, array $customer, array $service, array $addons = []): bool {
     try {
+        $prep = hairPrepHtml([$booking]);
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
         $mail->Subject = 'Appointment Confirmed ✓ — BraidedbyAGB';
@@ -376,8 +405,7 @@ function emailBookingApproved(array $booking, array $customer, array $service, a
 </div>
 {$locationBlock}
 <div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
-  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
+{$prep}  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 <p>We'll send you a reminder the day before and on the morning of your appointment. See you soon! 💕</p>
@@ -423,6 +451,7 @@ HTML;
 // ── 4. Booking Rescheduled ────────────────────────────────
 function emailBookingRescheduled(array $booking, array $customer, array $service): bool {
     try {
+        $prep = hairPrepHtml([$booking]);
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
         $mail->Subject = 'Your Appointment Has Been Rescheduled — BraidedbyAGB';
@@ -444,8 +473,7 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
   </table>
 </div>
 <div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
-  ⏰ Please remember to arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you have any concerns about the new date, please WhatsApp us on {{WA_DISPLAY}}.
+{$prep}  ⏰ Please remember to arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you have any concerns about the new date, please WhatsApp us on {{WA_DISPLAY}}.
 </div>
 HTML;
         $mail->Body = emailWrapper($content);
@@ -459,6 +487,7 @@ HTML;
 // ── 5. 24-Hour Reminder ───────────────────────────────────
 function emailReminder24hr(array $booking, array $customer, array $service): bool {
     try {
+        $prep = hairPrepHtml([$booking]);
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
         $mail->Subject = 'Reminder: Your Appointment is Tomorrow — BraidedbyAGB';
@@ -484,8 +513,7 @@ function emailReminder24hr(array $booking, array $customer, array $service): boo
   </table>
 </div>
 <div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
-  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you're running late, please WhatsApp us straight away on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a>.<br><br>
+{$prep}  ⏰ <strong>Late Arrival Reminder:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you're running late, please WhatsApp us straight away on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a>.<br><br>
   ❌ <strong>Cancellation:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 <p>We can't wait to create your perfect look! 🌟</p>
@@ -596,6 +624,7 @@ HTML;
 // ── 6. 2-Hour Reminder ────────────────────────────────────
 function emailReminder2hr(array $booking, array $customer, array $service): bool {
     try {
+        $prep = hairPrepHtml([$booking]);
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
         $mail->Subject = 'Today\'s the Day! Your Appointment is in 2 Hours — BraidedbyAGB';
@@ -607,8 +636,7 @@ function emailReminder2hr(array $booking, array $customer, array $service): bool
 <h2>Your appointment is in 2 hours! ✨</h2>
 <p>Hi {$name}, this is your final reminder! Your <strong>{$svc}</strong> appointment is at <strong>{$time}</strong> today.</p>
 <div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
-  ⏰ <strong>Important:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? Please WhatsApp us immediately on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a> so we can do our best to accommodate you.
+{$prep}  ⏰ <strong>Important:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? Please WhatsApp us immediately on <a href="{{WA_URL}}">{{WA_DISPLAY}}</a> so we can do our best to accommodate you.
 </div>
 <p>See you very soon — get ready to love your new look! 💜</p>
 <p style="text-align:center;margin-top:24px;">
@@ -1173,6 +1201,7 @@ HTML;
 // Sends a clear receipt with Stripe transaction reference + appointment summary.
 function emailPaymentReceipt(array $booking, array $customer, array $service, string $stripeId = ''): bool {
     try {
+        $prep = hairPrepHtml([$booking]);
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
         $mail->Subject = 'Payment Received ✓ — BraidedbyAGB';
@@ -1221,8 +1250,7 @@ function emailPaymentReceipt(array $booking, array $customer, array $service, st
 {$locationBlock}
 
 <div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
-  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
+{$prep}  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 
@@ -1326,6 +1354,7 @@ HTML;
 // $paymentMethod: 'stripe' | 'bank_transfer'
 function emailCartConfirmation(array $payer, array $items, string $groupRef, string $paymentMethod = 'stripe'): bool {
     try {
+        $prep = hairPrepHtml($items);
         $mail = createMailer();
         $mail->addAddress($payer['email'], $payer['name']);
 
@@ -1448,8 +1477,7 @@ HTML;
 {$bankNote}
 {$locationBlock}
 <div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>
-  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time for each appointment. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
+{$prep}  ⏰ <strong>Late Arrival Policy:</strong> Please arrive on time for each appointment. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). Running late? WhatsApp us straight away on {{WA_DISPLAY}}.<br><br>
   ❌ <strong>Cancellation Policy:</strong> Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days; within 48 hours it is lost. A further reschedule needs a new deposit.
 </div>
 <p>We'll send reminders the day before and 2 hours before each appointment. See you soon! 💕</p>
@@ -1560,6 +1588,8 @@ HTML;
 // ── 15. Customer: Admin-Created Booking Confirmation + Payment Link ──
 function emailBookingCreatedByAdmin(array $booking, array $customer, array $service, ?string $paymentLink = null): bool {
     try {
+        $prep = hairPrepHtml([$booking]);
+        $prepBox = $prep ? '<div class="policy-box">' . preg_replace('/<br><br>\s*$/', '', $prep) . '</div>' : '';
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
         $mail->Subject = '📅 Booking Confirmation — ' . $service['name'];
@@ -1623,15 +1653,12 @@ HTML;
       <td style="padding:7px 0;font-weight:600">{$balance}</td></tr>
 </table>
 {$payBlock}
-<div class="policy-box">
-  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.
-</div>
-<p style="font-size:13px;color:#7A4A70;">
+{$prepBox}<p style="font-size:13px;color:#7A4A70;">
   If you have any questions, feel free to WhatsApp us or reply to this email.
 </p>
 HTML;
         $mail->Body    = emailWrapper($content . accountCtaHtml(), 'Booking Confirmation');
-        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance\n\nHair prep: please arrive with your hair product-free and properly detangled."
+        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance" . ($prep ? "\n\nHair prep: please arrive with your hair product-free and properly detangled." : '')
                        . ($paymentLink ? "\n\nPay your deposit here: $paymentLink" : '');
         return $mail->send();
     } catch (Exception $e) {
