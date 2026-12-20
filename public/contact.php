@@ -16,12 +16,12 @@ require_once __DIR__ . '/../includes/helpers.php';
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <title>Contact — BraidedbyAGB · Farnborough</title>
-  <meta name="description" content="Contact BraidedbyAGB in Farnborough, UK. Book an appointment, ask a question or get in touch via WhatsApp or phone.">
+  <meta name="description" content="Contact BraidedbyAGB in Farnborough, UK. Book an appointment, ask a question or get in touch via WhatsApp, phone or email.">
   <link rel="canonical" href="https://braidedbyagb.co.uk/contact">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://braidedbyagb.co.uk/contact">
   <meta property="og:title" content="Contact — BraidedbyAGB">
-  <meta property="og:description" content="Contact BraidedbyAGB in Farnborough, UK. Book an appointment, ask a question or get in touch via WhatsApp or phone.">
+  <meta property="og:description" content="Contact BraidedbyAGB in Farnborough, UK. Book an appointment, ask a question or get in touch via WhatsApp, phone or email.">
   <meta property="og:image" content="https://braidedbyagb.co.uk/assets/images/braidedbyagblogo.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,6 +62,16 @@ require_once __DIR__ . '/../includes/helpers.php';
               <p class="contact-info-value">
                 <a href="tel:<?= waNumberLocal() ?>"><?= waNumberDisplay() ?></a><br>
                 <a href="<?= waUrl() ?>">Chat on WhatsApp</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">✉️</div>
+            <div>
+              <p class="contact-info-title">Email</p>
+              <p class="contact-info-value">
+                <?= protectedEmailLink() ?>
               </p>
             </div>
           </div>

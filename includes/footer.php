@@ -41,7 +41,7 @@
           <h4 class="footer-col-title">Contact</h4>
           <ul class="footer-links">
             <li><a href="tel:<?= waNumberLocal() ?>"><?= waNumberDisplay() ?></a></li>
-            <li><a href="<?= waUrl() ?>" target="_blank" rel="noopener">WhatsApp us</a></li>
+            <li><?= protectedEmailLink() ?></li>
             <li><a href="https://www.google.com/maps/search/?api=1&query=<?= urlencode(salonAddress()) ?>" target="_blank" rel="noopener"><?= htmlspecialchars(salonAddress()) ?></a></li>
           </ul>
         </div>

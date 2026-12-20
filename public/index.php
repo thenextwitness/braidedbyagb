@@ -279,7 +279,7 @@ function getServiceStyle(string $slug): array {
     <div class="sp-qgrid">
       <a href="/about"><i>💜</i><span>About<small>My story</small></span></a>
       <a href="/gallery"><i>📸</i><span>Gallery<small>Styles I've done</small></span></a>
-      <a href="/contact"><i>💬</i><span>Contact<small>WhatsApp or call</small></span></a>
+      <a href="/contact"><i>💬</i><span>Contact<small>WhatsApp, call, email</small></span></a>
       <a href="/policies"><i>📋</i><span>Policy<small>Deposits &amp; late fees</small></span></a>
     </div>
     <a href="/booking" class="btn btn-gold btn-lg sp-quick-book">Book Appointment</a>
