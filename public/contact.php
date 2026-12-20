@@ -42,7 +42,7 @@ require_once __DIR__ . '/../includes/helpers.php';
       <div class="page-hero-content" data-animate="fadeUp">
         <p class="section-label" style="justify-content:center;color:var(--color-gold)"><span>Get in Touch</span></p>
         <h1 class="page-hero-title">Contact Us</h1>
-        <p class="page-hero-subtitle">We'd love to hear from you. Reach out via WhatsApp, call, or send us a message.</p>
+        <p class="page-hero-subtitle">We'd love to hear from you. Reach out on WhatsApp or give us a call.</p>
       </div>
     </div>
   </section>
