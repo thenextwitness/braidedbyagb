@@ -230,8 +230,19 @@ $msg = sanitize($_GET['msg'] ?? '');
   </form>
 </div>
 
+<!-- Bank holidays highlighted (owner, 22 Dec 2026) -->
+<?php $bankHols = ukBankHolidays((int)$year); $bhFeeTxt = formatPrice(bankHolidayFee()); ?>
+<style>
+.admin-cal-day.bank-holiday { background: #FFF6DB; border-color: #F0C030; }
+.admin-cal-day.bank-holiday.blocked { background: #fee2e2; border-color: #F0C030; }
+.cal-bh-label { font-size: 0.58rem; color: #8a5a00; font-weight: 700; margin-top: 2px; line-height: 1.2; }
+@media (max-width: 640px) { .cal-bh-text { display: none; } }
+</style>
 <!-- Legend -->
 <div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap">
+  <span style="font-size:0.72rem;color:var(--admin-muted);display:flex;align-items:center;gap:5px">
+    <span style="width:11px;height:11px;background:#FFF6DB;border:1px solid #F0C030;border-radius:2px;display:inline-block"></span> Bank holiday (+<?= $bhFeeTxt ?>)
+  </span>
   <span style="font-size:0.72rem;color:var(--admin-muted);display:flex;align-items:center;gap:5px">
     <span style="width:11px;height:11px;background:var(--admin-primary);border-radius:2px;display:inline-block"></span> Pending
   </span>
@@ -272,7 +283,9 @@ $msg = sanitize($_GET['msg'] ?? '');
       $daySlotBlocks= $blockedSlots[$dateStr] ?? [];
       $isPast       = $dateStr < $today;
       $isToday      = $dateStr === $today;
+      $bhName       = $bankHols[$dateStr] ?? null;
       $cls = 'admin-cal-day';
+      if ($bhName)              $cls .= ' bank-holiday';
       if ($isBlocked)           $cls .= ' blocked';
       if (!empty($daySlotBlocks) && !$isBlocked) $cls .= ' partial-blocked';
       if ($isPast)              $cls .= ' past';
@@ -280,6 +293,7 @@ $msg = sanitize($_GET['msg'] ?? '');
     ?>
     <div class="<?= $cls ?>" onclick="<?= !$isPast ? "dayClick('$dateStr', " . ($isBlocked ? 'true' : 'false') . ")" : '' ?>">
       <div class="cal-day-num"><?= $d ?></div>
+      <?php if ($bhName): ?><div class="cal-bh-label" title="Bank holiday: <?= $bhFeeTxt ?> fee added to bookings">🎉<span class="cal-bh-text"> <?= htmlspecialchars($bhName) ?> · +<?= $bhFeeTxt ?></span></div><?php endif; ?>
 
       <?php if ($isBlocked): ?>
         <div style="font-size:0.58rem;color:#dc2626;font-weight:700;margin-top:2px">
