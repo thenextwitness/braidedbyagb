@@ -291,12 +291,14 @@ switch ($endpoint) {
                 $db->prepare("UPDATE bookings SET booked_date=?, booked_time=?, day2_date=?, day2_time=? WHERE id=?")
                    ->execute([$newDate, $newTime, $newDay2, $newDay2 ? $newTime : null, $id]);
             }
+            $bhChange = applyBankHolidayFeeAfterMove($db, (int)$id);
             try {
                 require_once __DIR__ . '/../includes/mailer.php';
                 $bk = $db->query("SELECT b.*, s.name as s_name, c.name as c_name, c.email as c_email FROM bookings b JOIN services s ON s.id=b.service_id JOIN customers c ON c.id=b.customer_id WHERE b.id=$id")->fetch();
+                if ($bk) $bk['_bh_change'] = $bhChange;
                 if ($bk) emailBookingRescheduled($bk, ['name' => $bk['c_name'], 'email' => $bk['c_email']], ['name' => $bk['s_name']]);
             } catch (Throwable $e) { error_log('Admin API reschedule email: ' . $e->getMessage()); }
-            echo json_encode(['success' => true]); exit;
+            echo json_encode(['success' => true, 'bank_holiday_fee_change' => $bhChange]); exit;
         }
 
         if ($method === 'POST' && $id && $action === 'set_duration') {

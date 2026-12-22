@@ -345,6 +345,30 @@ function bankHolidayFee(): float {
     return max(0.0, (float) getSetting('bank_holiday_fee', '30'));
 }
 
+/**
+ * After a reschedule (owner, 22 Dec 2026): if the appointment now falls on a
+ * bank holiday (either day of a two-day one) and had no bank holiday fee, the
+ * fee is added to the price and to the balance due on the day. Moved off a bank
+ * holiday: the fee comes off again (balance never below 0). Returns the change
+ * in £ (+fee, -fee or 0). Guarded on the old value so it can't apply twice.
+ */
+function applyBankHolidayFeeAfterMove(PDO $db, int $bookingId): float {
+    $q = $db->prepare("SELECT booked_date, day2_date, bank_holiday_fee FROM bookings WHERE id = ?");
+    $q->execute([$bookingId]);
+    $b = $q->fetch();
+    if (!$b) return 0.0;
+    $old  = round((float)$b['bank_holiday_fee'], 2);
+    $isBh = isBankHoliday((string)$b['booked_date']) || (!empty($b['day2_date']) && isBankHoliday((string)$b['day2_date']));
+    $new  = $isBh ? ($old > 0 ? $old : round(bankHolidayFee(), 2)) : 0.0;
+    $diff = round($new - $old, 2);
+    if ($diff == 0.0) return 0.0;
+    $u = $db->prepare("UPDATE bookings SET bank_holiday_fee = ?, total_price = total_price + ?,
+                              remaining_balance = GREATEST(0, remaining_balance + ?)
+                        WHERE id = ? AND bank_holiday_fee = ?");
+    $u->execute([$new, $diff, $diff, $bookingId, $old]);
+    return $u->rowCount() > 0 ? $diff : 0.0;
+}
+
 /** Minutes of rest required between one appointment finishing and the next starting (setting gap_between_mins, default 60). */
 function gapBetweenMins(): int {
     $v = (int) getSetting('gap_between_mins', '60');

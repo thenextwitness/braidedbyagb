@@ -140,14 +140,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $db->prepare("UPDATE bookings SET booked_date=?, booked_time=?, day2_date=?, day2_time=?, status=IF(status='cancelled','confirmed',status) WHERE id=?")
                ->execute([$newDate, $newTime, $newDay2, $newDay2 ? $newTime : null, $bookingId]);
+            $bhChange = applyBankHolidayFeeAfterMove($db, (int)$bookingId);
             try {
                 require_once __DIR__ . '/../includes/mailer.php';
                 $freshBk = $db->query("SELECT b.*, s.name as s_name FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.id=$bookingId")->fetch();
+                $freshBk['_bh_change'] = $bhChange;
                 emailBookingRescheduled($freshBk, ['name' => $bk['c_name'], 'email' => $bk['c_email']], ['name' => $bk['s_name']]);
             } catch (Throwable $e) {
                 error_log('Reschedule email error: ' . $e->getMessage());
             }
-            header("Location: /admin/bookings/$bookingId?msg=Booking+rescheduled.");
+            $rmsg = 'Booking rescheduled.' . ($bhChange > 0 ? ' Bank holiday fee of ' . formatPrice($bhChange) . ' added to the balance due on the day.'
+                   : ($bhChange < 0 ? ' Bank holiday fee of ' . formatPrice(-$bhChange) . ' taken off (no longer a bank holiday).' : ''));
+            header("Location: /admin/bookings/$bookingId?msg=" . urlencode($rmsg));
             exit;
         }
     } elseif ($action === 'set_duration') {

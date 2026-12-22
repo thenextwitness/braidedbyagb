@@ -461,6 +461,12 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
         $time = formatTime($booking['booked_time']);
         $d2      = day2Row($booking);
         $ref  = sanitize($booking['booking_ref']);
+        $bhc  = (float)($booking['_bh_change'] ?? 0);
+        $bhRow = $bhc > 0
+            ? '<tr><td>Bank holiday fee:</td><td><strong>+' . formatPrice($bhc) . '</strong> (your new date is a bank holiday)</td></tr>'
+              . '<tr><td>Balance due on the day:</td><td><strong>' . formatPrice((float)$booking['remaining_balance']) . '</strong></td></tr>'
+            : ($bhc < 0 ? '<tr><td>Bank holiday fee:</td><td>removed (' . formatPrice(-$bhc) . ')</td></tr>'
+              . '<tr><td>Balance due on the day:</td><td><strong>' . formatPrice((float)$booking['remaining_balance']) . '</strong></td></tr>' : '');
         $content = <<<HTML
 <h2>Your appointment has been rescheduled 📅</h2>
 <p>Hi {$name}, your appointment has been updated. Here are your new details:</p>
@@ -469,7 +475,7 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
     <tr><td>Reference:</td><td>{$ref}</td></tr>
     <tr><td>Service:</td><td>{$svc}</td></tr>
     <tr><td>New Date:</td><td><strong>{$date}</strong></td></tr>
-    <tr><td>New Time:</td><td><strong>{$time}</strong></td></tr>{$d2}
+    <tr><td>New Time:</td><td><strong>{$time}</strong></td></tr>{$d2}{$bhRow}
   </table>
 </div>
 <div class="policy-box">
