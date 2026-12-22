@@ -503,7 +503,7 @@ function copyPayLink() {
 <!-- Reschedule panel -->
 <div id="reschedulePanel" class="hidden" style="background:#faf5ff;border:1px solid var(--admin-primary);border-radius:var(--admin-radius);padding:16px;margin-bottom:20px">
   <p style="font-weight:700;font-size:0.8rem;color:var(--admin-primary);margin-bottom:12px">📅 Reschedule Appointment</p>
-  <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+  <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" id="rescheduleForm">
     <input type="hidden" name="action" value="reschedule">
     <div class="admin-form-group" style="margin:0">
       <label class="admin-label" style="font-size:0.72rem">New Date</label>
@@ -521,11 +521,53 @@ function copyPayLink() {
     <button type="button" onclick="document.getElementById('reschedulePanel').classList.add('hidden')"
             class="btn-admin btn-admin-outline">Cancel</button>
   </form>
+  <div id="bhWarn" style="display:none;margin-top:10px;background:#FFF6DB;border:1px solid #F0C030;border-radius:8px;padding:10px 12px;font-size:0.8rem;color:#2A0020"></div>
   <p style="font-size:0.7rem;color:var(--admin-muted);margin-top:8px">
     A rescheduling email will be sent to <?= htmlspecialchars($bk['c_email']) ?> automatically.
   </p>
 </div>
 <style>#reschedulePanel.hidden{display:none}</style>
+<?php
+  // Warn before rescheduling onto a bank holiday (owner, 22 Dec 2026)
+  $yNow = (int)date('Y');
+  $bhList = ukBankHolidays($yNow) + ukBankHolidays($yNow + 1) + ukBankHolidays($yNow + 2);
+?>
+<script>
+(function () {
+  var BH = <?= json_encode($bhList) ?>;
+  var FEE = <?= json_encode(formatPrice(bankHolidayFee())) ?>;
+  var HAS_FEE = <?= (float)($bk['bank_holiday_fee'] ?? 0) > 0 ? 'true' : 'false' ?>;
+  var TWO_DAY = <?= !empty($bk['day2_date']) ? 'true' : 'false' ?>;
+  var form = document.getElementById('rescheduleForm');
+  if (!form) return;
+  var dateIn = form.querySelector('[name="new_date"]'), box = document.getElementById('bhWarn');
+  function holidayFor(d) {
+    if (!d) return null;
+    if (BH[d]) return { date: d, name: BH[d] };
+    if (TWO_DAY) {
+      var n = new Date(d + 'T12:00:00'); n.setDate(n.getDate() + 1);
+      var d2 = n.toISOString().slice(0, 10);
+      if (BH[d2]) return { date: d2, name: BH[d2] + ' (day 2)' };
+    }
+    return null;
+  }
+  function nice(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function show() {
+    var h = holidayFor(dateIn.value);
+    if (!h) { box.style.display = 'none'; return; }
+    box.innerHTML = '🎉 <strong>' + nice(h.date) + ' is a bank holiday (' + h.name + ').</strong> ' +
+      (HAS_FEE ? 'This booking already includes the bank holiday fee.' : 'Rescheduling will add the ' + FEE + ' bank holiday fee to the client\'s balance, and their email will tell them.');
+    box.style.display = 'block';
+  }
+  dateIn.addEventListener('change', show); dateIn.addEventListener('input', show); show();
+  form.addEventListener('submit', function (e) {
+    var h = holidayFor(dateIn.value);
+    if (h && !HAS_FEE && !confirm(nice(h.date) + ' is a bank holiday (' + h.name + ').\n\n' + FEE + ' will be added to the client\'s balance due on the day, and their reschedule email will tell them.\n\nContinue?')) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
 
 <?php if (!empty($bk['ext_requested'])):
   // ── Extensions request (owner-approved 11 Dec 2026) ──
