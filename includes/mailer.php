@@ -454,7 +454,9 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
         $prep = hairPrepHtml([$booking]);
         $mail = createMailer();
         $mail->addAddress($customer['email'], $customer['name']);
-        $mail->Subject = 'Your Appointment Has Been Rescheduled — BraidedbyAGB';
+        $mail->Subject = ((float)($booking['_bh_change'] ?? 0) > 0)
+            ? 'Your Appointment Has Been Rescheduled (bank holiday fee added) — BraidedbyAGB'
+            : 'Your Appointment Has Been Rescheduled — BraidedbyAGB';
         $name = sanitize($customer['name']);
         $svc  = sanitize($service['name']);
         $date = formatDate($booking['booked_date']);
@@ -467,6 +469,15 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
               . '<tr><td>Balance due on the day:</td><td><strong>' . formatPrice((float)$booking['remaining_balance']) . '</strong></td></tr>'
             : ($bhc < 0 ? '<tr><td>Bank holiday fee:</td><td>removed (' . formatPrice(-$bhc) . ')</td></tr>'
               . '<tr><td>Balance due on the day:</td><td><strong>' . formatPrice((float)$booking['remaining_balance']) . '</strong></td></tr>' : '');
+        // Clear notice so the client knows before the day (owner, 22 Dec 2026)
+        $bhNote = $bhc > 0
+            ? '<div style="background:#FFF6DB;border:1px solid #F0C030;border-radius:10px;padding:14px 16px;margin:16px 0;color:#2A0020">'
+              . '📅 <strong>Please note: your new date is a bank holiday.</strong> A bank holiday fee of <strong>' . formatPrice($bhc) . '</strong> has been added. '
+              . 'Your balance to pay on the day is now <strong>' . formatPrice((float)$booking['remaining_balance']) . '</strong>.</div>'
+            : ($bhc < 0
+            ? '<div style="background:#E8F7F0;border:1px solid #1d9e75;border-radius:10px;padding:14px 16px;margin:16px 0;color:#2A0020">'
+              . '✅ Your new date is not a bank holiday, so the ' . formatPrice(-$bhc) . ' bank holiday fee has been removed. '
+              . 'Your balance to pay on the day is now <strong>' . formatPrice((float)$booking['remaining_balance']) . '</strong>.</div>' : '');
         $content = <<<HTML
 <h2>Your appointment has been rescheduled 📅</h2>
 <p>Hi {$name}, your appointment has been updated. Here are your new details:</p>
@@ -478,7 +489,7 @@ function emailBookingRescheduled(array $booking, array $customer, array $service
     <tr><td>New Time:</td><td><strong>{$time}</strong></td></tr>{$d2}{$bhRow}
   </table>
 </div>
-<div class="policy-box">
+{$bhNote}<div class="policy-box">
 {$prep}  ⏰ Please remember to arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again). If you have any concerns about the new date, please WhatsApp us on {{WA_DISPLAY}}.
 </div>
 HTML;
@@ -504,6 +515,8 @@ function emailReminder24hr(array $booking, array $customer, array $service): boo
         $d2      = day2Row($booking);
         $balance = formatPrice((float)$booking['remaining_balance']);
         $balanceTxt = balanceDueText((float)$booking['remaining_balance'], 'cash or bank transfer on the day');
+        if ((float)($booking['bank_holiday_fee'] ?? 0) > 0 && (float)$booking['remaining_balance'] > 0)
+            $balanceTxt .= '<br><span style="font-size:12px;color:#7A4A70">Includes the ' . formatPrice((float)$booking['bank_holiday_fee']) . ' bank holiday fee.</span>';
         // Day 2 of a two-day appointment (scheduler passes the day-2 date/time + this flag).
         $dayNote = !empty($booking['_is_day2'])
             ? '<p><strong>This is day 2 of your two-day appointment</strong>, same start time as day 1.</p>' : '';
