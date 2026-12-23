@@ -307,6 +307,8 @@ HTML;
  */
 function hairPrepHtml(array $bookings): string {
     $line = "  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>\n";
+    // Parking (owner, 23 Dec 2026): always shown; the building's own car park is not for clients.
+    $park = "  🚗 <strong>Parking:</strong> Please park at <strong>Peabody Road car park</strong>. Please <strong>do not</strong> park in the salon building's car park, as it is private.<br><br>\n";
     try {
         $db = getDB();
         $q  = $db->prepare("SELECT COUNT(*) FROM bookings b
@@ -321,9 +323,9 @@ function hairPrepHtml(array $bookings): string {
             $q->execute([$id, $ref]);
             if ((int)$q->fetchColumn() > 0) $withWash++;
         }
-        if ($n > 0 && $withWash === $n) return '';
+        if ($n > 0 && $withWash === $n) return $park;
     } catch (Throwable $e) { /* show the line if unsure */ }
-    return $line;
+    return $line . $park;
 }
 
 // ── 1. Booking Request Received ───────────────────────────
@@ -1677,7 +1679,7 @@ HTML;
 </p>
 HTML;
         $mail->Body    = emailWrapper($content . accountCtaHtml(), 'Booking Confirmation');
-        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance" . ($prep ? "\n\nHair prep: please arrive with your hair product-free and properly detangled." : '')
+        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance" . (str_contains($prep, 'product-free') ? "\n\nHair prep: please arrive with your hair product-free and properly detangled." : '') . "\n\nParking: please park at Peabody Road car park, not in the salon building's private car park."
                        . ($paymentLink ? "\n\nPay your deposit here: $paymentLink" : '');
         return $mail->send();
     } catch (Exception $e) {
