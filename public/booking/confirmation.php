@@ -302,6 +302,7 @@ $isGroup = count($groupBookings) > 1;
     <div style="background:var(--color-bg-light);border:1px solid var(--color-border);border-radius:var(--border-radius-lg);padding:var(--space-5);margin-bottom:var(--space-6);font-size:var(--text-sm);color:var(--color-text-muted)">
       <strong style="color:var(--color-deep-purple)">Important reminders:</strong><br>
       ⏰ Please arrive on time. <strong>20+ mins late: £20 fee.</strong> 30+ mins late: may be cancelled or rescheduled (deposit paid again).<br>
+      🚗 Please park at <a href="https://www.google.com/maps/search/?api=1&amp;query=Peabody+Road+car+park+GU14+6ER" target="_blank" rel="noopener" style="color:var(--color-primary)"><strong>Peabody Road car park (GU14 6ER)</strong></a>. Please don't park in the salon building's car park, as it is private.<br>
       ❌ Deposits are never refunded. With <strong>48+ hours' notice</strong> your deposit can move to a new appointment <strong>once</strong>, within 30 days.<br>
       💬 Running late? WhatsApp us immediately on <a href="<?= waUrl() ?>" style="color:var(--color-primary)"><?= waNumberDisplay() ?></a>.
     </div>

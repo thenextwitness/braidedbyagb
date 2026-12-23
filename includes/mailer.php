@@ -308,7 +308,7 @@ HTML;
 function hairPrepHtml(array $bookings): string {
     $line = "  💇🏾‍♀️ <strong>Hair prep:</strong> Please arrive with your hair <strong>product-free</strong> and <strong>properly detangled</strong>.<br><br>\n";
     // Parking (owner, 23 Dec 2026): always shown; the building's own car park is not for clients.
-    $park = "  🚗 <strong>Parking:</strong> Please park at <strong>Peabody Road car park</strong>. Please <strong>do not</strong> park in the salon building's car park, as it is private.<br><br>\n";
+    $park = "  🚗 <strong>Parking:</strong> Please park at <a href=\"https://www.google.com/maps/search/?api=1&amp;query=Peabody+Road+car+park+GU14+6ER\"><strong>Peabody Road car park (GU14 6ER)</strong></a>. Please <strong>do not</strong> park in the salon building's car park, as it is private.<br><br>\n";
     try {
         $db = getDB();
         $q  = $db->prepare("SELECT COUNT(*) FROM bookings b
@@ -1679,7 +1679,7 @@ HTML;
 </p>
 HTML;
         $mail->Body    = emailWrapper($content . accountCtaHtml(), 'Booking Confirmation');
-        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance" . (str_contains($prep, 'product-free') ? "\n\nHair prep: please arrive with your hair product-free and properly detangled." : '') . "\n\nParking: please park at Peabody Road car park, not in the salon building's private car park."
+        $mail->AltBody = "Hi {$customer['name']},\n\nYour booking for {$service['name']} on $date at $time has been confirmed.\nTotal: $total | Deposit: $deposit | Balance on day: $balance" . (str_contains($prep, 'product-free') ? "\n\nHair prep: please arrive with your hair product-free and properly detangled." : '') . "\n\nParking: please park at Peabody Road car park (GU14 6ER), not in the salon building's private car park."
                        . ($paymentLink ? "\n\nPay your deposit here: $paymentLink" : '');
         return $mail->send();
     } catch (Exception $e) {

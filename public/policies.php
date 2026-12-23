@@ -52,6 +52,7 @@ require_once __DIR__ . '/../includes/helpers.php';
           <a href="#deposit"       class="policies-nav-link">Deposit Policy</a>
           <a href="#cancellation"  class="policies-nav-link">Cancellation Policy</a>
           <a href="#late-arrival"  class="policies-nav-link">Late Arrival Policy</a>
+          <a href="#parking"       class="policies-nav-link">Parking</a>
           <a href="#no-show"       class="policies-nav-link">No-Show Policy</a>
           <a href="#refund"        class="policies-nav-link">Refund Policy</a>
           <a href="#gift-vouchers" class="policies-nav-link">Gift Vouchers</a>
@@ -102,6 +103,14 @@ require_once __DIR__ . '/../includes/helpers.php';
             <p>We operate on a tight schedule to ensure every client receives the full time and care they deserve. Late arrivals affect not only your appointment but those of other clients.</p>
             <p><strong>If you are running late, please WhatsApp us on <a href="<?= waUrl() ?>"><?= waNumberDisplay() ?></a> before your appointment time</strong> so we can do our best to accommodate you. Communication is key — we are always willing to work with you where possible.</p>
             <p>Persistent late arrivals (more than twice) may result in being required to pay a full upfront payment for future bookings.</p>
+          </div>
+
+          <div class="policy-section" id="parking">
+            <h2 class="policy-section-title">🚗 Parking</h2>
+            <div class="policy-highlight">
+              Please park at <a href="https://www.google.com/maps/search/?api=1&amp;query=Peabody+Road+car+park+GU14+6ER" target="_blank" rel="noopener"><strong>Peabody Road car park (GU14 6ER)</strong></a>.
+            </div>
+            <p>Please <strong>do not</strong> park in the salon building's car park. It is private and not for client use.</p>
           </div>
 
           <div class="policy-section" id="no-show">
