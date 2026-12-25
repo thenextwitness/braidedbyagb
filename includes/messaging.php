@@ -15,6 +15,9 @@
 
 /** Ready-made messages. {first name} and {last style} are filled in per client. */
 const MESSAGE_TEMPLATES = [
+    'greetings' => ["label" => "Season's greetings 🎄",
+        'subject' => 'Merry Christmas, {first name}! 🎄',
+        'body'    => "Hi {first name},\n\nMerry Christmas and a Happy New Year from BraidedbyAGB! 🎄✨\n\nThank you so much for trusting me with your hair this year. Every appointment means the world to me, and I can't wait to see you in 2027.\n\nWishing you and your loved ones a joyful, restful holiday.\n\nLove, AGB 💕"],
     'miss_you' => ['label' => 'We miss you 💕',
         'subject' => 'We miss you, {first name}! 💕',
         'body'    => "Hi {first name},\n\nIt's been a little while since your {last style} and we'd love to see you back in the chair!\n\nBook in a minute with the button below, or just reply on WhatsApp.\n\nLove, AGB 💕"],

@@ -44,6 +44,8 @@ $stmt = $db->prepare("
 ");
 $stmt->execute($params);
 $customers = $stmt->fetchAll();
+// Every client who isn't blocked, for "Message all clients" (owner, 25 Dec 2026).
+$allIds = $db->query("SELECT id FROM customers WHERE COALESCE(is_blocked,0) = 0 ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
 ?>
 <?php if (!empty($_GET['msg'])): ?>
 <div style="background:#ecfdf5;border:1px solid #86efac;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:0.85rem;color:#166534">✓ <?= htmlspecialchars($_GET['msg']) ?></div>
@@ -59,6 +61,13 @@ $customers = $stmt->fetchAll();
 <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
   <a href="/admin/customers" class="btn-admin <?= $view === 'all' ? 'btn-admin-primary' : 'btn-admin-outline' ?>">All customers</a>
   <a href="/admin/customers?view=lapsed" class="btn-admin <?= $view === 'lapsed' ? 'btn-admin-primary' : 'btn-admin-outline' ?>">💤 Haven't booked lately (<?= count($lapsed) ?>)</a>
+  <?php if ($allIds): ?>
+  <form method="POST" action="/admin/messages.php?view=compose" style="margin:0 0 0 auto">
+    <input type="hidden" name="audience" value="All clients">
+    <?php foreach ($allIds as $aid): ?><input type="hidden" name="ids[]" value="<?= (int)$aid ?>"><?php endforeach; ?>
+    <button type="submit" class="btn-admin" style="background:#D4AF37;color:#4B0082;border-color:#D4AF37;font-weight:800">✉️ Message all clients (<?= count($allIds) ?>)</button>
+  </form>
+  <?php endif; ?>
 </div>
 
 <?php if ($view === 'lapsed'): ?>
