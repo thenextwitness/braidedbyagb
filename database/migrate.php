@@ -2225,6 +2225,28 @@ step('winback emails: send once only (winback_repeat_days = 0)',
     },
     $report);
 
+// ── Christmas greeting to all clients (owner asked 25 Dec 2026: "Send, no booking button") ──
+// Queues ONE email batch via the normal batch-message system: only clients with
+// email_optin = 1, not blocked, each with an unsubscribe link. The scheduler finishes
+// sending (20 every 30 min). Marker setting stops it ever running twice; no customer
+// data is changed. Will not start after 27 Dec 2026.
+step('christmas greeting 2026: queue email to all clients (once)',
+    fn() => (bool)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key = 'xmas_greeting_2026_queued'")->fetchColumn(),
+    function () use ($db) {
+        if (date('Y-m-d') > '2026-12-27') {
+            $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('xmas_greeting_2026_queued', 'too late, not sent')");
+            return;
+        }
+        require_once __DIR__ . '/../includes/helpers.php';
+        $t   = MESSAGE_TEMPLATES['greetings'];
+        $ids = $db->query("SELECT id FROM customers WHERE COALESCE(is_blocked,0) = 0 ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+        if (!$ids) { $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('xmas_greeting_2026_queued', 'no clients')"); return; }
+        $bid = createMessageBatch($db, 'email', $ids, 'greetings', $t['subject'], $t['body'], false, 'All clients (Christmas greeting)');
+        $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('xmas_greeting_2026_queued', ?)")->execute(['batch ' . $bid]);
+        try { sendBatchChunk($db, $bid, 20); } catch (Throwable $e) { /* the scheduler carries on */ }
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================
