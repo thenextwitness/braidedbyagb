@@ -2247,6 +2247,18 @@ step('christmas greeting 2026: queue email to all clients (once)',
     },
     $report);
 
+// ── Owner, 27 Dec 2026: stop automatic "We miss you" (win-back) and "Time for a refresh"
+// (rebook reminder) emails. Settings values only; no customer data touched.
+step('turn off automatic win-back and rebook reminder emails',
+    fn() => (bool)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key = 'auto_followups_off_2026_12'")->fetchColumn(),
+    function () use ($db) {
+        $up = $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, '0') ON DUPLICATE KEY UPDATE setting_value = '0'");
+        $up->execute(['winback_enabled']);
+        $up->execute(['rebook_reminders_enabled']);
+        $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('auto_followups_off_2026_12', '1')");
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================
