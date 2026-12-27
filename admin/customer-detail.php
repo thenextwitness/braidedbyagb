@@ -59,6 +59,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                       WHERE id = ? AND email_optin IS NULL")->execute([$customerId]);
         redirect("/admin/customers/$customerId#consent");
     }
+    // Client asked (email, WhatsApp, unsubscribe service) to stop offer emails (owner, 27 Dec 2026).
+    if ($action === 'email_consent_off') {
+        $db->prepare("UPDATE customers SET email_optin = 0, email_optin_changed_at = NOW(), email_optin_source = 'asked_owner'
+                      WHERE id = ?")->execute([$customerId]);
+        redirect("/admin/customers/$customerId#consent");
+    }
 
 
     // Owner-approved 23 Nov 2026 (docs/mockups/2026-11-client-delete.png): never a blank page.
@@ -213,7 +219,7 @@ function statusBadge(string $status): string {
 // ── Email offers consent (Allowed / Turned off / Not asked) ──
 $optin   = $c['email_optin'] ?? null;
 $optWhen = !empty($c['email_optin_changed_at']) ? date('j M Y', strtotime($c['email_optin_changed_at'])) : '';
-$optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubscribe' => 'unsubscribed', 'agreed_in_person' => 'agreed in person'][$c['email_optin_source'] ?? ''] ?? '';
+$optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubscribe' => 'unsubscribed', 'agreed_in_person' => 'agreed in person', 'asked_owner' => 'asked you to stop'][$c['email_optin_source'] ?? ''] ?? '';
 ?>
 <div id="consent" style="background:#fff;border:1px solid var(--admin-border,#e5e7eb);border-radius:10px;padding:16px 20px;margin-bottom:20px">
   <h3 style="font-size:0.75rem;font-weight:700;color:var(--admin-muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px">📧 Offers &amp; "we miss you" emails</h3>
@@ -228,6 +234,10 @@ $optHow  = ['booking' => 'when booking', 'account' => 'in her account', 'unsubsc
     <p style="font-size:0.72rem;color:var(--admin-muted);margin:6px 0 0">Saved with today's date as "agreed in person".</p>
   <?php elseif ((int)$optin === 1): ?>
     <p style="font-size:0.82rem;margin:0"><span class="status-badge status-confirmed">Allowed</span><?= $optWhen ? ' <span style="color:var(--admin-muted)">(' . htmlspecialchars(trim($optHow . ', ' . $optWhen, ', ')) . ')</span>' : '' ?></p>
+    <form method="POST" style="margin:8px 0 0" onsubmit="return confirm('Turn off offer emails for this client? They will still get emails about their bookings.')">
+      <input type="hidden" name="action" value="email_consent_off">
+      <button class="btn-admin btn-admin-outline btn-admin-sm">✕ Client asked to stop offer emails</button>
+    </form>
   <?php else: ?>
     <p style="font-size:0.82rem;margin:0 0 6px"><span class="status-badge status-cancelled">Turned off</span><?= $optWhen ? ' <span style="color:var(--admin-muted)">(' . htmlspecialchars(trim($optHow . ', ' . $optWhen, ', ')) . ')</span>' : '' ?></p>
     <p style="font-size:0.75rem;color:var(--admin-muted);margin:0">She chose not to get offers. She still gets every email about her bookings. Only she can turn offers back on, from her account.</p>
