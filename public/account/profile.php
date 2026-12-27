@@ -102,7 +102,7 @@ require_once __DIR__ . '/../../includes/account-head.php';
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;color:#6B5575;margin:6px 0 18px;">
           <input type="checkbox" name="email_optin" value="1" <?= (int)($cust['email_optin'] ?? 0) ? 'checked' : '' ?>>
-          Send me offers, rebooking reminders and news by email. (You'll always get emails about your bookings.)
+          Send me offers and news by email. (You'll always get emails about your bookings.)
         </label>
         <button class="auth-btn" type="submit">Save details</button>
       </form>

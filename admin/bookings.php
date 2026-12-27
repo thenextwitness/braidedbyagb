@@ -46,8 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
         }
         if ($action === 'complete') {
-            // Same as the detail page: go straight to the rebook follow-up card.
-            header("Location: /admin/bookings/$id?msg=" . urlencode('Marked completed. Check the rebook follow-up below.') . '#rebook');
+            header("Location: /admin/bookings/$id?msg=" . urlencode('Marked completed.'));
             exit;
         }
         header('Location: /admin/bookings?msg=' . urlencode("Booking $newStatus."));

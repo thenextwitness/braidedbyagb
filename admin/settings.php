@@ -24,8 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'bank_transfer_hold_hours', 'instagram_url', 'tiktok_url', 'facebook_url', 'meta_pixel_id',
             'smtp_host', 'smtp_user', 'smtp_port', 'smtp_from_name',
             'review_delay_hours',
-            'auto_cancel_bank_transfer_hours', 'rebook_default_weeks',
-            'aftercare_delay_hours', 'winback_after_days', 'winback_repeat_days', 'winback_stop_months',
+            'auto_cancel_bank_transfer_hours',
+            'aftercare_delay_hours',
 
 
             'home_service_min', 'travel_fee_farnborough', 'travel_fee_camberley_aldershot', 'travel_fee_further',
@@ -58,9 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'admin_notify_evening',
             'admin_notify_30min',
             'multi_stylist_enabled',
-            'rebook_reminders_enabled',
             'aftercare_enabled',
-            'winback_enabled',
             'client_copy_enabled',
         ];
         foreach ($checkboxes as $key) {
@@ -344,15 +342,6 @@ $isError = str_starts_with($msg, 'ERROR:');
           <label class="admin-label">Auto-cancel unpaid bank transfer bookings after (hours)</label>
           <input class="admin-input" type="number" name="auto_cancel_bank_transfer_hours" value="<?= htmlspecialchars($g('auto_cancel_bank_transfer_hours','24')) ?>" min="1" max="72" style="max-width:120px">
         </div>
-        <div class="admin-form-group" style="margin-top:14px">
-          <label style="display:flex;gap:10px;align-items:center;cursor:pointer">
-            <input type="checkbox" name="rebook_reminders_enabled" <?= $g('rebook_reminders_enabled','1') === '1' ? 'checked' : '' ?>>
-            <span><strong>Rebook reminders</strong> — email clients a one-tap 'Book again' link some weeks after their appointment</span>
-          </label>
-          <label class="admin-label" style="margin-top:8px">Default reminder after (weeks)</label>
-          <input class="admin-input" type="number" name="rebook_default_weeks" value="<?= htmlspecialchars($g('rebook_default_weeks','6')) ?>" min="1" max="52" style="max-width:120px">
-          <small style="color:var(--admin-muted)">Each service can override this in Services (0 = never), and you can pick a date for each appointment when you mark it completed. Only clients who allow emails get them, and never if they've already booked again.</small>
-        </div>
       </div>
 
       <!-- Follow-ups -->
@@ -391,21 +380,6 @@ $isError = str_starts_with($msg, 'ERROR:');
           <label class="admin-label" style="margin-top:8px">Your Google review link</label>
           <input class="admin-input" type="url" name="google_review_url" value="<?= htmlspecialchars($g('google_review_url','')) ?>" placeholder="https://g.page/r/…/review">
           <small style="color:var(--admin-muted)">Find it in your Google Business Profile → <strong>Ask for reviews</strong> → copy the link. Leave blank to show only the website button. Every client is asked (not just happy ones) and reviews are never rewarded with a discount: this follows Google's rules.</small>
-        </div>
-        <div class="admin-form-group" style="margin-top:14px">
-          <label style="display:flex;gap:10px;align-items:center;cursor:pointer">
-            <input type="checkbox" name="winback_enabled" <?= $g('winback_enabled','1') === '1' ? 'checked' : '' ?>>
-            <span><strong>"We miss you" emails</strong> — contact clients who haven't booked in a while</span>
-          </label>
-          <label class="admin-label" style="margin-top:8px">First email after this many days without a visit</label>
-          <input class="admin-input" type="number" name="winback_after_days" value="<?= htmlspecialchars($g('winback_after_days','60')) ?>" min="14" max="365" style="max-width:120px">
-          <label class="admin-label" style="margin-top:8px">Then repeat every (days)</label>
-          <input class="admin-input" type="number" name="winback_repeat_days" value="<?= htmlspecialchars($g('winback_repeat_days','0')) ?>" min="0" max="365" style="max-width:120px">
-          <small style="color:var(--admin-muted);display:block">0 = send only once (recommended). Clients who already got the "Time for a refresh" email since their last visit are never sent this one.</small>
-          <label class="admin-label" style="margin-top:8px">Stop after this many months without a visit</label>
-          <input class="admin-input" type="number" name="winback_stop_months" value="<?= htmlspecialchars($g('winback_stop_months','12')) ?>" min="0" max="60" style="max-width:120px">
-          <small style="color:var(--admin-muted);display:block">0 = never stop. We recommend 12: emailing people who haven't been in for years can push all your emails (including booking confirmations) into spam.</small>
-          <small style="color:var(--admin-muted);display:block;margin-top:6px">Only to clients who allow emails and have nothing booked; never straight after a rebook reminder or one of your batch messages. You can also message clients yourself from Clients → Haven't booked lately.</small>
         </div>
       </div>
 

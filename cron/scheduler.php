@@ -392,62 +392,6 @@ try {
 }
 
 // ─────────────────────────────────────────────────────────
-// 10. REBOOK REMINDERS  (daytime only, 10:00–19:00 UK)
-//     On the follow-up date the owner picked when completing the appointment
-//     (bookings.rebook_on), else some weeks after it (services.rebook_weeks,
-//     else the default in Settings; 0 = never; bookings.rebook_off = skip),
-//     email a one-tap "Book again" link —
-//     unless they've already booked again or turned emails off. Only bookings
-//     that came DUE in the last 7 days are considered, so the first run never
-//     emails a client's whole history. One email per client per run.
-// ─────────────────────────────────────────────────────────
-try {
-    $hrNow = (int)$now->format('H');
-    if ($hrNow >= 10 && $hrNow < 19 && getSetting('rebook_reminders_enabled', '1') === '1') {
-        $defWeeks  = max(0, min(52, (int)getSetting('rebook_default_weeks', '6')));
-        $weeksExpr = "COALESCE(s.rebook_weeks, {$defWeeks})";   // trusted int, inlined
-        $today     = $now->format('Y-m-d');
-        $since     = (clone $now)->modify('-7 days')->format('Y-m-d');
-        $stmt = $db->prepare("
-            SELECT b.id, b.customer_id, b.booked_date, s.name AS s_name,
-                   c.name AS c_name, c.email AS c_email
-            FROM bookings b
-            JOIN services  s ON s.id = b.service_id
-            JOIN customers c ON c.id = b.customer_id
-            WHERE b.status = 'completed'
-              AND b.rebook_reminder_sent_at IS NULL
-              AND COALESCE(b.rebook_off, 0) = 0
-              AND (b.rebook_on IS NOT NULL OR {$weeksExpr} > 0)
-              -- the owner's chosen date wins (rebookPlan()); else service/default weeks
-              AND COALESCE(b.rebook_on, DATE_ADD(b.booked_date, INTERVAL {$weeksExpr} WEEK)) BETWEEN ? AND ?
-              AND c.email_optin = 1
-              AND COALESCE(c.is_blocked, 0) = 0
-              AND NOT EXISTS (
-                  SELECT 1 FROM bookings nb
-                  WHERE nb.customer_id = b.customer_id AND nb.id <> b.id
-                    AND nb.booked_date > b.booked_date
-                    AND nb.status IN ('pending','confirmed','completed')
-              )
-            ORDER BY b.customer_id, b.booked_date DESC
-        ");
-        $stmt->execute([$since, $today]);
-        $byCustomer = [];
-        foreach ($stmt->fetchAll() as $r) $byCustomer[(int)$r['customer_id']][] = $r;
-        $markSent = $db->prepare("UPDATE bookings SET rebook_reminder_sent_at = NOW() WHERE id = ?");
-        foreach ($byCustomer as $rows) {
-            $b   = $rows[0];   // their most recent due appointment
-            $url = rebookUrl($db, (int)$b['id'], true) ?: (rtrim(SITE_URL, '/') . '/booking');
-            if (emailRebookReminder(['name' => $b['c_name'], 'email' => $b['c_email']], $b['s_name'], $b['booked_date'], $url)) {
-                foreach ($rows as $r) $markSent->execute([(int)$r['id']]);
-                cronLog("[rebook] Reminder → {$b['c_email']} (booking #{$b['id']})");
-            }
-        }
-    }
-} catch (Throwable $e) {
-    cronLog('[ERROR] Rebook reminders: ' . $e->getMessage());
-}
-
-// ─────────────────────────────────────────────────────────
 // 11. THANK-YOU MESSAGE  (daytime only, 10:00–19:00 UK)
 //     "Thank you for coming in" with aftercare tips + social pages, some
 //     hours after a completed appointment (aftercare_delay_hours, default 2).
@@ -487,61 +431,6 @@ try {
     }
 } catch (Throwable $e) {
     cronLog('[ERROR] Aftercare: ' . $e->getMessage());
-}
-
-// ─────────────────────────────────────────────────────────
-// 12. WIN-BACK: "WE MISS YOU"  (daytime only, 10:00–19:00 UK)
-//     Clients whose last completed appointment was winback_after_days ago
-//     (default 60) with nothing booked since get a friendly email, repeated
-//     every winback_repeat_days (default 60; 0 = once per lapse) until
-//     winback_stop_months without a visit (default 12; 0 = never stop).
-//     Owner-approved: docs/mockups/2026-11-winback-repeat.png. Skips clients
-//     who turned emails off, blocked clients, anyone sent a rebook reminder in
-//     the last 21 days or a batch message in the last 14. At most 15 per run.
-// ─────────────────────────────────────────────────────────
-try {
-    $hrNow = (int)$now->format('H');
-    if ($hrNow >= 10 && $hrNow < 19 && getSetting('winback_enabled', '1') === '1') {
-        $after  = max(14, min(365, (int)getSetting('winback_after_days', '60')));
-        $repeat = max(0, min(365, (int)getSetting('winback_repeat_days', '0')));
-        $stop   = max(0, min(60, (int)getSetting('winback_stop_months', '12')));
-        // Trusted ints, inlined.
-        $stopSql   = $stop > 0 ? "AND last_visit >= DATE_SUB(CURDATE(), INTERVAL {$stop} MONTH)" : '';
-        $repeatSql = $repeat > 0 ? "OR c.winback_sent_at <= DATE_SUB(NOW(), INTERVAL {$repeat} DAY)" : '';
-        $stmt = $db->prepare("
-            SELECT c.id, c.name, c.email, MAX(b.booked_date) AS last_visit
-            FROM customers c
-            JOIN bookings b ON b.customer_id = c.id AND b.status = 'completed'
-            WHERE c.email IS NOT NULL AND c.email <> ''
-              AND c.email_optin = 1
-              AND COALESCE(c.is_blocked, 0) = 0
-              AND NOT EXISTS (SELECT 1 FROM bookings f WHERE f.customer_id = c.id AND f.status IN ('pending','confirmed'))
-              -- Owner, 17 Dec 2026: one follow-up per lapse. A client who already got the
-              -- Time for a refresh email since their last visit gets nothing more.
-              AND NOT EXISTS (SELECT 1 FROM bookings r WHERE r.customer_id = c.id
-                              AND r.rebook_reminder_sent_at IS NOT NULL
-                              AND r.rebook_reminder_sent_at >= (SELECT MAX(l.booked_date) FROM bookings l
-                                                                 WHERE l.customer_id = c.id AND l.status = 'completed'))
-              AND NOT EXISTS (SELECT 1 FROM message_batch_recipients m WHERE m.customer_id = c.id
-                              AND m.status IN ('sent','opened') AND m.sent_at > DATE_SUB(NOW(), INTERVAL 14 DAY))
-            GROUP BY c.id, c.name, c.email, c.winback_sent_at
-            HAVING last_visit <= DATE_SUB(CURDATE(), INTERVAL {$after} DAY)
-               {$stopSql}
-               AND (c.winback_sent_at IS NULL OR c.winback_sent_at < last_visit {$repeatSql})
-            ORDER BY last_visit DESC
-            LIMIT 15
-        ");
-        $stmt->execute();
-        $mark = $db->prepare("UPDATE customers SET winback_sent_at = NOW() WHERE id = ?");
-        foreach ($stmt->fetchAll() as $c) {
-            if (emailWinBack(['name' => $c['name'], 'email' => $c['email']], $c['last_visit'], (int)$c['id'])) {
-                $mark->execute([(int)$c['id']]);
-                cronLog("[winback] → {$c['email']} (last visit {$c['last_visit']})");
-            }
-        }
-    }
-} catch (Throwable $e) {
-    cronLog('[ERROR] Win-back: ' . $e->getMessage());
 }
 
 // ─────────────────────────────────────────────────────────
