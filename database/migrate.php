@@ -2259,6 +2259,16 @@ step('turn off automatic win-back and rebook reminder emails',
     },
     $report);
 
+// ── Owner, 29 Dec 2026: the 1-hour break was not being applied (live slots showed the
+// setting at 0). Put gap_between_mins back to 60. Settings value only.
+step('break between appointments back to 60 minutes',
+    fn() => (bool)$db->query("SELECT COUNT(*) FROM settings WHERE setting_key = 'gap_fix_2026_12_29'")->fetchColumn(),
+    function () use ($db) {
+        $db->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('gap_between_mins', '60') ON DUPLICATE KEY UPDATE setting_value = '60'")->execute();
+        $db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('gap_fix_2026_12_29', '1')");
+    },
+    $report);
+
 // ============================================================
 // OUTPUT
 // ============================================================
